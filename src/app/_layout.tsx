@@ -9,11 +9,14 @@ import {
   ThemeProvider,
 } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import * as SplashScreen from "expo-splash-screen";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { getQueryClient } from "@/core/query/client";
+
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const queryClient = useMemo(() => getQueryClient(), []);

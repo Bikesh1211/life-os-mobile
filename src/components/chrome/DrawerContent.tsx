@@ -5,6 +5,7 @@ import {
   Flame,
   Heart,
   ListTodo,
+  LogOut,
   Notebook,
   Plane,
   Target,
@@ -14,6 +15,7 @@ import {
 import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
 
 import { APP_NAME, APP_NAME_SHORT } from "@/constants/app";
+import { useSession } from "@/core/auth/use-session";
 import { useAppShellStore } from "@/core/stores/app-shell-store";
 
 type DrawerItem = {
@@ -57,11 +59,19 @@ const ACTIVE_BLUE = "#3b82f6";
 export function DrawerContent() {
   const router = useRouter();
   const closeDrawer = useAppShellStore((s) => s.closeDrawer);
+  const { session, signOut } = useSession();
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const textPrimary = isDark ? "#ffffff" : "#111827";
-  const textMuted = isDark ? "#6b7280" : "#6b7280";
+  const textMuted = isDark ? "#9ca3af" : "#6b7280";
   const pressOverlay = isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)";
+  const divider = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+
+  const handleSignOut = async () => {
+    closeDrawer();
+    await signOut();
+    router.replace("/sign-in");
+  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -152,6 +162,55 @@ export function DrawerContent() {
           </View>
         ))}
       </ScrollView>
+
+      <View
+        style={{
+          paddingHorizontal: 16,
+          paddingTop: 12,
+          paddingBottom: 16,
+          borderTopWidth: 1,
+          borderTopColor: divider,
+          gap: 8,
+        }}
+      >
+        {session?.user?.email ? (
+          <Text
+            style={{
+              fontSize: 12,
+              color: textMuted,
+              paddingHorizontal: 4,
+            }}
+            numberOfLines={1}
+          >
+            {session.user.email}
+          </Text>
+        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Sign out"
+          onPress={handleSignOut}
+          style={({ pressed }) => ({
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+            borderRadius: 8,
+            paddingHorizontal: 12,
+            paddingVertical: 10,
+            backgroundColor: pressed ? pressOverlay : "transparent",
+          })}
+        >
+          <LogOut size={18} strokeWidth={1.75} color={textPrimary} />
+          <Text
+            style={{
+              fontSize: 14,
+              fontWeight: "500",
+              color: textPrimary,
+            }}
+          >
+            Sign out
+          </Text>
+        </Pressable>
+      </View>
     </View>
   );
 }

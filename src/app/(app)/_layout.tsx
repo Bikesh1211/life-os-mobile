@@ -1,19 +1,60 @@
-import { useEffect } from "react";
-import { Stack } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Stack, useRouter } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 
+import { tryDevAutoLogin } from "@/core/auth/auto-login";
+import { useSession } from "@/core/auth/use-session";
 import { BottomNav } from "@/components/chrome/BottomNav";
 import { DrawerContent } from "@/components/chrome/DrawerContent";
 import { MobileDrawer } from "@/components/chrome/MobileDrawer";
-import { clearAuthCookieCache } from "@/core/auth/cookie";
-import { getSupabase } from "@/core/supabase/client";
 
 export default function AppLayout() {
-  useEffect(() => {
-    const { data: sub } = getSupabase().auth.onAuthStateChange(() => {
-      clearAuthCookieCache();
-    });
-    return () => sub.subscription.unsubscribe();
+  const { session, status } = useSession();
+  const router = useRouter();
+  const [autoLoginState, setAutoLoginState] = useState<"pending" | "resolved">(
+    "pending",
+  );
+  const splashHiddenRef = useRef(false);
+
+  const hideSplash = useCallback(() => {
+    if (splashHiddenRef.current) return;
+    splashHiddenRef.current = true;
+    SplashScreen.hideAsync().catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    if (status === "loading") return;
+    if (status === "authed") return;
+    if (autoLoginState !== "pending") return;
+
+    let cancelled = false;
+    void (async () => {
+      await tryDevAutoLogin();
+      if (cancelled) return;
+      setAutoLoginState("resolved");
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [status, autoLoginState]);
+
+  const ready =
+    status === "authed" ||
+    (status === "unauthed" && autoLoginState === "resolved");
+
+  useEffect(() => {
+    if (ready) hideSplash();
+  }, [ready, hideSplash]);
+
+  useEffect(() => {
+    if (!ready) return;
+    if (status !== "unauthed") return;
+    router.replace("/sign-in");
+  }, [ready, status, router]);
+
+  if (!ready) return null;
+  if (!session) return null;
 
   return (
     <>

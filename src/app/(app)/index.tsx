@@ -10,8 +10,8 @@ import {
 import { ScrollView, Text, useColorScheme, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { QuickLinkCard } from "@/components/dashboard/QuickLinkCard";
-import { StatCard } from "@/components/dashboard/StatCard";
+import { QuickLinkCard } from "@/components/hub/QuickLinkCard";
+import { StatCard } from "@/components/hub/StatCard";
 import { APP_NAME } from "@/constants/app";
 
 type QuickLink = {
@@ -30,7 +30,7 @@ const QUICK_LINKS: QuickLink[] = [
   { label: "Goals", route: "/goals", icon: Target, tone: "green" },
 ];
 
-export default function Dashboard() {
+export default function Hub() {
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
@@ -51,7 +51,7 @@ export default function Dashboard() {
     >
       <View>
         <Text style={{ fontSize: 24, fontWeight: "700", color: textPrimary }}>
-          Dashboard
+Hub
         </Text>
         <Text
           style={{

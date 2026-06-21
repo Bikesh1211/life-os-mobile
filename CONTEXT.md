@@ -60,6 +60,39 @@ _Avoid_: Tag (Tags are a separate many-to-many concept on the web project; mobil
 One of `cash`, `debit_card`, `credit_card`, `bank_transfer`, `digital_wallet`, `upi`, `paypal`, `crypto`. Stored as the snake_case string on the Transaction.
 _Avoid_: Payment type, Method.
 
+**Timeline**:
+The personal life-history stream on the mobile side, at the route `/timeline`. Backed by the same Next.js API (`/api/timeline`, `/api/timeline/[id]`, `/api/timeline/story`) that the web app uses. Mirrors the web's `/timeline` page — same data, same views — using the Next.js API as the single source of truth. The BottomNav routes to `/timeline`; the active tab is held in the `?tab=` query param so the URL stays the source of truth, matching the web's URL shape.
+_Avoid_: Activity log, History (overloaded — the lucide icon is `History` but the surface is "Timeline").
+
+**Timeline Event**:
+A single moment or recurring moment in the user's life. Stored in the web's `timeline_events` table (also readable directly via Supabase, but mobile goes through the Next.js API to stay in lockstep with the web). Has `title`, optional `description`, `eventDate` (ISO timestamp), `category`, `importance`, `recurrence`, optional `color`, optional `icon`, `isPinned`, optional activity-tracking fields (`activityType`, `tags`, `startTime`, `endTime`, `durationMinutes`, `mood`, `energy`, `location`), and optional `linkedEntityId` / `linkedEntityType`. Soft-deleted via `deletedAt` (the API hides them).
+_Avoid_: Activity (overloaded — used for sub-type within a Timeline Event), Entry.
+
+**Timeline Category**:
+One of `personal | career | education | health | finance | travel | relationships | business | entertainment | custom`. Each maps to a fixed color (blue/violet/teal/green/yellow/orange/pink/indigo/grape/gray) and a fixed icon in the mobile UI. Distinct from the Finance `Category` concept — Timeline Category classifies a life moment, not a Transaction.
+_Avoid_: Tag (Tags are a free-form string list on Timeline Events, separate from Category).
+
+**Timeline Importance**:
+One of `critical | high | medium | low`. Drives the color of the importance badge on `EventCard`. Default for new events is `medium`.
+_Avoid_: Priority (overloaded with the Finance ordering concept).
+
+**Timeline Recurrence**:
+One of `none | daily | weekly | monthly | yearly`. When not `none`, the API computes the `nextOccurrence` from `eventDate` forward to the first future date; `computeDuration` and `getPrimaryUnit` use that next occurrence so "X years remaining" always means time to the next instance.
+_Avoid_: Repeat, Schedule.
+
+**Duration Breakdown**:
+A pure, client-safe shape `{ years, months, weeks, days, hours, minutes, totalDays, isPast }` derived from an event's effective date (eventDate for one-off, nextOccurrence for recurring). `getPrimaryUnit()` returns the largest non-zero unit plus the label `Since` (past) or `Remaining` (future). All Timeline views that show "X years" use this — never hard-code the unit.
+
+**Story Day**:
+A date-keyed bucket of `StoryCard`s returned by `/api/timeline/story`. Each card carries `source: "journal" | "mood" | "habit" | "travel" | "timeline"`, `type`, `title`, optional `description`, `timestamp`, `date`, and a `metadata` bag. The Story tab renders one `DayHeader` per `StoryDay` and a vertical stack of `StoryCard`s under it. The mobile Story tab calls the Next.js API directly so journal/mood/habit/travel data flows without each of those modules existing on mobile yet.
+
+**Timeline Tab**:
+One of seven values of the `?tab=` URL param: `today | cards | timeline | calendar | pinned | insights | story`. Default when no `?tab=` is set: `today` (matches the web). The mobile renders the seven tabs as a horizontal scrollable strip at the top of the screen; `story` is the leftmost tab, `insights` the rightmost. Tab state lives in the URL — switching tabs updates `?tab=` via `router.setParams`; the screen reads it via `useLocalSearchParams`.
+
+**Quick Add**:
+The collapsed-row input at the top of the Timeline screen. Tapping it expands a single-line `TextInput` plus activity-type chips, start-time, mood chips (1-5), energy chips (1-5), and location. Submitting `POST /api/timeline` with the inferred category. `inferCategory()` keyword-matches the title against English verbs ("eat/walk/code/...") and defaults to `personal`. Mirrors the web's `QuickAdd` exactly.
+_Avoid_: FAB (Quick Add is inline at the top, not a floating action button).
+
 ## Flagged ambiguities
 
 None currently.

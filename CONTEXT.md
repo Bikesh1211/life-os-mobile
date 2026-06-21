@@ -181,6 +181,26 @@ _Avoid_: Created at, Timestamp.
 A fast-capture surface for the Notes module. Lives at the route `/quick-note` (one of the 5 BottomNav tabs; the icon is `Zap`). Tap the tab → the form is already visible with title autoFocused. Fill in (title required, content optional, category preset to `personal`), tap the ✓ — the note is POSTed to `/api/notes` and the user is navigated back to the previous screen. Zero intermediate screens, zero navigation inside the form. Reuses `notesApi.create` from the Notes module — no separate schema, type, or API surface.
 _Avoid_: Composer (Quick Note is a path to the Notes module, not a separate note model).
 
+**Habits**:
+The habit-tracker surface on mobile at the route `/habits`. Backed by the same Next.js API (`/api/habits`, `/api/habits/[id]`, `/api/habits/[id]/completions`, `/api/habits/[id]/completions/[completionId]`) that the web app uses. The Drawer's "Habits" entry routes here. v1 ships list + create + edit + delete (soft) + mark complete / uncomplete (today) + category filter. No analytics dashboard, no heatmap, no streak chart, no insights page (those routes exist on the web but the v1 UI doesn't render them — deferred to a future phase).
+_Avoid_: Routines (Routines is a separate web module; Habits is per-day completion tracking).
+
+**Habit**:
+A recurring behavior the User wants to track. Has `title` (required, max 200), optional `description` (plain text up to 5000), optional `category` (one of 9 enums below), `frequency` (one of `daily | weekly | monthly`, default `daily`). Completion is a separate entity — a `HabitCompletion` row keyed by `habitId` + `completedDate` (YYYY-MM-DD). Soft-deleted via `deletedAt`.
+_Avoid_: Task (Tasks are one-off todos; Habits are repeating check-ins).
+
+**Habit Category**:
+One of `health | fitness | reading | learning | productivity | mindfulness | finance | social | creative`. Each maps to a fixed color: health=green, fitness=orange, reading=blue, learning=purple, productivity=teal, mindfulness=cyan, finance=yellow, social=pink, creative=red. Rendered as a `CategoryChip` badge on each `HabitRow` and as colored pills in the `HabitCategoryPicker`.
+_Avoid_: Tag (Tags are a free-form concept on the web's `habit_tags` table; v1 doesn't expose tags).
+
+**Habit Frequency**:
+One of `daily | weekly | monthly`. Drives how often the habit is "expected" to be completed. `daily` expects 7 completions per week; `weekly` expects 1 per week; `monthly` expects 1 per month. Rendered as a `FrequencyPicker` segmented control in the form.
+_Avoid_: Recurrence (Frequency is about expected cadence, not recurrence rule).
+
+**Habit Completion**:
+A timestamped record that a Habit was done on a specific date. Keyed by `(habitId, completedDate)` (YYYY-MM-DD). One completion per habit per day — toggling completion twice on the same day is a no-op. Mobile shows "Mark done today" / "Mark as not done today" via a checkbox on the HabitRow.
+_Avoid_: Streak, Log (Completion is the atomic unit; streaks are computed from completions).
+
 ## Flagged ambiguities
 
 None currently.

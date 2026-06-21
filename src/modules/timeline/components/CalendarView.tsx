@@ -9,6 +9,8 @@ import {
   View,
 } from "react-native";
 
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
+import { useChromeInsets } from "@/constants/chrome";
 import {
   CATEGORY_COLORS,
   CATEGORY_ICONS,
@@ -31,6 +33,8 @@ export function CalendarView({ events }: CalendarViewProps) {
   const subtleIcon = isDark ? "#6b7280" : "#9ca3af";
   const todayBlue = isDark ? "#60a5fa" : "#2563eb";
   const todayBg = isDark ? "rgba(59,130,246,0.18)" : "#dbeafe";
+  const { contentBottom } = useChromeInsets();
+  const scroll = useScrollPublish();
 
   const [currentMonth, setCurrentMonth] = useState(() =>
     dayjs().startOf("month"),
@@ -70,10 +74,11 @@ export function CalendarView({ events }: CalendarViewProps) {
     <ScrollView
       contentContainerStyle={{
         padding: 16,
-        paddingBottom: 96,
+        paddingBottom: contentBottom + 16,
         gap: 12,
       }}
       showsVerticalScrollIndicator={false}
+      {...scroll}
     >
       <View
         style={{

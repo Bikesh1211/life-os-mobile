@@ -8,11 +8,12 @@ import {
   Target,
 } from "lucide-react-native";
 import { ScrollView, Text, useColorScheme, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { QuickLinkCard } from "@/components/hub/QuickLinkCard";
 import { StatCard } from "@/components/hub/StatCard";
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { APP_NAME } from "@/constants/app";
+import { useChromeInsets } from "@/constants/chrome";
 
 type QuickLink = {
   label: string;
@@ -31,23 +32,25 @@ const QUICK_LINKS: QuickLink[] = [
 ];
 
 export default function Hub() {
-  const insets = useSafeAreaInsets();
+  const { contentTop, contentBottom } = useChromeInsets();
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const bg = isDark ? "#0a0a15" : "#ffffff";
   const textPrimary = isDark ? "#ffffff" : "#111827";
   const textMuted = isDark ? "#9ca3af" : "#6b7280";
+  const scroll = useScrollPublish();
 
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: bg }}
       contentContainerStyle={{
-        paddingTop: insets.top + 16,
-        paddingBottom: 92 + insets.bottom,
+        paddingTop: contentTop + 8,
+        paddingBottom: contentBottom + 16,
         paddingHorizontal: 16,
         gap: 20,
       }}
       showsVerticalScrollIndicator={false}
+      {...scroll}
     >
       <View>
         <Text style={{ fontSize: 24, fontWeight: "700", color: textPrimary }}>

@@ -50,7 +50,7 @@ export function MobileDrawer({ children }: { children: ReactNode }) {
 
   return (
     <View
-      style={[StyleSheet.absoluteFill, { pointerEvents: "box-none" }]}
+      style={[StyleSheet.absoluteFill, { pointerEvents: "box-none", zIndex: 100 }]}
       accessibilityViewIsModal
     >
       <AnimatedPressable

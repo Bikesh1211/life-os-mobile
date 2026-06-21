@@ -15,6 +15,7 @@ import { CreateBudgetModal } from "@/modules/finance/components/CreateBudgetModa
 import { EmptyState } from "@/modules/finance/components/EmptyState";
 import { categoryColor } from "@/modules/finance/components/TabStrip";
 import { useFinanceInsets } from "@/modules/finance/components/useFinanceInsets";
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { formatCurrency } from "@/modules/finance/format";
 import {
   useFinanceBudgets,
@@ -26,6 +27,7 @@ export default function FinanceBudgets() {
   const isDark = scheme === "dark";
   const [createOpen, setCreateOpen] = useState(false);
   const { contentTop, contentBottom } = useFinanceInsets();
+  const scroll = useScrollPublish();
   const accent = isDark ? "#60a5fa" : "#3b82f6";
 
   const budgetsQuery = useFinanceBudgets();
@@ -57,6 +59,7 @@ export default function FinanceBudgets() {
           paddingHorizontal: 16,
           paddingBottom: contentBottom,
         }}
+        {...scroll}
       >
         <View
           style={{
@@ -106,6 +109,7 @@ export default function FinanceBudgets() {
             tintColor={accent}
           />
         }
+        {...scroll}
       >
         <View
           style={{

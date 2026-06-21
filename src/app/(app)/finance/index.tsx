@@ -21,6 +21,7 @@ import {
   useFinanceOverview,
 } from "@/modules/finance/queries";
 import { useFinanceInsets } from "@/modules/finance/components/useFinanceInsets";
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { Coins } from "@/modules/finance/components/TabStrip";
 
 export default function FinanceDashboard() {
@@ -28,6 +29,7 @@ export default function FinanceDashboard() {
   const isDark = scheme === "dark";
   const [addOpen, setAddOpen] = useState(false);
   const { contentTop, contentBottom } = useFinanceInsets();
+  const scroll = useScrollPublish();
   const accent = isDark ? "#60a5fa" : "#3b82f6";
 
   const overview = useFinanceOverview();
@@ -129,6 +131,7 @@ export default function FinanceDashboard() {
             tintColor={accent}
           />
         }
+        {...scroll}
       >
         <View
           style={{

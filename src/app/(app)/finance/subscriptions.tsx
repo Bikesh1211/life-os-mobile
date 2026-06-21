@@ -11,6 +11,7 @@ import {
 
 import { EmptyState } from "@/modules/finance/components/EmptyState";
 import { useFinanceInsets } from "@/modules/finance/components/useFinanceInsets";
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { formatCurrency } from "@/modules/finance/format";
 import { useFinanceSubscriptions } from "@/modules/finance/queries";
 
@@ -34,6 +35,7 @@ export default function FinanceSubscriptions() {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const { contentTop, contentBottom } = useFinanceInsets();
+  const scroll = useScrollPublish();
   const accent = isDark ? "#60a5fa" : "#3b82f6";
 
   const query = useFinanceSubscriptions();
@@ -122,6 +124,7 @@ export default function FinanceSubscriptions() {
           tintColor={accent}
         />
       }
+      {...scroll}
     >
       <View>
         <Text style={{ fontSize: 24, fontWeight: "700", color: textPrimary }}>

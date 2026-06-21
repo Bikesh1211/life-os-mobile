@@ -12,6 +12,8 @@ import type { LucideIcon } from "lucide-react-native";
 import { useMemo } from "react";
 import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
 
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
+import { useChromeInsets } from "@/constants/chrome";
 import type { TimelineEventWithDuration } from "../types";
 import {
   computeDuration,
@@ -47,6 +49,8 @@ export function InsightsPanel({ events, onCreateClick }: InsightsPanelProps) {
   const titleColor = isDark ? "#ffffff" : "#111827";
   const mutedColor = isDark ? "#9ca3af" : "#6b7280";
   const iconBg = isDark ? "rgba(255,255,255,0.04)" : "#f3f4f6";
+  const { contentBottom } = useChromeInsets();
+  const scroll = useScrollPublish();
 
   const now = dayjs();
 
@@ -150,10 +154,11 @@ export function InsightsPanel({ events, onCreateClick }: InsightsPanelProps) {
     <ScrollView
       contentContainerStyle={{
         padding: 16,
-        paddingBottom: 96,
+        paddingBottom: contentBottom + 16,
         gap: 12,
       }}
       showsVerticalScrollIndicator={false}
+      {...scroll}
     >
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
         {stats.map((card) => {

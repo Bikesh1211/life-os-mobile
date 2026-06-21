@@ -1,6 +1,8 @@
 import { Pin } from "lucide-react-native";
 import { ScrollView, Text, useColorScheme, View } from "react-native";
 
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
+import { useChromeInsets } from "@/constants/chrome";
 import type { TimelineEventWithDuration } from "../types";
 import { EventCard } from "./EventCard";
 
@@ -32,6 +34,8 @@ export function PinnedView({
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const mutedColor = isDark ? "#9ca3af" : "#6b7280";
+  const { contentBottom } = useChromeInsets();
+  const scroll = useScrollPublish();
 
   const pinned = events.filter((e) => e.isPinned);
 
@@ -58,9 +62,10 @@ export function PinnedView({
     <ScrollView
       contentContainerStyle={{
         padding: 16,
-        paddingBottom: 96,
+        paddingBottom: contentBottom + 16,
       }}
       showsVerticalScrollIndicator={false}
+      {...scroll}
     >
       {sortByDateDesc(pinned).map((event) => (
         <EventCard

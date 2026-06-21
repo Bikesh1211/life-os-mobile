@@ -12,6 +12,8 @@ import {
 import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { NAVBAR_HEIGHT } from "@/constants/chrome";
+
 export type FinanceTab = {
   value: string;
   label: string;
@@ -39,7 +41,7 @@ export function TabStrip({ tabs, active, onChange }: TabStripProps) {
     <View
       style={{
         position: "absolute",
-        top: insets.top,
+        top: insets.top + NAVBAR_HEIGHT,
         left: 0,
         right: 0,
         zIndex: 40,

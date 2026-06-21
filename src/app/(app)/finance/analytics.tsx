@@ -11,6 +11,7 @@ import {
 import { LineChart, PieChart } from "react-native-gifted-charts";
 
 import { useFinanceInsets } from "@/modules/finance/components/useFinanceInsets";
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { formatCurrency } from "@/modules/finance/format";
 import { useFinanceAnalytics } from "@/modules/finance/queries";
 
@@ -27,6 +28,7 @@ export default function FinanceAnalytics() {
   const isDark = scheme === "dark";
   const [range, setRange] = useState<RangeValue>("90");
   const { contentTop, contentBottom } = useFinanceInsets();
+  const scroll = useScrollPublish();
   const accent = isDark ? "#60a5fa" : "#3b82f6";
 
   const query = useFinanceAnalytics();
@@ -59,6 +61,7 @@ export default function FinanceAnalytics() {
           paddingHorizontal: 16,
           paddingBottom: contentBottom,
         }}
+        {...scroll}
       >
         <View
           style={{
@@ -135,6 +138,7 @@ export default function FinanceAnalytics() {
           tintColor={accent}
         />
       }
+      {...scroll}
     >
       <View>
         <Text style={{ fontSize: 24, fontWeight: "700", color: textPrimary }}>

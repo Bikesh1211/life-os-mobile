@@ -17,6 +17,8 @@ import {
   View,
 } from "react-native";
 
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
+import { useChromeInsets } from "@/constants/chrome";
 import type { StoryCard, StoryCardSource, StoryDay } from "../types";
 import { formatDayHeader } from "../utils";
 
@@ -78,6 +80,8 @@ export function StoryView(props: StoryViewProps) {
   const subtleIcon = isDark ? "#6b7280" : "#9ca3af";
   const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "#f3f4f6";
   const fieldFg = isDark ? "#ffffff" : "#111827";
+  const { contentBottom } = useChromeInsets();
+  const scroll = useScrollPublish();
 
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
@@ -92,9 +96,10 @@ export function StoryView(props: StoryViewProps) {
 
   return (
     <ScrollView
-      contentContainerStyle={{ paddingBottom: 96 }}
+      contentContainerStyle={{ paddingBottom: contentBottom + 16 }}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
+      {...scroll}
     >
       <View
         style={{

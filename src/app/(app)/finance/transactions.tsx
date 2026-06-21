@@ -18,6 +18,7 @@ import { EditTransactionModal } from "@/modules/finance/components/EditTransacti
 import { EmptyState } from "@/modules/finance/components/EmptyState";
 import { TransactionRow } from "@/modules/finance/components/TransactionRow";
 import { useFinanceInsets } from "@/modules/finance/components/useFinanceInsets";
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { formatCurrency } from "@/modules/finance/format";
 import {
   useDeleteTransaction,
@@ -74,6 +75,7 @@ export default function FinanceTransactions() {
     null,
   );
   const { contentTop, contentBottom } = useFinanceInsets();
+  const scroll = useScrollPublish();
   const accent = isDark ? "#60a5fa" : "#3b82f6";
   const router = useRouter();
   const deleteTransaction = useDeleteTransaction();
@@ -127,6 +129,7 @@ export default function FinanceTransactions() {
           paddingHorizontal: 16,
           paddingBottom: contentBottom,
         }}
+        {...scroll}
       >
         <View
           style={{
@@ -189,6 +192,7 @@ export default function FinanceTransactions() {
             tintColor={accent}
           />
         }
+        {...scroll}
       >
         <View>
           <Text style={{ fontSize: 24, fontWeight: "700", color: textPrimary }}>

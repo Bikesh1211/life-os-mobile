@@ -18,6 +18,7 @@ import {
   accountTypeIcon,
 } from "@/modules/finance/components/TabStrip";
 import { useFinanceInsets } from "@/modules/finance/components/useFinanceInsets";
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { formatCurrency } from "@/modules/finance/format";
 import { useFinanceAccounts } from "@/modules/finance/queries";
 import type { FinanceAccount } from "@/modules/finance/api";
@@ -28,6 +29,7 @@ export default function FinanceAccounts() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editAccount, setEditAccount] = useState<FinanceAccount | null>(null);
   const { contentTop, contentBottom } = useFinanceInsets();
+  const scroll = useScrollPublish();
   const accent = isDark ? "#60a5fa" : "#3b82f6";
 
   const accountsQuery = useFinanceAccounts();
@@ -58,6 +60,7 @@ export default function FinanceAccounts() {
           paddingHorizontal: 16,
           paddingBottom: contentBottom,
         }}
+        {...scroll}
       >
         <View
           style={{
@@ -111,6 +114,7 @@ export default function FinanceAccounts() {
             tintColor={accent}
           />
         }
+        {...scroll}
       >
         <View
           style={{

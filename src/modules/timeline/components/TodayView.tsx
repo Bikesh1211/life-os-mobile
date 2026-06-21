@@ -4,6 +4,8 @@ import { ScrollView, Text, useColorScheme, View } from "react-native";
 
 import type { TimelineEventWithDuration } from "../types";
 import { formatDuration } from "../utils";
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
+import { useChromeInsets } from "@/constants/chrome";
 import { ActivityCard } from "./ActivityCard";
 
 type TodayViewProps = {
@@ -23,6 +25,8 @@ export function TodayView({
 }: TodayViewProps) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
+  const { contentBottom } = useChromeInsets();
+  const scroll = useScrollPublish();
   const summaryBg = isDark ? "rgba(255,255,255,0.04)" : "#f9fafb";
   const summaryValue = isDark ? "#ffffff" : "#111827";
   const summaryMuted = isDark ? "#9ca3af" : "#6b7280";
@@ -62,10 +66,11 @@ export function TodayView({
     <ScrollView
       contentContainerStyle={{
         padding: 16,
-        paddingBottom: 96,
+        paddingBottom: contentBottom + 16,
         gap: 12,
       }}
       showsVerticalScrollIndicator={false}
+      {...scroll}
     >
       {todayEvents.length > 0 ? (
         <View

@@ -7,6 +7,7 @@ import { useSession } from "@/core/auth/use-session";
 import { BottomNav } from "@/components/chrome/BottomNav";
 import { DrawerContent } from "@/components/chrome/DrawerContent";
 import { MobileDrawer } from "@/components/chrome/MobileDrawer";
+import { TopNavBar } from "@/components/chrome/TopNavBar";
 
 export default function AppLayout() {
   const { session, status } = useSession();
@@ -64,7 +65,10 @@ export default function AppLayout() {
         <Stack.Screen name="finance/transactions" />
         <Stack.Screen name="quick-note" />
         <Stack.Screen name="timeline" />
+        <Stack.Screen name="profile" />
+        <Stack.Screen name="settings" />
       </Stack>
+      <TopNavBar />
       <BottomNav />
       <MobileDrawer>
         <DrawerContent />

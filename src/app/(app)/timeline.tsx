@@ -9,7 +9,6 @@ import {
   useColorScheme,
   View,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
   TIMELINE_DEFAULT_TAB,
@@ -40,6 +39,7 @@ import {
   useTimelineEvents,
   useTimelineStory,
 } from "@/modules/timeline/queries";
+import { useChromeInsets } from "@/constants/chrome";
 import dayjs from "dayjs";
 
 const DATE_RANGE_DAYS: Record<string, number | null> = {
@@ -69,8 +69,7 @@ export default function Timeline() {
   const isDark = scheme === "dark";
   const bg = isDark ? "#0a0a15" : "#ffffff";
   const titleColor = isDark ? "#ffffff" : "#111827";
-  const mutedColor = isDark ? "#9ca3af" : "#6b7280";
-  const insets = useSafeAreaInsets();
+  const { contentTop } = useChromeInsets();
 
   const eventsQuery = useTimelineEvents();
   const events: TimelineEventWithDuration[] = useMemo(
@@ -142,43 +141,44 @@ export default function Timeline() {
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={{ flex: 1, backgroundColor: bg }}>
+      <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
         <View
           style={{
-            paddingTop: insets.top + 8,
-            paddingHorizontal: 16,
-            paddingBottom: 4,
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
+            paddingHorizontal: 16,
+            paddingTop: 4,
+            paddingBottom: 4,
           }}
         >
-          <View>
-            <Text style={{ fontSize: 22, fontWeight: "700", color: titleColor }}>
-              Life Timeline
-            </Text>
-            <Text style={{ fontSize: 12, color: mutedColor, marginTop: 2 }}>
-              {events.length === 0
-                ? "Start your first entry"
-                : `${events.length} event${events.length !== 1 ? "s" : ""}`}
-            </Text>
-          </View>
+          <Text
+            style={{ fontSize: 20, fontWeight: "700", color: titleColor }}
+          >
+            Life Timeline
+          </Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="New event"
             onPress={() => setCreateOpen(true)}
             style={{
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              borderRadius: 10,
+              paddingHorizontal: 10,
+              paddingVertical: 6,
+              borderRadius: 8,
               backgroundColor: isDark ? "rgba(59,130,246,0.18)" : "#dbeafe",
               flexDirection: "row",
               alignItems: "center",
               gap: 4,
             }}
           >
-            <Plus size={16} color={isDark ? "#60a5fa" : "#2563eb"} />
-            <Text style={{ fontSize: 13, fontWeight: "700", color: isDark ? "#60a5fa" : "#2563eb" }}>
+            <Plus size={14} color={isDark ? "#60a5fa" : "#2563eb"} />
+            <Text
+              style={{
+                fontSize: 12,
+                fontWeight: "700",
+                color: isDark ? "#60a5fa" : "#2563eb",
+              }}
+            >
               New
             </Text>
           </Pressable>
@@ -203,32 +203,34 @@ export default function Timeline() {
             <ActivityIndicator size="small" color="#3b82f6" />
           </View>
         ) : (
-          <ActiveTabContent
-            activeTab={activeTab}
-            events={events}
-            onEdit={handleEdit}
-            onDeleted={handleDeleted}
-            deletingIds={deletingIds}
-            onDeleteStart={handleDeleteStart}
-            storyProps={{
-              days: storyQuery.data ?? [],
-              loading: storyQuery.isFetching,
-              keyword: storyKeyword,
-              setKeyword: setStoryKeyword,
-              dateRange: storyDateRange,
-              setDateRange: setStoryDateRange,
-              selectedSources: storySources,
-              setSelectedSources: setStorySources,
-              onCreateClick: () => setCreateOpen(true),
-            }}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={refresh}
-                tintColor="#3b82f6"
-              />
-            }
-          />
+          <View style={{ flex: 1 }}>
+            <ActiveTabContent
+              activeTab={activeTab}
+              events={events}
+              onEdit={handleEdit}
+              onDeleted={handleDeleted}
+              deletingIds={deletingIds}
+              onDeleteStart={handleDeleteStart}
+              storyProps={{
+                days: storyQuery.data ?? [],
+                loading: storyQuery.isFetching,
+                keyword: storyKeyword,
+                setKeyword: setStoryKeyword,
+                dateRange: storyDateRange,
+                setDateRange: setStoryDateRange,
+                selectedSources: storySources,
+                setSelectedSources: setStorySources,
+                onCreateClick: () => setCreateOpen(true),
+              }}
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={refresh}
+                  tintColor="#3b82f6"
+                />
+              }
+            />
+          </View>
         )}
       </View>
 

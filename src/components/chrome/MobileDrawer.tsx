@@ -12,8 +12,8 @@ import { useAppShellStore } from "@/core/stores/app-shell-store";
 
 const DRAWER_WIDTH = 320;
 const SPRING_OPEN = { stiffness: 300, damping: 30, mass: 0.8 };
-const NAV_BG_LIGHT = "rgba(255, 255, 255, 0.92)";
-const NAV_BG_DARK = "rgba(10, 10, 15, 0.92)";
+const NAV_BG_LIGHT = "#ffffff";
+const NAV_BG_DARK = "#0a0a15";
 const DIVIDER_LIGHT = "rgba(0, 0, 0, 0.08)";
 const DIVIDER_DARK = "rgba(255, 255, 255, 0.06)";
 

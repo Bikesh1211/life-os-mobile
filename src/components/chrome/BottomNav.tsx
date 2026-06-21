@@ -13,15 +13,12 @@ import {
   useColorScheme,
   useWindowDimensions,
   View,
-  type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
-  withTiming,
   type SharedValue,
 } from "react-native-reanimated";
 
@@ -66,14 +63,17 @@ const ACTIVE_LIGHT = "#3b82f6";
 const ACTIVE_DARK = "#60a5fa";
 const INACTIVE_LIGHT = "#6b7280";
 const INACTIVE_DARK = "#9ca3af";
-const NAV_BG_LIGHT = "#ffffff";
-const NAV_BG_DARK = "#0a0a15";
-const PILL_SOFT_LIGHT = "rgba(59, 130, 246, 0.14)";
-const PILL_SOFT_DARK = "rgba(96, 165, 250, 0.18)";
 
-const PILL_HORIZONTAL_INSET = 10;
-const PILL_VERTICAL_OFFSET = 8;
-const PILL_HEIGHT = 52;
+const SURFACE_LIGHT = "#ffffff";
+const SURFACE_DARK = "#0a0a15";
+const SURFACE_BORDER_LIGHT = "rgba(17, 24, 39, 0.06)";
+const SURFACE_BORDER_DARK = "rgba(255, 255, 255, 0.08)";
+
+const NAV_HEIGHT = 64;
+const NAV_TOP_RADIUS = 24;
+const UNDERLINE_WIDTH = 28;
+const UNDERLINE_HEIGHT = 3;
+const UNDERLINE_BOTTOM = 8;
 
 function useActiveTabId(
   pathname: string | null,
@@ -97,16 +97,12 @@ function TabButton({
   onPress,
   activeColor,
   inactiveColor,
-  labelActiveColor,
-  labelInactiveColor,
 }: {
   tab: Tab;
   active: boolean;
   onPress: () => void;
   activeColor: string;
   inactiveColor: string;
-  labelActiveColor: string;
-  labelInactiveColor: string;
 }) {
   const scale = useSharedValue(1);
   const Icon = tab.icon;
@@ -127,7 +123,12 @@ function TabButton({
   return (
     <Animated.View
       style={[
-        { flex: 1, alignItems: "center", justifyContent: "center" },
+        {
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 1,
+        },
         animatedStyle,
       ]}
     >
@@ -141,9 +142,10 @@ function TabButton({
         style={{
           alignItems: "center",
           justifyContent: "center",
-          paddingHorizontal: 12,
           paddingVertical: 8,
+          paddingHorizontal: 4,
           minHeight: 48,
+          minWidth: 48,
         }}
       >
         <Icon
@@ -154,10 +156,10 @@ function TabButton({
         <Animated.Text
           numberOfLines={1}
           style={{
-            marginTop: 3,
+            marginTop: 4,
             fontSize: 11,
-            fontWeight: active ? "600" : "500",
-            color: active ? labelActiveColor : labelInactiveColor,
+            fontWeight: active ? "700" : "500",
+            color: active ? activeColor : inactiveColor,
             includeFontPadding: false,
             lineHeight: 14,
           }}
@@ -169,26 +171,17 @@ function TabButton({
   );
 }
 
-function ActivePill({
+function ActiveUnderline({
   translateX,
   width,
-  backgroundColor,
-  pillScale,
+  color,
 }: {
   translateX: SharedValue<number>;
   width: number;
-  backgroundColor: string;
-  pillScale: SharedValue<number>;
+  color: string;
 }) {
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: translateX.value },
-      { scale: pillScale.value },
-    ],
-  }));
-
-  const animatedBgStyle = useAnimatedStyle(() => ({
-    opacity: pillScale.value,
+    transform: [{ translateX: translateX.value }],
   }));
 
   return (
@@ -197,23 +190,17 @@ function ActivePill({
       style={[
         {
           position: "absolute",
-          top: PILL_VERTICAL_OFFSET,
-          height: PILL_HEIGHT,
+          bottom: UNDERLINE_BOTTOM,
+          left: 0,
           width,
-          borderRadius: 18,
-          backgroundColor,
-          zIndex: 0,
-        } as ViewStyle,
+          height: UNDERLINE_HEIGHT,
+          borderRadius: UNDERLINE_HEIGHT / 2,
+          backgroundColor: color,
+          zIndex: 2,
+        },
         animatedStyle,
       ]}
-    >
-      <Animated.View
-        style={[
-          { flex: 1, borderRadius: 18, backgroundColor },
-          animatedBgStyle,
-        ]}
-      />
-    </Animated.View>
+    />
   );
 }
 
@@ -233,37 +220,27 @@ export function BottomNav() {
     [activeId],
   );
 
-  const usableWidth =
-    windowWidth - Math.max(insets.left, 0) - Math.max(insets.right, 0);
+  const usableWidth = windowWidth;
   const tabWidth = usableWidth / TABS.length;
-  const pillWidth = Math.max(40, tabWidth - PILL_HORIZONTAL_INSET * 2);
-  const tabOffset =
-    Math.max(insets.left, 0) + activeIndex * tabWidth + PILL_HORIZONTAL_INSET;
 
-  const pillX = useSharedValue(tabOffset);
-  const pillScale = useSharedValue(1);
+  const targetUnderlineX =
+    activeIndex * tabWidth + (tabWidth - UNDERLINE_WIDTH) / 2;
+  const underlineX = useSharedValue(targetUnderlineX);
 
   useEffect(() => {
-    pillX.value = withSpring(tabOffset, {
+    underlineX.value = withSpring(targetUnderlineX, {
       stiffness: 260,
       damping: 24,
       mass: 0.9,
     });
-  }, [tabOffset, pillX]);
-
-  useEffect(() => {
-    pillScale.value = withTiming(1, {
-      duration: 220,
-      easing: Easing.out(Easing.cubic),
-    });
-  }, [activeIndex, pillScale]);
+  }, [targetUnderlineX, underlineX]);
 
   const activeColor = isDark ? ACTIVE_DARK : ACTIVE_LIGHT;
   const inactiveColor = isDark ? INACTIVE_DARK : INACTIVE_LIGHT;
-  const labelActiveColor = activeColor;
-  const labelInactiveColor = inactiveColor;
-  const navBg = isDark ? NAV_BG_DARK : NAV_BG_LIGHT;
-  const pillBg = isDark ? PILL_SOFT_DARK : PILL_SOFT_LIGHT;
+  const surface = isDark ? SURFACE_DARK : SURFACE_LIGHT;
+  const surfaceBorder = isDark
+    ? SURFACE_BORDER_DARK
+    : SURFACE_BORDER_LIGHT;
 
   const onTabPress = useCallback(
     (tab: Tab) => {
@@ -289,56 +266,33 @@ export function BottomNav() {
     >
       <View
         style={{
-          backgroundColor: navBg,
-          paddingBottom: insets.bottom,
-          borderTopLeftRadius: 24,
-          borderTopRightRadius: 24,
-          shadowColor: "#000000",
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: isDark ? 0.45 : 0.08,
-          shadowRadius: 12,
-          elevation: 16,
-          overflow: "visible",
+          height: NAV_HEIGHT,
+          paddingBottom: Math.max(insets.bottom, 0),
+          backgroundColor: surface,
+          borderTopWidth: 1,
+          borderTopColor: surfaceBorder,
+          borderTopLeftRadius: NAV_TOP_RADIUS,
+          borderTopRightRadius: NAV_TOP_RADIUS,
+          flexDirection: "row",
+          alignItems: "center",
+          position: "relative",
         }}
       >
-        <View
-          style={{
-            height: 68,
-            flexDirection: "row",
-            alignItems: "center",
-            paddingLeft: Math.max(insets.left, 0),
-            paddingRight: Math.max(insets.right, 0),
-            position: "relative",
-          }}
-        >
-          <ActivePill
-            translateX={pillX}
-            width={pillWidth}
-            backgroundColor={pillBg}
-            pillScale={pillScale}
+        <ActiveUnderline
+          translateX={underlineX}
+          width={UNDERLINE_WIDTH}
+          color={activeColor}
+        />
+        {TABS.map((tab) => (
+          <TabButton
+            key={tab.id}
+            tab={tab}
+            active={activeId === tab.id}
+            onPress={() => onTabPress(tab)}
+            activeColor={activeColor}
+            inactiveColor={inactiveColor}
           />
-          {TABS.map((tab) => (
-            <View
-              key={tab.id}
-              style={{
-                flex: 1,
-                alignItems: "center",
-                justifyContent: "center",
-                zIndex: 1,
-              }}
-            >
-              <TabButton
-                tab={tab}
-                active={activeId === tab.id}
-                onPress={() => onTabPress(tab)}
-                activeColor={activeColor}
-                inactiveColor={inactiveColor}
-                labelActiveColor={labelActiveColor}
-                labelInactiveColor={labelInactiveColor}
-              />
-            </View>
-          ))}
-        </View>
+        ))}
       </View>
     </View>
   );

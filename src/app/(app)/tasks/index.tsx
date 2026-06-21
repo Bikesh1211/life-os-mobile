@@ -1,0 +1,405 @@
+import { Plus, ListTodo } from "lucide-react-native";
+import { useCallback, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  useColorScheme,
+  View,
+} from "react-native";
+
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
+import { useChromeInsets } from "@/constants/chrome";
+
+import { PriorityPicker } from "@/modules/tasks/components/PriorityPicker";
+import { SearchBar } from "@/modules/notes/components/SearchBar";
+import { StatusFilterBar } from "@/modules/tasks/components/StatusFilterBar";
+import { TaskRow } from "@/modules/tasks/components/TaskRow";
+import { TaskSheet } from "@/modules/tasks/components/TaskSheet";
+
+import {
+  useCreateTask,
+  useDeleteTask,
+  useTasks,
+  useToggleTaskStatus,
+  useUpdateTask,
+} from "@/modules/tasks/queries";
+import type { Task, TaskPriority, TaskVisibleStatus } from "@/modules/tasks/types";
+
+type StatusFilter = "all" | TaskVisibleStatus;
+
+export default function TasksScreen() {
+  const scheme = useColorScheme();
+  const isDark = scheme === "dark";
+  const bg = isDark ? "#0a0a15" : "#ffffff";
+  const fg = isDark ? "#ffffff" : "#111827";
+  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
+  const { contentTop, contentBottom } = useChromeInsets();
+  const scroll = useScrollPublish();
+
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [priorityFilter, setPriorityFilter] = useState<TaskPriority | "all">("all");
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
+  const [togglingIds, setTogglingIds] = useState<Set<string>>(new Set());
+
+  const trimmedSearch = search.trim();
+
+  const list = useTasks({
+    search: trimmedSearch || undefined,
+    status: statusFilter === "all" ? undefined : statusFilter,
+    priority: priorityFilter === "all" ? undefined : priorityFilter,
+    sortBy: "dueDate",
+    sortOrder: "asc",
+    limit: 100,
+  });
+  const create = useCreateTask();
+  const update = useUpdateTask();
+  const remove = useDeleteTask();
+  const toggle = useToggleTaskStatus();
+
+  const tasks = list.data ?? [];
+
+  const handleEdit = useCallback((task: Task) => {
+    setEditingTask(task);
+  }, []);
+
+  const handleToggleStatus = useCallback(
+    (task: Task, next: TaskVisibleStatus) => {
+      setTogglingIds((s) => {
+        const next_set = new Set(s);
+        next_set.add(task.id);
+        return next_set;
+      });
+      toggle.mutate(
+        { id: task.id, status: next },
+        {
+          onSettled: () => {
+            setTogglingIds((s) => {
+              const next_set = new Set(s);
+              next_set.delete(task.id);
+              return next_set;
+            });
+          },
+        },
+      );
+    },
+    [toggle],
+  );
+
+  const handleDeleteStart = useCallback((id: string) => {
+    setDeletingIds((s) => {
+      const next_set = new Set(s);
+      if (next_set.has(id)) next_set.delete(id);
+      else next_set.add(id);
+      return next_set;
+    });
+  }, []);
+
+  const handleDeleted = useCallback(
+    (id: string) => {
+      setDeletingIds((s) => {
+        const next_set = new Set(s);
+        next_set.delete(id);
+        return next_set;
+      });
+      remove.mutate(id);
+    },
+    [remove],
+  );
+
+  const handleCreate = useCallback(
+    async (values: {
+      title: string;
+      description: string;
+      status: TaskVisibleStatus;
+      priority: TaskPriority;
+      dueDate: string | null;
+    }) => {
+      try {
+        await create.mutateAsync({
+          title: values.title.trim(),
+          description: values.description.trim() || undefined,
+          status: values.status,
+          priority: values.priority,
+          dueDate: values.dueDate ?? undefined,
+        });
+        setCreateOpen(false);
+      } catch {}
+    },
+    [create],
+  );
+
+  const handleUpdate = useCallback(
+    async (values: {
+      title: string;
+      description: string;
+      status: TaskVisibleStatus;
+      priority: TaskPriority;
+      dueDate: string | null;
+    }) => {
+      if (!editingTask) return;
+      try {
+        await update.mutateAsync({
+          id: editingTask.id,
+          data: {
+            title: values.title.trim(),
+            description: values.description.trim() || undefined,
+            status: values.status,
+            priority: values.priority,
+            dueDate: values.dueDate ?? undefined,
+          },
+        });
+        setEditingTask(null);
+      } catch {}
+    },
+    [editingTask, update],
+  );
+
+  const empty = !list.isLoading && tasks.length === 0;
+  const trimmedSearch2 = trimmedSearch;
+
+  return (
+    <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingHorizontal: 16,
+          paddingTop: 4,
+          paddingBottom: 8,
+        }}
+      >
+        <View>
+          <Text style={{ fontSize: 20, fontWeight: "700", color: fg }}>
+            Tasks
+          </Text>
+          <Text style={{ fontSize: 12, color: muted, marginTop: 2 }}>
+            {tasks.length === 0
+              ? "Capture your first task"
+              : `${tasks.length} task${tasks.length !== 1 ? "s" : ""}`}
+          </Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="New task"
+          onPress={() => setCreateOpen(true)}
+          style={{
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+            borderRadius: 10,
+            backgroundColor: isDark ? "rgba(59,130,246,0.18)" : "#dbeafe",
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 4,
+          }}
+        >
+          <Plus size={16} color={isDark ? "#60a5fa" : "#2563eb"} />
+          <Text
+            style={{
+              fontSize: 13,
+              fontWeight: "700",
+              color: isDark ? "#60a5fa" : "#2563eb",
+            }}
+          >
+            New
+          </Text>
+        </Pressable>
+      </View>
+
+      <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
+        <SearchBar
+          value={search}
+          onChange={setSearch}
+          placeholder="Search tasks…"
+        />
+      </View>
+
+      <StatusFilterBar value={statusFilter} onChange={setStatusFilter} />
+
+      <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 4 }}>
+        <Text
+          style={{
+            fontSize: 10,
+            color: muted,
+            fontWeight: "700",
+            textTransform: "uppercase",
+            letterSpacing: 1,
+            marginBottom: 6,
+          }}
+        >
+          Priority
+        </Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8 }}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: priorityFilter === "all" }}
+            onPress={() => setPriorityFilter("all")}
+            style={{
+              paddingHorizontal: 12,
+              paddingVertical: 8,
+              borderRadius: 10,
+              backgroundColor:
+                priorityFilter === "all"
+                  ? isDark
+                    ? "rgba(59,130,246,0.18)"
+                    : "#dbeafe"
+                  : isDark
+                    ? "rgba(255,255,255,0.06)"
+                    : "rgba(0,0,0,0.05)",
+              borderWidth: 1,
+              borderColor:
+                priorityFilter === "all"
+                  ? isDark
+                    ? "#60a5fa"
+                    : "#3b82f6"
+                  : "transparent",
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 13,
+                fontWeight: priorityFilter === "all" ? "700" : "500",
+                color:
+                  priorityFilter === "all"
+                    ? isDark
+                      ? "#60a5fa"
+                      : "#2563eb"
+                    : isDark
+                      ? "#ffffff"
+                      : "#111827",
+              }}
+            >
+              All
+            </Text>
+          </Pressable>
+          <PriorityPicker
+            value={priorityFilter === "all" ? "p3" : priorityFilter}
+            onChange={(p) => setPriorityFilter(p)}
+          />
+        </ScrollView>
+      </View>
+
+      {list.isLoading ? (
+        <View
+          style={{
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <ActivityIndicator size="small" color="#3b82f6" />
+        </View>
+      ) : empty ? (
+        <ScrollView
+          contentContainerStyle={{
+            flexGrow: 1,
+            alignItems: "center",
+            justifyContent: "center",
+            paddingHorizontal: 24,
+            paddingBottom: contentBottom + 24,
+          }}
+          {...scroll}
+        >
+          <View
+            style={{
+              width: 72,
+              height: 72,
+              borderRadius: 16,
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: fieldBg,
+              marginBottom: 12,
+            }}
+          >
+            <ListTodo size={36} color={muted} style={{ opacity: 0.7 }} />
+          </View>
+          <Text
+            style={{
+              fontSize: 16,
+              fontWeight: "600",
+              color: fg,
+              textAlign: "center",
+            }}
+          >
+            {trimmedSearch2
+              ? "No tasks match your search"
+              : statusFilter !== "all" || priorityFilter !== "all"
+                ? "No tasks match these filters"
+                : "No tasks yet"}
+          </Text>
+          <Text
+            style={{
+              fontSize: 13,
+              color: muted,
+              textAlign: "center",
+              marginTop: 6,
+              maxWidth: 280,
+              lineHeight: 18,
+            }}
+          >
+            {trimmedSearch2
+              ? "Try a different keyword or clear the filters."
+              : statusFilter !== "all" || priorityFilter !== "all"
+                ? "Try removing a filter, or add a new task."
+                : "Tap the New button to capture your first task."}
+          </Text>
+        </ScrollView>
+      ) : (
+        <ScrollView
+          contentContainerStyle={{
+            padding: 16,
+            paddingBottom: contentBottom + 24,
+            gap: 10,
+          }}
+          refreshControl={
+            <RefreshControl
+              refreshing={list.isFetching}
+              onRefresh={() => list.refetch()}
+              tintColor="#3b82f6"
+            />
+          }
+          {...scroll}
+        >
+          {tasks.map((task) => (
+            <TaskRow
+              key={task.id}
+              task={task}
+              onPress={() => handleEdit(task)}
+              onToggleStatus={handleToggleStatus}
+              onDeleted={handleDeleted}
+              deleting={deletingIds.has(task.id)}
+              onDeleteStart={handleDeleteStart}
+              toggling={togglingIds.has(task.id)}
+            />
+          ))}
+        </ScrollView>
+      )}
+
+      <TaskSheet
+        visible={createOpen}
+        onClose={() => setCreateOpen(false)}
+        initial={null}
+        submitting={create.isPending}
+        onSubmit={handleCreate}
+      />
+      <TaskSheet
+        visible={editingTask !== null}
+        onClose={() => setEditingTask(null)}
+        initial={editingTask}
+        submitting={update.isPending}
+        onSubmit={handleUpdate}
+      />
+    </View>
+  );
+}

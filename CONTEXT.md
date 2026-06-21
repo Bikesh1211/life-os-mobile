@@ -105,6 +105,22 @@ _Avoid_: Memo (web uses "Note"; the web does not have a separate Memo concept).
 One of `personal | work | study | ideas | journal`. Each maps to a fixed color (purple/blue/teal/yellow/pink) and a fixed display name. Distinct from Timeline Category — Note Category classifies a thought, not a life moment.
 _Avoid_: Note Type, Note Kind.
 
+**Tasks**:
+The task-management surface on mobile at the route `/tasks`. Backed by the same Next.js API (`/api/tasks`, `/api/tasks/[id]`) that the web app uses. The Hub QuickLink card and the Drawer's "Tasks" entry both route here. v1 ships list + create + edit + delete (soft) + status toggle (tap checkbox to flip todo ↔ done) + search + status/priority filters + priority p1-p5 colored bars + due date. No projects, no labels, no subtasks, no recurrence UI, no drag-and-drop, no focus mode.
+_Avoid_: Todos (Todos implies a stripped-down checklist; Tasks is the canonical surface with status workflow).
+
+**Task**:
+A todo-item with a status workflow. Has `title` (required, max 500), optional `description` (plain text up to 10k), `status` (`todo | in_progress | done | cancelled | archived` — only the first three rendered in v1), `priority` (`p1 | p2 | p3 | p4 | p5`, mapped to Urgent/High/Medium/Low/None), optional `dueDate` (ISO timestamp), plus web-only fields passed through unchanged (`projectId`, `parentId`, `descriptionJson`, `startDate`, `estimatedMinutes`, `actualMinutes`, `recurrence`, `recurrenceEndDate`, `order`, `completedAt`, `createdAt`, `updatedAt`, `deletedAt`). Soft-deleted via `deletedAt`.
+_Avoid_: TodoItem, ChecklistItem.
+
+**Task Status**:
+One of `todo | in_progress | done` rendered in v1 (the API also accepts `cancelled | archived` but the v1 UI doesn't expose them). Maps to fixed colors (blue/orange/green). The status toggle on a Task row cycles `todo ↔ done` and `in_progress ↔ done`; to reach `in_progress` from `todo` the user opens the edit sheet.
+_Avoid_: State, Stage.
+
+**Task Priority**:
+One of `p1 | p2 | p3 | p4 | p5`. p1 is highest urgency (red), p5 is "none" (gray). Each maps to a fixed color: p1=red, p2=orange, p3=yellow, p4=blue, p5=gray. Rendered as a 3px left border on each TaskRow and as colored pills in the picker.
+_Avoid_: Importance, Urgency (web uses "priority" with these p-codes; mobile mirrors exactly).
+
 ## Flagged ambiguities
 
 None currently.

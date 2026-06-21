@@ -1,0 +1,64 @@
+import { Pressable, ScrollView, Text, useColorScheme } from "react-native";
+
+import { STATUS_COLORS, STATUS_NAMES } from "../constants";
+
+type StatusFilter = "all" | "todo" | "in_progress" | "done";
+
+const ORDER: StatusFilter[] = ["all", "todo", "in_progress", "done"];
+
+type StatusFilterBarProps = {
+  value: StatusFilter;
+  onChange: (filter: StatusFilter) => void;
+};
+
+export function StatusFilterBar({ value, onChange }: StatusFilterBarProps) {
+  const scheme = useColorScheme();
+  const isDark = scheme === "dark";
+
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ paddingHorizontal: 16, gap: 6 }}
+    >
+      {ORDER.map((s) => {
+        const active = s === value;
+        const accent = s === "all" ? "#3b82f6" : STATUS_COLORS[s];
+        const label = s === "all" ? "All" : STATUS_NAMES[s];
+        return (
+          <Pressable
+            key={s}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            accessibilityLabel={`Filter ${label}`}
+            onPress={() => onChange(s)}
+            style={{
+              paddingHorizontal: 12,
+              paddingVertical: 6,
+              borderRadius: 999,
+              backgroundColor: active
+                ? isDark
+                  ? `${accent}33`
+                  : `${accent}22`
+                : isDark
+                  ? "rgba(255,255,255,0.06)"
+                  : "rgba(0,0,0,0.05)",
+              borderWidth: 1,
+              borderColor: active ? accent : "transparent",
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 12,
+                fontWeight: "600",
+                color: active ? accent : isDark ? "#9ca3af" : "#6b7280",
+              }}
+            >
+              {label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}

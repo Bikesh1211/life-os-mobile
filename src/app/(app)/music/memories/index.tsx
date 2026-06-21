@@ -1,284 +1,270 @@
-import { Plus, Music2 } from "lucide-react-native";
-import { useCallback, useState } from "react";
+import { BookHeart, Plus, Search, Trash2 } from "lucide-react-native";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
   Text,
+  TextInput,
   useColorScheme,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
-
-import { SearchBar } from "@/modules/notes/components/SearchBar";
-import { MemoryRow } from "@/modules/music/components/MemoryRow";
-import { MemorySheet } from "@/modules/music/components/MemorySheet";
-
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
+import { MusicTabStrip } from "@/modules/music/components/MusicTabStrip";
+import { AlbumArt } from "@/modules/music/components/AlbumArt";
+import { MOOD_COLORS, MOOD_NAMES } from "@/modules/music/constants";
 import {
   useCreateMusicMemory,
   useDeleteMusicMemory,
   useMusicMemories,
   useUpdateMusicMemory,
 } from "@/modules/music/queries";
-import type { MusicMemory } from "@/modules/music/types";
+import type { Mood, MusicMemory } from "@/modules/music/types";
+import { formatRelativeTime } from "@/modules/music/utils";
 
-const ACCENT = "#a855f7";
-
-export default function MusicMemoriesScreen() {
+export default function MusicMemories() {
+  const insets = useSafeAreaInsets();
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const bg = isDark ? "#0a0a15" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
   const { contentTop, contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
-
   const [search, setSearch] = useState("");
-  const [editingMemory, setEditingMemory] = useState<MusicMemory | null>(null);
-  const [createOpen, setCreateOpen] = useState(false);
-  const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
+  const [moodFilter, setMoodFilter] = useState<"all" | Mood>("all");
 
-  const trimmedSearch = search.trim();
-
-  const list = useMusicMemories({
-    query: trimmedSearch || undefined,
-    sortBy: "newest",
-    limit: 100,
-  });
+  const query = useMusicMemories();
   const create = useCreateMusicMemory();
   const update = useUpdateMusicMemory();
   const remove = useDeleteMusicMemory();
 
-  const memories = list.data ?? [];
-
-  const handleEdit = useCallback((memory: MusicMemory) => {
-    setEditingMemory(memory);
-  }, []);
-
-  const handleDeleteStart = useCallback((id: string) => {
-    setDeletingIds((s) => {
-      const next = new Set(s);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
+  const memories = useMemo(() => {
+    const list = query.data ?? [];
+    const q = search.trim().toLowerCase();
+    return list.filter((m) => {
+      if (moodFilter !== "all" && m.mood !== moodFilter) return false;
+      if (!q) return true;
+      return (
+        m.title?.toLowerCase().includes(q) ||
+        m.contextText.toLowerCase().includes(q)
+      );
     });
-  }, []);
+  }, [query.data, search, moodFilter]);
 
-  const handleDeleted = useCallback(
-    (id: string) => {
-      setDeletingIds((s) => {
-        const next = new Set(s);
-        next.delete(id);
-        return next;
-      });
-      remove.mutate(id);
+  const bg = isDark ? "#0a0a15" : "#f9fafb";
+  const fg = isDark ? "#ffffff" : "#111827";
+  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const cardBg = isDark ? "#14141f" : "#ffffff";
+  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
+  const accent = isDark ? "#60a5fa" : "#2563eb";
+  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "#ffffff";
+  const fieldBorder = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
+
+  const handleDelete = useCallback(
+    (m: MusicMemory) => {
+      Alert.alert("Delete memory?", "This cannot be undone.", [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => remove.mutate(m.id),
+        },
+      ]);
     },
     [remove],
   );
 
-  const handleCreate = useCallback(
-    async (values: {
-      title: string;
-      contextText: string;
-      mood: string;
-      memoryDate: string | null;
-    }) => {
-      try {
-        await create.mutateAsync({
-          title: values.title.trim() || undefined,
-          contextText: values.contextText.trim(),
-          mood: values.mood.trim() || undefined,
-          memoryDate: values.memoryDate ?? undefined,
-        });
-        setCreateOpen(false);
-      } catch {}
-    },
-    [create],
-  );
-
-  const handleUpdate = useCallback(
-    async (values: {
-      title: string;
-      contextText: string;
-      mood: string;
-      memoryDate: string | null;
-    }) => {
-      if (!editingMemory) return;
-      try {
-        await update.mutateAsync({
-          id: editingMemory.id,
-          data: {
-            title: values.title.trim() || undefined,
-            contextText: values.contextText.trim(),
-            mood: values.mood.trim() || undefined,
-            memoryDate: values.memoryDate ?? undefined,
-          },
-        });
-        setEditingMemory(null);
-      } catch {}
-    },
-    [editingMemory, update],
-  );
-
-  const empty = !list.isLoading && memories.length === 0;
-
   return (
-    <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          paddingHorizontal: 16,
-          paddingTop: 4,
-          paddingBottom: 8,
+    <View style={{ flex: 1, backgroundColor: bg }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          paddingTop: contentTop - 8,
+          paddingBottom: contentBottom + 16,
         }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={query.isRefetching && !query.isLoading}
+            onRefresh={() => query.refetch()}
+            tintColor={muted}
+          />
+        }
+        {...scroll}
       >
-        <View>
-          <Text style={{ fontSize: 20, fontWeight: "700", color: fg }}>
-            Music Memories
-          </Text>
-          <Text style={{ fontSize: 12, color: muted, marginTop: 2 }}>
-            {memories.length === 0
-              ? "Capture your first music memory"
-              : `${memories.length} memor${memories.length !== 1 ? "ies" : "y"}`}
-          </Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="New memory"
-          onPress={() => setCreateOpen(true)}
-          style={{
-            paddingHorizontal: 12,
-            paddingVertical: 8,
-            borderRadius: 10,
-            backgroundColor: isDark ? "rgba(168,85,247,0.18)" : "rgba(168,85,247,0.15)",
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 4,
-          }}
-        >
-          <Plus size={16} color={ACCENT} />
-          <Text style={{ fontSize: 13, fontWeight: "700", color: ACCENT }}>
-            New
-          </Text>
-        </Pressable>
-      </View>
-
-      <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
-        <SearchBar
-          value={search}
-          onChange={setSearch}
-          placeholder="Search memories…"
-        />
-      </View>
-
-      {list.isLoading ? (
         <View
           style={{
-            flex: 1,
+            flexDirection: "row",
             alignItems: "center",
-            justifyContent: "center",
+            paddingHorizontal: 20,
+            paddingBottom: 8,
           }}
         >
-          <ActivityIndicator size="small" color={ACCENT} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 24, fontWeight: "800", color: fg, letterSpacing: -0.3 }}>
+              Memories
+            </Text>
+            <Text style={{ fontSize: 12, color: muted, marginTop: 2 }}>
+              {memories.length} memory{memories.length !== 1 ? "ies" : ""}
+            </Text>
+          </View>
         </View>
-      ) : empty ? (
-        <ScrollView
-          contentContainerStyle={{
-            flexGrow: 1,
-            alignItems: "center",
-            justifyContent: "center",
-            paddingHorizontal: 24,
-            paddingBottom: contentBottom + 24,
-          }}
-          {...scroll}
-        >
+
+        <MusicTabStrip />
+
+        <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8, gap: 8 }}>
           <View
             style={{
-              width: 72,
-              height: 72,
-              borderRadius: 16,
+              flexDirection: "row",
               alignItems: "center",
-              justifyContent: "center",
+              gap: 8,
+              paddingHorizontal: 12,
+              paddingVertical: 10,
+              borderRadius: 12,
               backgroundColor: fieldBg,
-              marginBottom: 12,
+              borderWidth: 1,
+              borderColor: fieldBorder,
             }}
           >
-            <Music2 size={36} color={muted} style={{ opacity: 0.7 }} />
+            <Search size={14} color={muted} />
+            <TextInput
+              accessibilityLabel="Search memories"
+              value={search}
+              onChangeText={setSearch}
+              placeholder="Search memories…"
+              placeholderTextColor={muted}
+              style={{ flex: 1, fontSize: 14, color: fg, padding: 0 }}
+              returnKeyType="search"
+            />
           </View>
-          <Text
-            style={{
-              fontSize: 16,
-              fontWeight: "600",
-              color: fg,
-              textAlign: "center",
-            }}
-          >
-            {trimmedSearch ? "No memories match your search" : "No memories yet"}
-          </Text>
-          <Text
-            style={{
-              fontSize: 13,
-              color: muted,
-              textAlign: "center",
-              marginTop: 6,
-              maxWidth: 280,
-              lineHeight: 18,
-            }}
-          >
-            {trimmedSearch
-              ? "Try a different keyword or clear the search."
-              : "Tap the New button to capture what a song meant to you."}
-          </Text>
-        </ScrollView>
-      ) : (
-        <ScrollView
-          contentContainerStyle={{
-            padding: 16,
-            paddingBottom: contentBottom + 24,
-            gap: 10,
-          }}
-          refreshControl={
-            <RefreshControl
-              refreshing={list.isFetching}
-              onRefresh={() => list.refetch()}
-              tintColor={ACCENT}
-            />
-          }
-          {...scroll}
-        >
-          {memories.map((memory) => (
-            <MemoryRow
-              key={memory.id}
-              memory={memory}
-              onPress={() => handleEdit(memory)}
-              onDeleted={handleDeleted}
-              deleting={deletingIds.has(memory.id)}
-              onDeleteStart={handleDeleteStart}
-            />
-          ))}
-        </ScrollView>
-      )}
+        </View>
 
-      <MemorySheet
-        visible={createOpen}
-        onClose={() => setCreateOpen(false)}
-        initial={null}
-        submitting={create.isPending}
-        onSubmit={handleCreate}
-      />
-      <MemorySheet
-        visible={editingMemory !== null}
-        onClose={() => setEditingMemory(null)}
-        initial={editingMemory}
-        submitting={update.isPending}
-        onSubmit={handleUpdate}
+        <View style={{ paddingHorizontal: 16, gap: 12 }}>
+          {query.isLoading ? (
+            <View
+              style={{
+                padding: 32,
+                alignItems: "center",
+                gap: 8,
+                backgroundColor: cardBg,
+                borderRadius: 12,
+              }}
+            >
+              <ActivityIndicator size="small" color={muted} />
+              <Text style={{ fontSize: 13, color: muted }}>Loading…</Text>
+            </View>
+          ) : memories.length === 0 ? (
+            <View
+              style={{
+                padding: 32,
+                alignItems: "center",
+                gap: 8,
+                backgroundColor: cardBg,
+                borderRadius: 12,
+              }}
+            >
+              <BookHeart size={32} color={muted} strokeWidth={1.5} />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: fg }}>
+                {moodFilter !== "all" || search ? "No memories match" : "No memories yet"}
+              </Text>
+              <Text style={{ fontSize: 12, color: muted, textAlign: "center" }}>
+                Add a memory from the dashboard by tapping the music note.
+              </Text>
+            </View>
+          ) : (
+            memories.map((m) => {
+              const moodKey = m.mood as keyof typeof MOOD_NAMES | null;
+              const moodColor = moodKey && moodKey in MOOD_COLORS ? MOOD_COLORS[moodKey] : null;
+              const moodLabel = moodKey && moodKey in MOOD_NAMES ? MOOD_NAMES[moodKey] : null;
+              return (
+                <View
+                  key={m.id}
+                  style={{
+                    borderRadius: 12,
+                    backgroundColor: cardBg,
+                    borderWidth: 1,
+                    borderColor: border,
+                    padding: 14,
+                    gap: 8,
+                  }}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    {moodLabel ? (
+                      <View
+                        style={{
+                          paddingHorizontal: 6,
+                          paddingVertical: 2,
+                          borderRadius: 4,
+                          backgroundColor: moodColor
+                            ? isDark
+                              ? `${moodColor}33`
+                              : `${moodColor}22`
+                            : "transparent",
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontSize: 10,
+                            lineHeight: 14,
+                            fontWeight: "700",
+                            color: moodColor ?? muted,
+                            letterSpacing: 0.4,
+                            textTransform: "uppercase",
+                            includeFontPadding: false,
+                          }}
+                        >
+                          {moodLabel}
+                        </Text>
+                      </View>
+                    ) : null}
+                    <Text style={{ fontSize: 11, color: muted, flex: 1 }}>
+                      {formatRelativeTime(m.createdAt)}
+                    </Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Delete memory"
+                      onPress={() => handleDelete(m)}
+                      hitSlop={6}
+                      style={{ padding: 4 }}
+                    >
+                      <Trash2 size={14} color="#ef4444" />
+                    </Pressable>
+                  </View>
+                  <Text
+                    numberOfLines={1}
+                    style={{ fontSize: 15, fontWeight: "700", color: fg }}
+                  >
+                    {m.title ?? "Untitled memory"}
+                  </Text>
+                  <Text
+                    numberOfLines={3}
+                    style={{ fontSize: 13, color: muted, lineHeight: 18 }}
+                  >
+                    {m.contextText}
+                  </Text>
+                </View>
+              );
+            })
+          )}
+        </View>
+      </ScrollView>
+
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: insets.top,
+          backgroundColor: bg,
+        }}
       />
     </View>
   );
 }
+
+const _accent = "#3b82f6";

@@ -21,7 +21,12 @@ export function MoodFilterBar({ value, onChange }: MoodFilterBarProps) {
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ paddingHorizontal: 16, gap: 6 }}
+      style={{ flexGrow: 0 }}
+      contentContainerStyle={{
+        paddingHorizontal: 16,
+        gap: 6,
+        alignItems: "center",
+      }}
     >
       {ORDER.map((m) => {
         const active = m === value;
@@ -36,11 +41,12 @@ export function MoodFilterBar({ value, onChange }: MoodFilterBarProps) {
             accessibilityLabel={`Filter ${label}`}
             onPress={() => onChange(m)}
             style={{
+              height: 32,
               flexDirection: "row",
               alignItems: "center",
+              justifyContent: "center",
               gap: 4,
               paddingHorizontal: 12,
-              paddingVertical: 6,
               borderRadius: 999,
               backgroundColor: active
                 ? isDark
@@ -60,7 +66,7 @@ export function MoodFilterBar({ value, onChange }: MoodFilterBarProps) {
               numberOfLines={1}
               style={{
                 fontSize: 12,
-                lineHeight: 16,
+                lineHeight: 14,
                 fontWeight: "600",
                 color: active ? accent : isDark ? "#9ca3af" : "#6b7280",
                 includeFontPadding: false,

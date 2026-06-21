@@ -67,6 +67,13 @@ export default function TasksScreen() {
     sortOrder: "asc",
     limit: 100,
   });
+  const countsList = useTasks({
+    search: trimmedSearch || undefined,
+    priority: priorityFilter === "all" ? undefined : priorityFilter,
+    sortBy: "dueDate",
+    sortOrder: "asc",
+    limit: 500,
+  });
   const create = useCreateTask();
   const update = useUpdateTask();
   const remove = useDeleteTask();
@@ -85,6 +92,22 @@ export default function TasksScreen() {
     }
     return { todayCount, overdueCount };
   }, [list.data]);
+
+  const statusCounts = useMemo(() => {
+    const items = countsList.data ?? [];
+    const counts: Record<"all" | TaskVisibleStatus, number> = {
+      all: items.length,
+      todo: 0,
+      in_progress: 0,
+      done: 0,
+    };
+    for (const t of items) {
+      if (t.status === "todo" || t.status === "in_progress" || t.status === "done") {
+        counts[t.status] += 1;
+      }
+    }
+    return counts;
+  }, [countsList.data]);
 
   const tasks = list.data ?? [];
 
@@ -304,7 +327,11 @@ export default function TasksScreen() {
         />
       </View>
 
-      <StatusFilterBar value={statusFilter} onChange={setStatusFilter} />
+      <StatusFilterBar
+        value={statusFilter}
+        onChange={setStatusFilter}
+        counts={statusCounts}
+      />
 
       <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 4 }}>
         <Text

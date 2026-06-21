@@ -27,7 +27,12 @@ export function CategoryFilterBar({ value, onChange }: CategoryFilterBarProps) {
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ paddingHorizontal: 16, gap: 6 }}
+      style={{ flexGrow: 0 }}
+      contentContainerStyle={{
+        paddingHorizontal: 16,
+        gap: 6,
+        alignItems: "center",
+      }}
     >
       {ORDER.map((cat) => {
         const active = cat === value;
@@ -41,8 +46,8 @@ export function CategoryFilterBar({ value, onChange }: CategoryFilterBarProps) {
             accessibilityLabel={`Filter ${label}`}
             onPress={() => onChange(cat)}
             style={{
+              height: 32,
               paddingHorizontal: 12,
-              paddingVertical: 6,
               borderRadius: 999,
               backgroundColor: active
                 ? isDark
@@ -53,13 +58,15 @@ export function CategoryFilterBar({ value, onChange }: CategoryFilterBarProps) {
                   : "rgba(0,0,0,0.05)",
               borderWidth: 1,
               borderColor: active ? accent : "transparent",
+              alignItems: "center",
+              justifyContent: "center",
             }}
           >
             <Text
               numberOfLines={1}
               style={{
                 fontSize: 12,
-                lineHeight: 16,
+                lineHeight: 14,
                 fontWeight: "600",
                 color: active ? accent : isDark ? "#9ca3af" : "#6b7280",
                 includeFontPadding: false,

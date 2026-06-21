@@ -1,18 +1,11 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
 import dayjs from "dayjs";
-import { Calendar as CalendarIcon, X } from "lucide-react-native";
+import { Calendar as CalendarIcon } from "lucide-react-native";
 import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
+
+import { EditorSheet, useEditorTheme, type EditorApi } from "@/core/ui/EditorSheet";
+import { Field, TextField } from "@/core/ui/Field";
 
 import type { Trip, TripVisibleStatus } from "../types";
 import { StatusPicker } from "./StatusPicker";
@@ -26,18 +19,19 @@ type TripFormValues = {
   status: TripVisibleStatus;
 };
 
-function defaultValues(initial: Trip | null): TripFormValues {
-  if (initial) {
+function defaultValues(initial: unknown): TripFormValues {
+  const trip = initial as Trip | null;
+  if (trip) {
     return {
-      title: initial.title,
-      destination: initial.destination,
-      country: initial.country ?? "",
-      startDate: initial.startDate,
-      endDate: initial.endDate,
+      title: trip.title,
+      destination: trip.destination,
+      country: trip.country ?? "",
+      startDate: trip.startDate,
+      endDate: trip.endDate,
       status:
-        initial.status === "cancelled"
+        trip.status === "cancelled"
           ? "planning"
-          : (initial.status as TripVisibleStatus),
+          : (trip.status as TripVisibleStatus),
     };
   }
   return {
@@ -50,6 +44,13 @@ function defaultValues(initial: Trip | null): TripFormValues {
   };
 }
 
+function validate(values: TripFormValues): Record<string, string> {
+  const errors: Record<string, string> = {};
+  if (!values.title.trim()) errors.title = "Title is required";
+  if (!values.destination.trim()) errors.destination = "Destination is required";
+  return errors;
+}
+
 type TripSheetProps = {
   visible: boolean;
   onClose: () => void;
@@ -58,8 +59,6 @@ type TripSheetProps = {
   submitting: boolean;
 };
 
-type PickerTarget = "start" | "end" | null;
-
 export function TripSheet({
   visible,
   onClose,
@@ -67,345 +66,165 @@ export function TripSheet({
   onSubmit,
   submitting,
 }: TripSheetProps) {
-  const [values, setValues] = useState<TripFormValues>(() => defaultValues(initial));
-  const [titleError, setTitleError] = useState<string | null>(null);
-  const [destinationError, setDestinationError] = useState<string | null>(null);
-  const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
+  const isEditing = initial !== null;
+  return (
+    <EditorSheet
+      visible={visible}
+      onClose={onClose}
+      initial={initial}
+      defaultValues={defaultValues}
+      validate={validate}
+      title={isEditing ? "Edit Trip" : "New Trip"}
+      submitLabel={isEditing ? "Save Changes" : "Create Trip"}
+      submitting={submitting}
+      onSubmit={onSubmit}
+    >
+      {(api) => <TripFields {...api} />}
+    </EditorSheet>
+  );
+}
 
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "#ffffff";
-  const fieldBorder = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
-  const errorColor = "#ef4444";
+type TripFieldsProps = EditorApi<TripFormValues>;
 
-  const handleSubmit = async () => {
-    const titleEmpty = !values.title.trim();
-    const destinationEmpty = !values.destination.trim();
-    if (titleEmpty) setTitleError("Title is required");
-    if (destinationEmpty) setDestinationError("Destination is required");
-    if (titleEmpty || destinationEmpty) return;
-    setTitleError(null);
-    setDestinationError(null);
-    await onSubmit(values);
-  };
+function TripFields({ values, setValues, errors, setError }: TripFieldsProps) {
+  const theme = useEditorTheme();
+  const [pickerTarget, setPickerTarget] = useState<"start" | "end" | null>(null);
 
   const openPicker = (target: "start" | "end") => {
-    if (Platform.OS !== "ios") setPickerTarget(target);
-    else setPickerTarget(target);
+    setPickerTarget(target);
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={{ flex: 1 }}
-      >
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            justifyContent: "flex-end",
+    <>
+      <Field label="Title" required error={errors.title}>
+        <TextField
+          accessibilityLabel="Trip title"
+          value={values.title}
+          onChangeText={(t) => {
+            setValues((v) => ({ ...v, title: t }));
+            if (errors.title) setError("title", null);
           }}
-        >
-          <Pressable accessibilityLabel="Dismiss" onPress={onClose} style={{ flex: 1 }} />
-          <View
+          placeholder="e.g. Summer in Tokyo"
+          autoFocus
+          returnKeyType="next"
+          inputStyle="title"
+          error={errors.title}
+        />
+      </Field>
+
+      <Field label="Destination" required error={errors.destination}>
+        <TextField
+          accessibilityLabel="Destination"
+          value={values.destination}
+          onChangeText={(t) => {
+            setValues((v) => ({ ...v, destination: t }));
+            if (errors.destination) setError("destination", null);
+          }}
+          placeholder="e.g. Tokyo"
+          returnKeyType="next"
+          error={errors.destination}
+        />
+      </Field>
+
+      <Field label="Country">
+        <TextField
+          accessibilityLabel="Country"
+          value={values.country}
+          onChangeText={(t) => setValues((v) => ({ ...v, country: t }))}
+          placeholder="e.g. Japan"
+          returnKeyType="next"
+        />
+      </Field>
+
+      <Field label="Status">
+        <StatusPicker
+          value={values.status}
+          onChange={(status) => setValues((v) => ({ ...v, status }))}
+        />
+      </Field>
+
+      <Field label="Dates">
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Pick start date"
+            onPress={() => openPicker("start")}
             style={{
-              backgroundColor: cardBg,
-              borderTopLeftRadius: 20,
-              borderTopRightRadius: 20,
-              paddingTop: 8,
-              maxHeight: "92%",
+              flex: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10,
+              paddingHorizontal: 12,
+              paddingVertical: 10,
+              borderRadius: 10,
+              backgroundColor: theme.fieldBg,
+              borderWidth: 1,
+              borderColor: theme.fieldBorder,
             }}
           >
-            <View style={{ alignItems: "center", paddingVertical: 8 }}>
-              <View
-                style={{
-                  width: 36,
-                  height: 4,
-                  borderRadius: 2,
-                  backgroundColor: isDark
-                    ? "rgba(255,255,255,0.15)"
-                    : "rgba(0,0,0,0.15)",
-                }}
-              />
-            </View>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                paddingHorizontal: 20,
-                paddingVertical: 8,
-              }}
+            <CalendarIcon size={16} color={theme.muted} />
+            <Text
+              style={{ fontSize: 14, color: values.startDate ? theme.fg : theme.muted }}
             >
-              <Text style={{ fontSize: 18, fontWeight: "700", color: fg }}>
-                {initial ? "Edit Trip" : "New Trip"}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close"
-                onPress={onClose}
-                hitSlop={8}
-                style={{
-                  padding: 6,
-                  borderRadius: 999,
-                  backgroundColor: isDark
-                    ? "rgba(255,255,255,0.05)"
-                    : "rgba(0,0,0,0.04)",
-                }}
-              >
-                <X size={18} color={muted} />
-              </Pressable>
-            </View>
-
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{
-                paddingHorizontal: 20,
-                paddingBottom: 24,
-                gap: 14,
-              }}
+              {values.startDate
+                ? dayjs(values.startDate).format("MMM D, YYYY")
+                : "Start"}
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Pick end date"
+            onPress={() => openPicker("end")}
+            style={{
+              flex: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10,
+              paddingHorizontal: 12,
+              paddingVertical: 10,
+              borderRadius: 10,
+              backgroundColor: theme.fieldBg,
+              borderWidth: 1,
+              borderColor: theme.fieldBorder,
+            }}
+          >
+            <CalendarIcon size={16} color={theme.muted} />
+            <Text
+              style={{ fontSize: 14, color: values.endDate ? theme.fg : theme.muted }}
             >
-              <View style={{ gap: 6 }}>
-                <Text style={{ fontSize: 12, fontWeight: "600", color: muted }}>
-                  Title *
-                </Text>
-                <TextInput
-                  accessibilityLabel="Trip title"
-                  value={values.title}
-                  onChangeText={(t: string) => {
-                    setValues((v: TripFormValues) => ({ ...v, title: t }));
-                    if (titleError) setTitleError(null);
-                  }}
-                  placeholder="e.g. Summer in Tokyo"
-                  placeholderTextColor={muted}
-                  style={{
-                    color: fg,
-                    fontSize: 16,
-                    fontWeight: "600",
-                    backgroundColor: fieldBg,
-                    borderWidth: 1,
-                    borderColor: titleError ? errorColor : fieldBorder,
-                    borderRadius: 10,
-                    paddingHorizontal: 12,
-                    paddingVertical: 10,
-                  }}
-                  autoFocus
-                  returnKeyType="next"
-                />
-                {titleError ? (
-                  <Text style={{ fontSize: 12, color: errorColor }}>
-                    {titleError}
-                  </Text>
-                ) : null}
-              </View>
-
-              <View style={{ gap: 6 }}>
-                <Text style={{ fontSize: 12, fontWeight: "600", color: muted }}>
-                  Destination *
-                </Text>
-                <TextInput
-                  accessibilityLabel="Destination"
-                  value={values.destination}
-                  onChangeText={(t: string) => {
-                    setValues((v: TripFormValues) => ({ ...v, destination: t }));
-                    if (destinationError) setDestinationError(null);
-                  }}
-                  placeholder="e.g. Tokyo"
-                  placeholderTextColor={muted}
-                  style={{
-                    color: fg,
-                    fontSize: 15,
-                    backgroundColor: fieldBg,
-                    borderWidth: 1,
-                    borderColor: destinationError ? errorColor : fieldBorder,
-                    borderRadius: 10,
-                    paddingHorizontal: 12,
-                    paddingVertical: 10,
-                  }}
-                  returnKeyType="next"
-                />
-                {destinationError ? (
-                  <Text style={{ fontSize: 12, color: errorColor }}>
-                    {destinationError}
-                  </Text>
-                ) : null}
-              </View>
-
-              <View style={{ gap: 6 }}>
-                <Text style={{ fontSize: 12, fontWeight: "600", color: muted }}>
-                  Country
-                </Text>
-                <TextInput
-                  accessibilityLabel="Country"
-                  value={values.country}
-                  onChangeText={(t: string) =>
-                    setValues((v: TripFormValues) => ({ ...v, country: t }))
-                  }
-                  placeholder="e.g. Japan"
-                  placeholderTextColor={muted}
-                  style={{
-                    color: fg,
-                    fontSize: 15,
-                    backgroundColor: fieldBg,
-                    borderWidth: 1,
-                    borderColor: fieldBorder,
-                    borderRadius: 10,
-                    paddingHorizontal: 12,
-                    paddingVertical: 10,
-                  }}
-                  returnKeyType="next"
-                />
-              </View>
-
-              <View style={{ gap: 6 }}>
-                <Text style={{ fontSize: 12, fontWeight: "600", color: muted }}>
-                  Status
-                </Text>
-                <StatusPicker
-                  value={values.status}
-                  onChange={(status) =>
-                    setValues((v: TripFormValues) => ({ ...v, status }))
-                  }
-                />
-              </View>
-
-              <View style={{ gap: 6 }}>
-                <Text style={{ fontSize: 12, fontWeight: "600", color: muted }}>
-                  Dates
-                </Text>
-                <View style={{ flexDirection: "row", gap: 8 }}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Pick start date"
-                    onPress={() => openPicker("start")}
-                    style={{
-                      flex: 1,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 10,
-                      paddingHorizontal: 12,
-                      paddingVertical: 10,
-                      borderRadius: 10,
-                      backgroundColor: fieldBg,
-                      borderWidth: 1,
-                      borderColor: fieldBorder,
-                    }}
-                  >
-                    <CalendarIcon size={16} color={muted} />
-                    <Text style={{ fontSize: 14, color: values.startDate ? fg : muted }}>
-                      {values.startDate
-                        ? dayjs(values.startDate).format("MMM D, YYYY")
-                        : "Start"}
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Pick end date"
-                    onPress={() => openPicker("end")}
-                    style={{
-                      flex: 1,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 10,
-                      paddingHorizontal: 12,
-                      paddingVertical: 10,
-                      borderRadius: 10,
-                      backgroundColor: fieldBg,
-                      borderWidth: 1,
-                      borderColor: fieldBorder,
-                    }}
-                  >
-                    <CalendarIcon size={16} color={muted} />
-                    <Text style={{ fontSize: 14, color: values.endDate ? fg : muted }}>
-                      {values.endDate
-                        ? dayjs(values.endDate).format("MMM D, YYYY")
-                        : "End"}
-                    </Text>
-                  </Pressable>
-                </View>
-                {pickerTarget ? (
-                  <DateTimePicker
-                    value={
-                      pickerTarget === "start"
-                        ? values.startDate
-                          ? new Date(values.startDate)
-                          : new Date()
-                        : values.endDate
-                          ? new Date(values.endDate)
-                          : values.startDate
-                            ? new Date(values.startDate)
-                            : new Date()
-                    }
-                    mode="date"
-                    display={Platform.OS === "ios" ? "inline" : "default"}
-                    onChange={(_e, selected) => {
-                      if (Platform.OS !== "ios") setPickerTarget(null);
-                      if (selected) {
-                        setValues((v: TripFormValues) => ({
-                          ...v,
-                          ...(pickerTarget === "start"
-                            ? { startDate: selected.toISOString() }
-                            : { endDate: selected.toISOString() }),
-                        }));
-                      }
-                    }}
-                  />
-                ) : null}
-              </View>
-
-              <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={onClose}
-                  style={{
-                    flex: 1,
-                    paddingVertical: 12,
-                    borderRadius: 10,
-                    alignItems: "center",
-                    backgroundColor: isDark
-                      ? "rgba(255,255,255,0.06)"
-                      : "rgba(0,0,0,0.05)",
-                  }}
-                >
-                  <Text style={{ color: fg, fontSize: 14, fontWeight: "600" }}>
-                    Cancel
-                  </Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={handleSubmit}
-                  disabled={submitting}
-                  style={{
-                    flex: 1,
-                    paddingVertical: 12,
-                    borderRadius: 10,
-                    alignItems: "center",
-                    backgroundColor: "#3b82f6",
-                    opacity: submitting ? 0.7 : 1,
-                  }}
-                >
-                  <Text style={{ color: "#ffffff", fontSize: 14, fontWeight: "700" }}>
-                    {submitting
-                      ? "Saving…"
-                      : initial
-                        ? "Save Changes"
-                        : "Create Trip"}
-                  </Text>
-                </Pressable>
-              </View>
-            </ScrollView>
-          </View>
+              {values.endDate ? dayjs(values.endDate).format("MMM D, YYYY") : "End"}
+            </Text>
+          </Pressable>
         </View>
-      </KeyboardAvoidingView>
-    </Modal>
+        {pickerTarget ? (
+          <DateTimePicker
+            value={
+              pickerTarget === "start"
+                ? values.startDate
+                  ? new Date(values.startDate)
+                  : new Date()
+                : values.endDate
+                  ? new Date(values.endDate)
+                  : values.startDate
+                    ? new Date(values.startDate)
+                    : new Date()
+            }
+            mode="date"
+            display={Platform.OS === "ios" ? "inline" : "default"}
+            onChange={(_e, selected) => {
+              if (Platform.OS !== "ios") setPickerTarget(null);
+              if (selected) {
+                setValues((v) => ({
+                  ...v,
+                  ...(pickerTarget === "start"
+                    ? { startDate: selected.toISOString() }
+                    : { endDate: selected.toISOString() }),
+                }));
+              }
+            }}
+          />
+        ) : null}
+      </Field>
+    </>
   );
 }

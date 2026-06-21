@@ -121,6 +121,22 @@ _Avoid_: State, Stage.
 One of `p1 | p2 | p3 | p4 | p5`. p1 is highest urgency (red), p5 is "none" (gray). Each maps to a fixed color: p1=red, p2=orange, p3=yellow, p4=blue, p5=gray. Rendered as a 3px left border on each TaskRow and as colored pills in the picker.
 _Avoid_: Importance, Urgency (web uses "priority" with these p-codes; mobile mirrors exactly).
 
+**Journal**:
+The reflection surface on mobile at the route `/journal`. Backed by the same Next.js API (`/api/journal`, `/api/journal/[id]`) that the web app uses. The Hub QuickLink card and the Drawer's "Journal" entry both route here. v1 ships list + create + edit + delete (soft) + mood picker (7 moods with emoji) + reflection score (1-10) + search + mood filter. No tags, no isPrivate toggle, no eventDate UI, no AI insights, no streak counter, no linked-timeline-event creation. Plain `TextInput multiline` only.
+_Avoid_: Diary (web uses "Journal"; mobile mirrors).
+
+**Journal Entry**:
+A personal reflection written by the User. Has `title` (required, max 300), optional `content` (plain text up to 50k), optional `mood` (one of `happy | sad | neutral | anxious | stressed | motivated | excited`), optional `reflectionScore` (integer 1-10, with 1 being lowest reflection and 10 being deepest), plus web-only fields passed through unchanged (`tags`, `isPrivate`, `eventDate`, `createdAt`, `updatedAt`, `deletedAt`). Soft-deleted via `deletedAt`. Mobile's `stripMarkdown()` helper strips markdown from `content` for preview rendering.
+_Avoid_: Note (Notes are different — Journal Entries carry mood + reflectionScore, Notes carry category).
+
+**Mood**:
+One of `happy | sad | neutral | anxious | stressed | motivated | excited`. Maps to a fixed emoji + fixed color: 😊/yellow, 😢/indigo, 😐/gray, 😰/orange, 😫/red, 🔥/lime, 🎉/violet. Rendered as a `MoodChip` badge on each JournalRow and as tappable emoji buttons in the `MoodPicker`.
+_Avoid_: Feeling, Emotion.
+
+**Reflection Score**:
+An integer 1-10 measuring the depth of self-reflection in a Journal Entry. Default `null` (not set). Rendered as a colored circular badge `N/10` on JournalRow and as 10 numbered pills (color-graded red→blue) in the picker. No special meaning beyond the user's own calibration.
+_Avoid_: Rating, Stars.
+
 ## Flagged ambiguities
 
 None currently.

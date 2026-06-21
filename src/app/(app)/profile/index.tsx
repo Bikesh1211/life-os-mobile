@@ -169,7 +169,7 @@ export default function ProfileScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Open settings"
-              onPress={() => router.push("/settings" as never)}
+              onPress={() => router.navigate("/settings" as never)}
               style={{
                 backgroundColor: isDark ? "#14141f" : "#ffffff",
                 borderRadius: 16,

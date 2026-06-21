@@ -246,7 +246,7 @@ export default function FinanceTransactions() {
             }
             action={
               <Pressable
-                onPress={() => router.push("/finance" as never)}
+                onPress={() => router.navigate("/finance" as never)}
                 style={{
                   paddingVertical: 10,
                   paddingHorizontal: 16,

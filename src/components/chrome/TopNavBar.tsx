@@ -125,7 +125,7 @@ export function TopNavBar() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Go to ${APP_NAME_SHORT} home`}
-                onPress={() => router.push(ROUTES.HOME as never)}
+                onPress={() => router.navigate(ROUTES.HOME as never)}
                 hitSlop={6}
                 style={({ pressed }) => ({
                   width: 32,
@@ -230,7 +230,7 @@ export function TopNavBar() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Open profile"
-              onPress={() => router.push("/profile" as never)}
+              onPress={() => router.navigate("/profile" as never)}
               hitSlop={8}
               style={{
                 flexDirection: "row",

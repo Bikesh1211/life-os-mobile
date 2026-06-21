@@ -214,7 +214,7 @@ export function TodaysFocusCard({ delay = 0 }: TodaysFocusCardProps) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Continue to today's focus"
-            onPress={() => router.push("/tasks?focus=today" as never)}
+            onPress={() => router.navigate("/tasks?focus=today" as never)}
             style={({ pressed }) => ({
               flexDirection: "row",
               alignItems: "center",

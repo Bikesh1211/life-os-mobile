@@ -248,7 +248,7 @@ export function BottomNav() {
         toggleDrawer();
         return;
       }
-      router.push(tab.href as never);
+      router.navigate(tab.href as never);
     },
     [router, toggleDrawer],
   );

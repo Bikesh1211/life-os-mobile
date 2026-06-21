@@ -76,7 +76,7 @@ export function LatestActivityList({ rangeDays = 3 }: LatestActivityListProps) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Open full activity"
-          onPress={() => router.push("/timeline?tab=story" as never)}
+          onPress={() => router.navigate("/timeline?tab=story" as never)}
           hitSlop={6}
         >
           <Text
@@ -130,7 +130,7 @@ export function LatestActivityList({ rangeDays = 3 }: LatestActivityListProps) {
               card={c}
               palette={palette}
               isLast={idx === query.cards.length - 1}
-              onPress={() => router.push("/timeline?tab=story" as never)}
+          onPress={() => router.navigate("/timeline?tab=story" as never)}
             />
           ))
         )}

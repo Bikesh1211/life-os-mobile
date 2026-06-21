@@ -36,7 +36,7 @@ export default function FinanceLayout() {
       <TabStrip
         tabs={TABS}
         active={active}
-        onChange={(value) => router.push(value as never)}
+        onChange={(value) => router.navigate(value as never)}
       />
     </>
   );

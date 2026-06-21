@@ -220,7 +220,7 @@ function OverviewCard({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Open ${spec.label}`}
-        onPress={() => router.push(spec.route as never)}
+        onPress={() => router.navigate(spec.route as never)}
         style={({ pressed }) => ({
           borderRadius: HUB_RADIUS.lg,
           backgroundColor: palette.card,

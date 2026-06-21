@@ -70,7 +70,7 @@ export function QuickLinkCard({
 
   return (
     <Pressable
-      onPress={() => router.push(route as never)}
+      onPress={() => router.navigate(route as never)}
       style={{
         flex: 1,
         minWidth: "45%",

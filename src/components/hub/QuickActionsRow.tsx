@@ -102,7 +102,7 @@ export function QuickActionsRow() {
             palette={palette}
             onPress={() => {
               void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              router.push(a.route as never);
+              router.navigate(a.route as never);
             }}
           />
         ))}

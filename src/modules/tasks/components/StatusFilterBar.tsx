@@ -1,4 +1,10 @@
-import { Pressable, ScrollView, Text, useColorScheme } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  useColorScheme,
+  View,
+} from "react-native";
 
 import { STATUS_COLORS, STATUS_NAMES } from "../constants";
 
@@ -23,8 +29,9 @@ export function StatusFilterBar({ value, onChange }: StatusFilterBarProps) {
     >
       {ORDER.map((s) => {
         const active = s === value;
-        const accent = s === "all" ? "#3b82f6" : STATUS_COLORS[s];
-        const label = s === "all" ? "All" : STATUS_NAMES[s];
+        const isAll = s === "all";
+        const accent = isAll ? "#3b82f6" : STATUS_COLORS[s];
+        const label = isAll ? "All" : STATUS_NAMES[s];
         return (
           <Pressable
             key={s}
@@ -45,8 +52,21 @@ export function StatusFilterBar({ value, onChange }: StatusFilterBarProps) {
                   : "rgba(0,0,0,0.05)",
               borderWidth: 1,
               borderColor: active ? accent : "transparent",
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
             }}
           >
+            {!isAll ? (
+              <View
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: 4,
+                  backgroundColor: accent,
+                }}
+              />
+            ) : null}
             <Text
               numberOfLines={1}
               style={{

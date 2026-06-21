@@ -139,7 +139,7 @@ export function DrawerContent() {
                   key={item.label}
                   onPress={() => {
                     closeDrawer();
-                    router.push(item.route as never);
+                    router.navigate(item.route as never);
                   }}
                   style={({ pressed }) => ({
                     flexDirection: "row",

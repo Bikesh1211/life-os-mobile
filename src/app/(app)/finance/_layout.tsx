@@ -1,5 +1,6 @@
 import { Stack, usePathname, useRouter } from "expo-router";
 import { useMemo } from "react";
+import { View } from "react-native";
 
 import {
   FINANCE_TABS,
@@ -22,19 +23,21 @@ export default function FinanceLayout() {
 
   return (
     <>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="transactions" />
-        <Stack.Screen name="budgets" />
-        <Stack.Screen name="accounts" />
-        <Stack.Screen name="subscriptions" />
-        <Stack.Screen name="analytics" />
-      </Stack>
       <TabStrip
         tabs={TABS}
         active={active}
         onChange={(value) => router.navigate(value as never)}
       />
+      <View style={{ flex: 1 }}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="transactions" />
+          <Stack.Screen name="budgets" />
+          <Stack.Screen name="accounts" />
+          <Stack.Screen name="subscriptions" />
+          <Stack.Screen name="analytics" />
+        </Stack>
+      </View>
     </>
   );
 }

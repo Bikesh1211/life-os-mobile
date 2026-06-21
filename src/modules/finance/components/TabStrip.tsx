@@ -19,7 +19,6 @@ import {
   View,
   type LayoutChangeEvent,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -27,8 +26,6 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
-
-import { NAVBAR_HEIGHT } from "@/constants/chrome";
 
 export type FinanceTab = {
   value: string;
@@ -57,7 +54,6 @@ const SPRING_CONFIG = { stiffness: 280, damping: 28, mass: 0.7 };
 export function TabStrip({ tabs, active, onChange }: TabStripProps) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const insets = useSafeAreaInsets();
   const accent = isDark ? "#60a5fa" : "#3b82f6";
   const pillBg = isDark ? "rgba(96,165,250,0.18)" : "rgba(59,130,246,0.14)";
   const inactiveText = isDark ? "#9ca3af" : "#6b7280";
@@ -107,11 +103,6 @@ export function TabStrip({ tabs, active, onChange }: TabStripProps) {
   return (
     <View
       style={{
-        position: "absolute",
-        top: insets.top + NAVBAR_HEIGHT,
-        left: 0,
-        right: 0,
-        zIndex: 40,
         backgroundColor: isDark ? "#0a0a15" : "#ffffff",
         borderBottomWidth: 1,
         borderBottomColor: border,

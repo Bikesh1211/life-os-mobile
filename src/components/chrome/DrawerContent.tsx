@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import {
   BookOpen,
+  Clapperboard,
   FileText,
   Flame,
   Heart,
@@ -57,6 +58,10 @@ const GROUPS: DrawerGroup[] = [
   {
     label: "Music",
     items: [{ label: "Memories", route: "/music/memories", icon: Music2 }],
+  },
+  {
+    label: "Media",
+    items: [{ label: "Movies", route: "/movies", icon: Clapperboard }],
   },
 ];
 

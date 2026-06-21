@@ -184,10 +184,13 @@ export function EventCard({
                 }}
               >
                 <Text
+                  numberOfLines={1}
                   style={{
                     fontSize: 10,
+                    lineHeight: 14,
                     fontWeight: "600",
                     color: mutedColor,
+                    includeFontPadding: false,
                   }}
                 >
                   {event.recurrence}

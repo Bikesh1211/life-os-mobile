@@ -225,6 +225,12 @@ function Badge({
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const fg = color ?? (isDark ? "#9ca3af" : "#374151");
+  const sharedTextStyle = {
+    fontSize: 10,
+    lineHeight: 14,
+    fontWeight: "600" as const,
+    includeFontPadding: false,
+  };
   if (solid) {
     return (
       <View
@@ -233,9 +239,16 @@ function Badge({
           paddingVertical: 2,
           borderRadius: 4,
           backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb",
+          justifyContent: "center",
         }}
       >
-        <Text style={{ fontSize: 10, fontWeight: "600", color: muted ? (isDark ? "#d1d5db" : "#374151") : "#ffffff" }}>
+        <Text
+          numberOfLines={1}
+          style={[
+            sharedTextStyle,
+            { color: muted ? (isDark ? "#d1d5db" : "#374151") : "#ffffff" },
+          ]}
+        >
           {label}
         </Text>
       </View>
@@ -250,9 +263,16 @@ function Badge({
           borderRadius: 4,
           borderWidth: 1,
           borderColor: isDark ? "rgba(255,255,255,0.12)" : "#e5e7eb",
+          justifyContent: "center",
         }}
       >
-        <Text style={{ fontSize: 10, fontWeight: "600", color: muted ? (isDark ? "#9ca3af" : "#6b7280") : fg }}>
+        <Text
+          numberOfLines={1}
+          style={[
+            sharedTextStyle,
+            { color: muted ? (isDark ? "#9ca3af" : "#6b7280") : fg },
+          ]}
+        >
           {label}
         </Text>
       </View>
@@ -265,9 +285,10 @@ function Badge({
         paddingVertical: 2,
         borderRadius: 4,
         backgroundColor: isDark ? `${fg}33` : `${fg}22`,
+        justifyContent: "center",
       }}
     >
-      <Text style={{ fontSize: 10, fontWeight: "600", color: fg }}>
+      <Text numberOfLines={1} style={[sharedTextStyle, { color: fg }]}>
         {label}
       </Text>
     </View>

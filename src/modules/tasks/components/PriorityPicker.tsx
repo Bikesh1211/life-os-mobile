@@ -55,10 +55,13 @@ export function PriorityPicker({ value, onChange }: PriorityPickerProps) {
               }}
             />
             <Text
+              numberOfLines={1}
               style={{
                 fontSize: 13,
+                lineHeight: 17,
                 fontWeight: active ? "700" : "500",
                 color: isDark ? "#ffffff" : "#111827",
+                includeFontPadding: false,
               }}
             >
               {PRIORITY_NAMES[p]}

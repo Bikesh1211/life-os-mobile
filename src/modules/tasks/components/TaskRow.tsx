@@ -148,8 +148,10 @@ export function TaskRow({
               <StatusChip status={visibleStatus} />
               {due ? (
                 <Text
+                  numberOfLines={1}
                   style={{
                     fontSize: 11,
+                    lineHeight: 15,
                     fontWeight: dueTone === "overdue" ? "700" : "500",
                     color:
                       dueTone === "overdue"
@@ -157,6 +159,7 @@ export function TaskRow({
                         : dueTone === "today"
                           ? "#f97316"
                           : muted,
+                    includeFontPadding: false,
                   }}
                 >
                   {due}

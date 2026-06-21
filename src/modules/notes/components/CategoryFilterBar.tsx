@@ -56,10 +56,13 @@ export function CategoryFilterBar({ value, onChange }: CategoryFilterBarProps) {
             }}
           >
             <Text
+              numberOfLines={1}
               style={{
                 fontSize: 12,
+                lineHeight: 16,
                 fontWeight: "600",
                 color: active ? accent : isDark ? "#9ca3af" : "#6b7280",
+                includeFontPadding: false,
               }}
             >
               {label}

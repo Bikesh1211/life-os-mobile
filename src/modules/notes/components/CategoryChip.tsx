@@ -24,15 +24,19 @@ export function CategoryChip({ category, size = "sm" }: CategoryChipProps) {
         borderRadius: 4,
         backgroundColor: isDark ? `${accent}33` : `${accent}22`,
         alignSelf: "flex-start",
+        justifyContent: "center",
       }}
     >
       <Text
+        numberOfLines={1}
         style={{
           fontSize,
+          lineHeight: size === "sm" ? 14 : 16,
           fontWeight: "700",
           color: accent,
           letterSpacing: 0.4,
           textTransform: "uppercase",
+          includeFontPadding: false,
         }}
       >
         {CATEGORY_NAMES[category]}

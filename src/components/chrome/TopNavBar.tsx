@@ -1,7 +1,7 @@
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { Bell, X } from "lucide-react-native";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -15,6 +15,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSession } from "@/core/auth/use-session";
+import { APP_NAME_SHORT, ROUTES } from "@/constants/app";
 import { NAVBAR_HEIGHT } from "@/constants/chrome";
 
 const BELL_DOT_UNREAD = 3;
@@ -23,12 +24,44 @@ const NAV_BG_LIGHT = "#ffffff";
 const NAV_BG_DARK = "#0a0a15";
 const BORDER_LIGHT = "rgba(0,0,0,0.06)";
 const BORDER_DARK = "rgba(255,255,255,0.08)";
+const LOGO_BG_LIGHT = "#3b82f6";
+const LOGO_BG_DARK = "#3b82f6";
+
+const MODULE_NAMES: { prefix: string; name: string }[] = [
+  { prefix: "/quick-note", name: "Quick Note" },
+  { prefix: "/finance", name: "Finance" },
+  { prefix: "/habits", name: "Habits" },
+  { prefix: "/journal", name: "Journal" },
+  { prefix: "/knowledge", name: "Knowledge Vault" },
+  { prefix: "/music", name: "Music" },
+  { prefix: "/notes", name: "Notes" },
+  { prefix: "/tasks", name: "Tasks" },
+  { prefix: "/travel", name: "Travel" },
+  { prefix: "/goals", name: "Goals" },
+  { prefix: "/timeline", name: "Timeline" },
+  { prefix: "/profile", name: "Profile" },
+  { prefix: "/settings", name: "Settings" },
+  { prefix: "/", name: "Hub" },
+];
+
+function getModuleName(pathname: string | null): string {
+  if (!pathname) return "Hub";
+  for (const m of MODULE_NAMES) {
+    if (m.prefix === "/") continue;
+    if (pathname === m.prefix || pathname.startsWith(`${m.prefix}/`)) {
+      return m.name;
+    }
+  }
+  if (pathname === "/") return "Hub";
+  return "Hub";
+}
 
 export function TopNavBar() {
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const router = useRouter();
+  const pathname = usePathname();
   const { session } = useSession();
   const [notifOpen, setNotifOpen] = useState(false);
 
@@ -36,6 +69,10 @@ export function TopNavBar() {
   const border = isDark ? BORDER_DARK : BORDER_LIGHT;
   const fg = isDark ? "#ffffff" : "#111827";
   const avatarBg = isDark ? "#1f2937" : "#e5e7eb";
+  const logoBg = isDark ? LOGO_BG_DARK : LOGO_BG_LIGHT;
+
+  const moduleName = useMemo(() => getModuleName(pathname), [pathname]);
+  const logoInitial = (APP_NAME_SHORT.charAt(0) || "L").toUpperCase();
 
   const avatarUrl =
     (session?.user?.user_metadata?.avatar_url as string | undefined) ?? null;
@@ -71,12 +108,75 @@ export function TopNavBar() {
               height: NAVBAR_HEIGHT,
               flexDirection: "row",
               alignItems: "center",
-              justifyContent: "flex-end",
+              justifyContent: "space-between",
               paddingHorizontal: 12,
-              gap: 8,
+              gap: 12,
             }}
           >
-            <Pressable
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 10,
+                flex: 1,
+                minWidth: 0,
+              }}
+            >
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Go to ${APP_NAME_SHORT} home`}
+                onPress={() => router.push(ROUTES.HOME as never)}
+                hitSlop={6}
+                style={({ pressed }) => ({
+                  width: 32,
+                  height: 32,
+                  borderRadius: 9,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: logoBg,
+                  shadowColor: logoBg,
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: pressed ? 0.20 : 0.35,
+                  shadowRadius: 4,
+                  elevation: 3,
+                  opacity: pressed ? 0.85 : 1,
+                })}
+              >
+                <Text
+                  style={{
+                    fontSize: 15,
+                    fontWeight: "800",
+                    color: "#ffffff",
+                    includeFontPadding: false,
+                    lineHeight: 18,
+                  }}
+                >
+                  {logoInitial}
+                </Text>
+              </Pressable>
+              <Text
+                accessibilityRole="header"
+                accessibilityLabel={`Current section: ${moduleName}`}
+                numberOfLines={1}
+                style={{
+                  fontSize: 16,
+                  fontWeight: "700",
+                  color: fg,
+                  flex: 1,
+                  minWidth: 0,
+                }}
+              >
+                {moduleName}
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <Pressable
               accessibilityRole="button"
               accessibilityLabel={
                 BELL_DOT_UNREAD > 0
@@ -149,6 +249,7 @@ export function TopNavBar() {
                 fg={fg}
               />
             </Pressable>
+            </View>
           </View>
         </View>
       </View>

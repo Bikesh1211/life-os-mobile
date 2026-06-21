@@ -40,19 +40,19 @@ const MODULE_NAMES: { prefix: string; name: string }[] = [
   { prefix: "/timeline", name: "Timeline" },
   { prefix: "/profile", name: "Profile" },
   { prefix: "/settings", name: "Settings" },
-  { prefix: "/", name: "Hub" },
+  { prefix: "/", name: "Home" },
 ];
 
 function getModuleName(pathname: string | null): string {
-  if (!pathname) return "Hub";
+  if (!pathname) return "Home";
   for (const m of MODULE_NAMES) {
     if (m.prefix === "/") continue;
     if (pathname === m.prefix || pathname.startsWith(`${m.prefix}/`)) {
       return m.name;
     }
   }
-  if (pathname === "/") return "Hub";
-  return "Hub";
+  if (pathname === "/") return "Home";
+  return "Home";
 }
 
 export function TopNavBar() {

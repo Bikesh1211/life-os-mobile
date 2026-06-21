@@ -23,7 +23,7 @@ import {
   useTaskSummary,
 } from "@/modules/hub/queries";
 
-export default function Hub() {
+export default function Home() {
   const palette = useHubPalette();
   const insets = useSafeAreaInsets();
   const { contentTop, contentBottom } = useChromeInsets();

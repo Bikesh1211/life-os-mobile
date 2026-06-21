@@ -4,25 +4,25 @@ Life OS is a personal command-center mobile app — one surface for tasks, finan
 
 ## Language
 
-**Hub**:
-The authenticated home screen at `(app)/index.tsx`, reached at the route `/`. Composes five sections in spec order: Personalized Greeting, Today's Focus, Life Overview (4 mini-cards: Tasks/Habits/Goals/Finance), Quick Actions (5 rounded buttons: Add Task / Add Habit / Log Expense / Journal / Quick Note), and Latest Activity (last 4-5 StoryCards from `/api/timeline/story` over the last 3 days). Each section owns its TanStack Query, loading state, error state, and skeleton — independent failures don't break the Hub. Pull-to-refresh fires `refetch()` on every active query. The Hub opens to the personalized greeting instantly (session-derived, no fetch) and sections fill in as data arrives.
-_Avoid_: Dashboard (deprecated — renamed for consistency with PDR-00). Home tab (the BottomNav uses "Home" as a tab label; "Hub" is the canonical name for the screen itself).
+**Home**:
+The authenticated home screen at `(app)/index.tsx`, reached at the route `/`. Composes five sections in spec order: Personalized Greeting, Today's Focus, Life Overview (4 mini-cards: Tasks/Habits/Goals/Finance), Quick Actions (5 rounded buttons: Add Task / Add Habit / Log Expense / Journal / Quick Note), and Latest Activity (last 4-5 StoryCards from `/api/timeline/story` over the last 3 days). Each section owns its TanStack Query, loading state, error state, and skeleton — independent failures don't break the Home. Pull-to-refresh fires `refetch()` on every active query. The Home opens to the personalized greeting instantly (session-derived, no fetch) and sections fill in as data arrives.
+_Avoid_: Hub (deprecated — renamed for consistency with the BottomNav "Home" tab label). Dashboard (deprecated — superseded when the Home screen was redesigned from sparse placeholder to the five-section dashboard). Home tab (the BottomNav uses "Home" as a tab label; "Home" is also the canonical name for the screen itself — same name, no distinction needed).
 
-**Hub Greeting**:
-The first row of the Hub, showing a time-of-day greeting (`Good morning/afternoon/evening/night`) followed by the user's first name (derived from `session.user.user_metadata.full_name` first segment, falling back to `name`, then `email.split('@')[0]`, then "there"). A sub-line motivational message varies by time bucket: morning "Ready to make today productive?", afternoon "Stay focused on what matters", evening "Wrap up the day's work", night "Wind down with a quick review". The current date (`Sunday, June 21`) and day-of-week badge sit on the right. A `🔥 Nd streak` badge appears only when `currentStreak > 0` (hidden entirely when 0, no empty slot). No weather — there is no weather API and stubbing a temperature would feel cheap.
+**Home Greeting**:
+The first row of the Home, showing a time-of-day greeting (`Good morning/afternoon/evening/night`) followed by the user's first name (derived from `session.user.user_metadata.full_name` first segment, falling back to `name`, then `email.split('@')[0]`, then "there"). A sub-line motivational message varies by time bucket: morning "Ready to make today productive?", afternoon "Stay focused on what matters", evening "Wrap up the day's work", night "Wind down with a quick review". The current date (`Sunday, June 21`) and day-of-week badge sit on the right. A `🔥 Nd streak` badge appears only when `currentStreak > 0` (hidden entirely when 0, no empty slot). No weather — there is no weather API and stubbing a temperature would feel cheap.
 
 **Today's Focus**:
-The second section of the Hub. A large card showing the user's Main Goal and Top 3 Priorities for the day. Main Goal = first `active` goal sorted by `deadline asc` (closest deadline first), falling back to most recently updated. Top 3 Priorities = open tasks with `status: todo`, sorted by `priority` (`p1 > p2 > p3 > p4 > p5`), then `dueDate asc` (null due dates last). Each task row shows a priority-colored dot + title + due label (`Today` / `Overdue · Jun 21` / `Jun 25`). A progress bar visualizes the main goal's `progress` field (animated 0→N% over 600ms via Reanimated). The card's `Continue` CTA pushes to `/tasks?focus=today`, which sets the Tasks screen's status filter to `todo` and shows a "Today's focus" banner with `due today` + `overdue` counts above the list.
+The second section of the Home. A large card showing the user's Main Goal and Top 3 Priorities for the day. Main Goal = first `active` goal sorted by `deadline asc` (closest deadline first), falling back to most recently updated. Top 3 Priorities = open tasks with `status: todo`, sorted by `priority` (`p1 > p2 > p3 > p4 > p5`), then `dueDate asc` (null due dates last). Each task row shows a priority-colored dot + title + due label (`Today` / `Overdue · Jun 21` / `Jun 25`). A progress bar visualizes the main goal's `progress` field (animated 0→N% over 600ms via Reanimated). The card's `Continue` CTA pushes to `/tasks?focus=today`, which sets the Tasks screen's status filter to `todo` and shows a "Today's focus" banner with `due today` + `overdue` counts above the list.
 _Avoid_: Daily plan (the user's spec included "Daily Plan Timeline"; deferred — no backend for it).
 
-**Hub Life Overview**:
-The third section of the Hub. Four mini-cards (Tasks/Habits/Goals/Finance) arranged in a 2-column grid. Each card shows the headline number, a breakdown line, and a small month label, with a tap target that pushes to the module root (`/tasks`, `/habits`, `/goals`, `/finance/transactions`). Tasks card shows `total` + `todo · in_progress · done`. Habits card shows `completedToday/totalHabits` + `Nd streak` if streak > 0. Goals card shows active count + summary line. Finance card shows formatted `monthlySpending` + `savingsRate%` + transaction count.
+**Home Life Overview**:
+The third section of the Home. Four mini-cards (Tasks/Habits/Goals/Finance) arranged in a 2-column grid. Each card shows the headline number, a breakdown line, and a small month label, with a tap target that pushes to the module root (`/tasks`, `/habits`, `/goals`, `/finance/transactions`). Tasks card shows `total` + `todo · in_progress · done`. Habits card shows `completedToday/totalHabits` + `Nd streak` if streak > 0. Goals card shows active count + summary line. Finance card shows formatted `monthlySpending` + `savingsRate%` + transaction count.
 
-**Hub Quick Action**:
-The fourth section of the Hub. A horizontal-scroll row of five rounded buttons: Add Task (→ `/tasks?focus=today&new=1`), Add Habit (→ `/habits?new=1`), Log Expense (→ `/finance?new=1`), Journal (→ `/journal?new=1`), Quick Note (→ `/quick-note`). Each button has a 92-wide card with a colored icon tile + label. Tapping fires `expo-haptics` light impact and animates the card to 0.94 scale on press-in (Reanimated spring).
+**Home Quick Action**:
+The fourth section of the Home. A horizontal-scroll row of five rounded buttons: Add Task (→ `/tasks?focus=today&new=1`), Add Habit (→ `/habits?new=1`), Log Expense (→ `/finance?new=1`), Journal (→ `/journal?new=1`), Quick Note (→ `/quick-note`). Each button has a 92-wide card with a colored icon tile + label. Tapping fires `expo-haptics` light impact and animates the card to 0.94 scale on press-in (Reanimated spring).
 
-**Hub Latest Activity**:
-The fifth section of the Hub. A card listing the most recent 4-5 StoryCards from `/api/timeline/story` filtered to the last 3 days (rangeDays default 3). Each row shows a source-color dot (journal=violet, mood=pink, habit=teal, travel=orange, timeline=blue) + title + relative time (`12m` / `3h` / `yesterday` / `2d` / `MMM D`). Tapping a row or the `See all` link pushes to `/timeline?tab=story`. When the array is empty the card shows a centered "Nothing yet" placeholder with a hint to log journal/habits/events.
+**Home Latest Activity**:
+The fifth section of the Home. A card listing the most recent 4-5 StoryCards from `/api/timeline/story` filtered to the last 3 days (rangeDays default 3). Each row shows a source-color dot (journal=violet, mood=pink, habit=teal, travel=orange, timeline=blue) + title + relative time (`12m` / `3h` / `yesterday` / `2d` / `MMM D`). Tapping a row or the `See all` link pushes to `/timeline?tab=story`. When the array is empty the card shows a centered "Nothing yet" placeholder with a hint to log journal/habits/events.
 
 **Authentication**:
 The act of proving identity, currently via Supabase Auth email + password. A user is either authenticated (has a live session) or not.
@@ -110,7 +110,7 @@ The collapsed-row input at the top of the Timeline screen. Tapping it expands a 
 _Avoid_: FAB (Quick Add is inline at the top, not a floating action button).
 
 **Notes**:
-The note-taking surface on mobile at the route `/notes`. Backed by the same Next.js API (`/api/notes`, `/api/notes/[id]`) that the web app uses — same data, same schema. The Hub QuickLink card and the Drawer's "Notes" entry both route here. v1 ships list + search + category filter + create + edit + delete (soft) — no folders, no tags UI, no pin/archive UI, no rich-text editor. Plain `TextInput multiline` only.
+The note-taking surface on mobile at the route `/notes`. Backed by the same Next.js API (`/api/notes`, `/api/notes/[id]`) that the web app uses — same data, same schema. The Home Life Overview's "Notes" card (→ `/notes`) and the Drawer's "Notes" entry both route here. v1 ships list + search + category filter + create + edit + delete (soft) — no folders, no tags UI, no pin/archive UI, no rich-text editor. Plain `TextInput multiline` only. v1 ships list + search + category filter + create + edit + delete (soft) — no folders, no tags UI, no pin/archive UI, no rich-text editor. Plain `TextInput multiline` only.
 _Avoid_: Documents (Notes is the canonical name; the web also calls them Notes).
 
 **Note**:
@@ -122,7 +122,7 @@ One of `personal | work | study | ideas | journal`. Each maps to a fixed color (
 _Avoid_: Note Type, Note Kind.
 
 **Tasks**:
-The task-management surface on mobile at the route `/tasks`. Backed by the same Next.js API (`/api/tasks`, `/api/tasks/[id]`) that the web app uses. The Hub QuickLink card and the Drawer's "Tasks" entry both route here. v1 ships list + create + edit + delete (soft) + status toggle (tap checkbox to flip todo ↔ done) + search + status/priority filters + priority p1-p5 colored bars + due date. No projects, no labels, no subtasks, no recurrence UI, no drag-and-drop, no focus mode.
+The task-management surface on mobile at the route `/tasks`. Backed by the same Next.js API (`/api/tasks`, `/api/tasks/[id]`) that the web app uses. The Home Life Overview's "Tasks" card (→ `/tasks`) and the Drawer's "Tasks" entry both route here. v1 ships list + create + edit + delete (soft) + status toggle (tap checkbox to flip todo ↔ done) + search + status/priority filters + priority p1-p5 colored bars + due date. No projects, no labels, no subtasks, no recurrence UI, no drag-and-drop, no focus mode.
 _Avoid_: Todos (Todos implies a stripped-down checklist; Tasks is the canonical surface with status workflow).
 
 **Task**:
@@ -138,7 +138,7 @@ One of `p1 | p2 | p3 | p4 | p5`. p1 is highest urgency (red), p5 is "none" (gray
 _Avoid_: Importance, Urgency (web uses "priority" with these p-codes; mobile mirrors exactly).
 
 **Journal**:
-The reflection surface on mobile at the route `/journal`. Backed by the same Next.js API (`/api/journal`, `/api/journal/[id]`) that the web app uses. The Hub QuickLink card and the Drawer's "Journal" entry both route here. v1 ships list + create + edit + delete (soft) + mood picker (7 moods with emoji) + reflection score (1-10) + search + mood filter. No tags, no isPrivate toggle, no eventDate UI, no AI insights, no streak counter, no linked-timeline-event creation. Plain `TextInput multiline` only.
+The reflection surface on mobile at the route `/journal`. Backed by the same Next.js API (`/api/journal`, `/api/journal/[id]`) that the web app uses. The Home Quick Action's "Journal" button (→ `/journal?new=1`) and the Drawer's "Journal" entry both route here. v1 ships list + create + edit + delete (soft) + mood picker (7 moods with emoji) + reflection score (1-10) + search + mood filter. No tags, no isPrivate toggle, no eventDate UI, no AI insights, no streak counter, no linked-timeline-event creation. Plain `TextInput multiline` only.
 _Avoid_: Diary (web uses "Journal"; mobile mirrors).
 
 **Journal Entry**:
@@ -166,7 +166,7 @@ One of `planning | booked | in_progress | completed | cancelled`. Maps to fixed 
 _Avoid_: Phase, State.
 
 **Knowledge Vault**:
-The learning-journal surface on mobile at the route `/knowledge`. Backed by the same Next.js API (`/api/knowledge`, `/api/knowledge/[id]`) that the web app uses. The Hub QuickLink card and the Drawer's "Knowledge Vault" entry both route here. v1 ships list + create + edit + delete (soft) + search + difficulty picker. No tags, no mastery/confidence levels, no reviewStatus, no keyTakeaways/examples/resources/learningSource/resourceUrl/nextActions, no entry-to-entry links, no favorites (those are deferred).
+The learning-journal surface on mobile at the route `/knowledge`. Backed by the same Next.js API (`/api/knowledge`, `/api/knowledge/[id]`) that the web app uses. The Home Life Overview's "Knowledge Vault" card (→ `/finance/transactions` — TODO: rewire to `/knowledge` in v1) and the Drawer's "Knowledge Vault" entry both route here. v1 ships list + create + edit + delete (soft) + search + difficulty picker. No tags, no mastery/confidence levels, no reviewStatus, no keyTakeaways/examples/resources/learningSource/resourceUrl/nextActions, no entry-to-entry links, no favorites (those are deferred).
 _Avoid_: Library (overloaded — the web's tab is also called "Library" but is the list view).
 
 **Knowledge Entry**:

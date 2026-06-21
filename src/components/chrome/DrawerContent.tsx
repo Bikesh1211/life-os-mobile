@@ -6,6 +6,7 @@ import {
   Heart,
   ListTodo,
   LogOut,
+  Music2,
   Notebook,
   Plane,
   Target,
@@ -51,6 +52,10 @@ const GROUPS: DrawerGroup[] = [
       { label: "Wellness", route: "/wellness", icon: Heart },
       { label: "Travel", route: "/travel", icon: Plane },
     ],
+  },
+  {
+    label: "Music",
+    items: [{ label: "Memories", route: "/music/memories", icon: Music2 }],
   },
 ];
 

@@ -149,6 +149,38 @@ _Avoid_: Journey, Itinerary.
 One of `planning | booked | in_progress | completed | cancelled`. Maps to fixed colors: planning=gray, booked=blue, in_progress=orange, completed=green, cancelled=red. Rendered as a `StatusChip` badge on each `TripRow` and as a 4-option segmented control (`StatusPicker`) in the form. `cancelled` is API-accepted but hidden from v1 UI.
 _Avoid_: Phase, State.
 
+**Knowledge Vault**:
+The learning-journal surface on mobile at the route `/knowledge`. Backed by the same Next.js API (`/api/knowledge`, `/api/knowledge/[id]`) that the web app uses. The Hub QuickLink card and the Drawer's "Knowledge Vault" entry both route here. v1 ships list + create + edit + delete (soft) + search + difficulty picker. No tags, no mastery/confidence levels, no reviewStatus, no keyTakeaways/examples/resources/learningSource/resourceUrl/nextActions, no entry-to-entry links, no favorites (those are deferred).
+_Avoid_: Library (overloaded — the web's tab is also called "Library" but is the list view).
+
+**Knowledge Entry**:
+A learning captured by the User. Has `title` (required, max 300), `subject` (required, max 100, free-form text like "Mathematics" / "React"), `dateLearned` (required, ISO timestamp, defaults to now on create), optional `summary` (plain text up to 5k), optional `detailedNotes` (plain text up to 50k), `difficultyLevel` (one of `beginner | intermediate | advanced`, default `beginner`), plus web-only fields passed through unchanged (`subcategory`, `keyTakeaways`, `examples`, `resources`, `tags`, `learningSource`, `resourceUrl`, `masteryLevel`, `confidenceScore`, `timeSpent`, `reviewStatus`, `lastReviewedAt`, `nextActions`, `createdAt`, `updatedAt`, `deletedAt`). Soft-deleted via `deletedAt`. Mobile's `stripMarkdown()` helper strips markdown from `summary` for preview rendering. Search is server-side via `?query=` and matches against title/summary/detailedNotes.
+_Avoid_: Article, Learning.
+
+**Difficulty**:
+One of `beginner | intermediate | advanced`. Maps to fixed colors: beginner=green, intermediate=yellow, advanced=red. Rendered as a `DifficultyBadge` on each `KnowledgeRow` and as a 3-option segmented control (`DifficultyPicker`) in the form. Defaults to `beginner` on create.
+_Avoid_: Level, Complexity.
+
+**Music**:
+The music module on mobile at the route `/music/memories`. Backed by the same Next.js API (`/api/music/memories`, `/api/music/memories/[id]`) that the web app uses. The Drawer's "Music" group exposes a single "Memories" entry that routes here. v1 ships Music Memories only — list + create + edit + delete (soft) + search + free-form mood + memory date. No Spotify OAuth, no MusicBrainz, no listening history, no albums/tracks/artists table CRUD, no journal/Mood/Collections/Notes/Ratings/Favorites sub-tables (each is a separate `music_*` table on the web — deferred). Cross-module song/artist links are stored as `trackId`/`albumId`/`artistId` strings in the type system for future use; not in v1 UI.
+_Avoid_: Tracks (Music in v1 is about memories, not streaming tracks).
+
+**Music Memory**:
+A user-authored reflection about a song, album, artist, or music moment. Has `contextText` (required, plain text up to 5000), optional `title` (plain text up to 200), optional `mood` (free-form short string like "nostalgic", "energized"), optional `memoryDate` (ISO timestamp), plus web-only fields passed through unchanged (`trackId`, `albumId`, `artistId`, `photoUrls`, `linkedEventId`, `createdAt`, `updatedAt`). Search is server-side via `?query=` and matches against title + contextText.
+_Avoid_: Song review (a Music Memory is broader than a review — it can be about a moment, not just a track).
+
+**Mood** (Music Memory):
+The free-form mood label on a Music Memory. A short string (up to 50 chars) entered as text — no predefined picker. Examples: "nostalgic", "energized", "melancholy".
+_Avoid_: Feeling (Music uses "mood"; the journal module has its own Mood enum which is different).
+
+**Memory Date** (Music Memory):
+The optional ISO timestamp marking when the memory happened. Distinct from `createdAt` (when the entry was recorded). `createdAt` always reflects system time; `memoryDate` is user-set and can be in the past.
+_Avoid_: Created at, Timestamp.
+
+**Quick Note**:
+A fast-capture surface for the Notes module. Lives at the route `/quick-note` (one of the 5 BottomNav tabs; the icon is `Zap`). Tap the tab → the form is already visible with title autoFocused. Fill in (title required, content optional, category preset to `personal`), tap the ✓ — the note is POSTed to `/api/notes` and the user is navigated back to the previous screen. Zero intermediate screens, zero navigation inside the form. Reuses `notesApi.create` from the Notes module — no separate schema, type, or API surface.
+_Avoid_: Composer (Quick Note is a path to the Notes module, not a separate note model).
+
 ## Flagged ambiguities
 
 None currently.

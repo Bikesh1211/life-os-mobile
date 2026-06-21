@@ -6,7 +6,7 @@ export const BOTTOM_NAV_HEIGHT = 68;
 export function useChromeInsets() {
   const insets = useSafeAreaInsets();
   return {
-    contentTop: insets.top + NAVBAR_HEIGHT,
+    contentTop: 0,
     contentBottom: BOTTOM_NAV_HEIGHT + insets.bottom,
   };
 }

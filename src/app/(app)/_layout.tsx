@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import { View } from "react-native";
 
 import { tryDevAutoLogin } from "@/core/auth/auto-login";
 import { useSession } from "@/core/auth/use-session";
@@ -59,54 +60,56 @@ export default function AppLayout() {
 
   return (
     <>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="finance" />
-        <Stack.Screen name="goals/index" />
-        <Stack.Screen name="habits/index" />
-        <Stack.Screen name="movies/index" />
-        <Stack.Screen name="movies/memories/index" />
-        <Stack.Screen name="movies/favorites/index" />
-        <Stack.Screen name="movies/watchlist/index" />
-        <Stack.Screen name="movies/watched/index" />
-        <Stack.Screen name="movies/ratings/index" />
-        <Stack.Screen name="movies/quotes/index" />
-        <Stack.Screen name="movies/collections/index" />
-        <Stack.Screen name="movies/media/index" />
-        <Stack.Screen name="movies/media/[id]" />
-        <Stack.Screen name="movies/discover/index" />
-        <Stack.Screen name="movies/tv-shows/index" />
-        <Stack.Screen name="movies/anime/index" />
-        <Stack.Screen name="movies/statistics/index" />
-        <Stack.Screen name="music/index" />
-        <Stack.Screen name="music/memories/index" />
-        <Stack.Screen name="music/journal/index" />
-        <Stack.Screen name="music/mood/index" />
-        <Stack.Screen name="music/favorites/index" />
-        <Stack.Screen name="music/ratings/index" />
-        <Stack.Screen name="music/library/index" />
-        <Stack.Screen name="music/tracks/index" />
-        <Stack.Screen name="music/albums/index" />
-        <Stack.Screen name="music/artists/index" />
-        <Stack.Screen name="music/collections/index" />
-        <Stack.Screen name="music/history/index" />
-        <Stack.Screen name="music/timeline/index" />
-        <Stack.Screen name="music/explore/index" />
-        <Stack.Screen name="music/search/index" />
-        <Stack.Screen name="music/recap/index" />
-        <Stack.Screen name="music/goals/index" />
-        <Stack.Screen name="music/analytics/index" />
-        <Stack.Screen name="journal/index" />
-        <Stack.Screen name="knowledge/index" />
-        <Stack.Screen name="notes/index" />
-        <Stack.Screen name="tasks/index" />
-        <Stack.Screen name="travel/index" />
-        <Stack.Screen name="quick-note" />
-        <Stack.Screen name="timeline" />
-        <Stack.Screen name="profile" />
-        <Stack.Screen name="settings" />
-      </Stack>
       <TopNavBar />
+      <View style={{ flex: 1 }}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="finance" />
+          <Stack.Screen name="goals/index" />
+          <Stack.Screen name="habits/index" />
+          <Stack.Screen name="movies/index" />
+          <Stack.Screen name="movies/memories/index" />
+          <Stack.Screen name="movies/favorites/index" />
+          <Stack.Screen name="movies/watchlist/index" />
+          <Stack.Screen name="movies/watched/index" />
+          <Stack.Screen name="movies/ratings/index" />
+          <Stack.Screen name="movies/quotes/index" />
+          <Stack.Screen name="movies/collections/index" />
+          <Stack.Screen name="movies/media/index" />
+          <Stack.Screen name="movies/media/[id]" />
+          <Stack.Screen name="movies/discover/index" />
+          <Stack.Screen name="movies/tv-shows/index" />
+          <Stack.Screen name="movies/anime/index" />
+          <Stack.Screen name="movies/statistics/index" />
+          <Stack.Screen name="music/index" />
+          <Stack.Screen name="music/memories/index" />
+          <Stack.Screen name="music/journal/index" />
+          <Stack.Screen name="music/mood/index" />
+          <Stack.Screen name="music/favorites/index" />
+          <Stack.Screen name="music/ratings/index" />
+          <Stack.Screen name="music/library/index" />
+          <Stack.Screen name="music/tracks/index" />
+          <Stack.Screen name="music/albums/index" />
+          <Stack.Screen name="music/artists/index" />
+          <Stack.Screen name="music/collections/index" />
+          <Stack.Screen name="music/history/index" />
+          <Stack.Screen name="music/timeline/index" />
+          <Stack.Screen name="music/explore/index" />
+          <Stack.Screen name="music/search/index" />
+          <Stack.Screen name="music/recap/index" />
+          <Stack.Screen name="music/goals/index" />
+          <Stack.Screen name="music/analytics/index" />
+          <Stack.Screen name="journal/index" />
+          <Stack.Screen name="knowledge/index" />
+          <Stack.Screen name="notes/index" />
+          <Stack.Screen name="tasks/index" />
+          <Stack.Screen name="travel/index" />
+          <Stack.Screen name="quick-note" />
+          <Stack.Screen name="timeline" />
+          <Stack.Screen name="profile" />
+          <Stack.Screen name="settings" />
+        </Stack>
+      </View>
       <BottomNav />
       <MobileDrawer>
         <DrawerContent />

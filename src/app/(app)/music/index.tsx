@@ -47,7 +47,7 @@ export default function MusicIndex() {
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const { contentTop, contentBottom } = useChromeInsets();
+  const { contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
   const dashboard = useMusicDashboard();
   const [tab, setTab] = useState("index");
@@ -68,7 +68,7 @@ export default function MusicIndex() {
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
-          paddingTop: contentTop - 8,
+          paddingTop: 0,
           paddingBottom: contentBottom + 16,
         }}
         showsVerticalScrollIndicator={false}

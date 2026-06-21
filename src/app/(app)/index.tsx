@@ -26,7 +26,7 @@ import {
 export default function Home() {
   const palette = useHubPalette();
   const insets = useSafeAreaInsets();
-  const { contentTop, contentBottom } = useChromeInsets();
+  const { contentBottom } = useChromeInsets();
   const scrollHandlers = useScrollPublish();
 
   const tasks = useTaskSummary();
@@ -58,7 +58,7 @@ export default function Home() {
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
-          paddingTop: contentTop - HUB_SPACING.sm,
+          paddingTop: 0,
           paddingBottom: contentBottom + HUB_SPACING.lg,
         }}
         showsVerticalScrollIndicator={false}

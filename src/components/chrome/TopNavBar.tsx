@@ -85,19 +85,14 @@ export function TopNavBar() {
         accessibilityLabel="Top navigation"
         pointerEvents="box-none"
         style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 60,
+          backgroundColor: bg,
+          borderBottomWidth: 1,
+          borderBottomColor: border,
         }}
       >
         <View
           style={{
             paddingTop: insets.top,
-            backgroundColor: bg,
-            borderBottomWidth: 1,
-            borderBottomColor: border,
           }}
         >
           <View

@@ -30,7 +30,7 @@ export default function MusicGoals() {
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const { contentTop, contentBottom } = useChromeInsets();
+  const { contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
   const [createOpen, setCreateOpen] = useState(false);
   const [targetType, setTargetType] = useState("albums");
@@ -78,7 +78,7 @@ export default function MusicGoals() {
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
-          paddingTop: contentTop - 8,
+          paddingTop: 0,
           paddingBottom: contentBottom + 16,
         }}
         showsVerticalScrollIndicator={false}

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 200" width="1000" height="400">
+  <defs>
+    <!-- Gradient for the modern Cyan 'O' -->
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+  </defs>
+
+  <!-- The Deep Indigo 'L' -->
+  <path 
+    d="M 60,50 L 60,140 L 120,140 L 120,112 L 88,112 L 88,50 Z" 
+    fill="#4F46E5" 
+  />
+
+  <!-- The Overlapping Cyan 'O' -->
+  <circle 
+    cx="135" 
+    cy="95" 
+    r="33" 
+    fill="none" 
+    stroke="url(#cyanGrad)" 
+    stroke-width="24" 
+    opacity="0.9" 
+  />
+
+  <!-- The "Life OS" Wordmark -->
+  <text 
+    x="210" 
+    y="118" 
+    font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" 
+    font-size="76" 
+    font-weight="700" 
+    fill="#111827" 
+    letter-spacing="-1.5">
+    Life OS
+  </text>
+</svg>

@@ -15,6 +15,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSession } from "@/core/auth/use-session";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { APP_NAME_SHORT, ROUTES } from "@/constants/app";
 import { NAVBAR_HEIGHT } from "@/constants/chrome";
 
@@ -24,8 +25,6 @@ const NAV_BG_LIGHT = "#ffffff";
 const NAV_BG_DARK = "#0a0a15";
 const BORDER_LIGHT = "rgba(0,0,0,0.06)";
 const BORDER_DARK = "rgba(255,255,255,0.08)";
-const LOGO_BG_LIGHT = "#3b82f6";
-const LOGO_BG_DARK = "#3b82f6";
 
 const MODULE_NAMES: { prefix: string; name: string }[] = [
   { prefix: "/quick-note", name: "Quick Note" },
@@ -69,10 +68,8 @@ export function TopNavBar() {
   const border = isDark ? BORDER_DARK : BORDER_LIGHT;
   const fg = isDark ? "#ffffff" : "#111827";
   const avatarBg = isDark ? "#1f2937" : "#e5e7eb";
-  const logoBg = isDark ? LOGO_BG_DARK : LOGO_BG_LIGHT;
 
   const moduleName = useMemo(() => getModuleName(pathname), [pathname]);
-  const logoInitial = (APP_NAME_SHORT.charAt(0) || "L").toUpperCase();
 
   const avatarUrl =
     (session?.user?.user_metadata?.avatar_url as string | undefined) ?? null;
@@ -133,26 +130,10 @@ export function TopNavBar() {
                   borderRadius: 9,
                   alignItems: "center",
                   justifyContent: "center",
-                  backgroundColor: logoBg,
-                  shadowColor: logoBg,
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: pressed ? 0.20 : 0.35,
-                  shadowRadius: 4,
-                  elevation: 3,
                   opacity: pressed ? 0.85 : 1,
                 })}
               >
-                <Text
-                  style={{
-                    fontSize: 15,
-                    fontWeight: "800",
-                    color: "#ffffff",
-                    includeFontPadding: false,
-                    lineHeight: 18,
-                  }}
-                >
-                  {logoInitial}
-                </Text>
+                <BrandLogo variant="mark" size={26} />
               </Pressable>
               <Text
                 accessibilityRole="header"

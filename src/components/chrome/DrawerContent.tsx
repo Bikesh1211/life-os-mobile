@@ -15,7 +15,8 @@ import {
 } from "lucide-react-native";
 import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
 
-import { APP_NAME, APP_NAME_SHORT } from "@/constants/app";
+import { APP_NAME } from "@/constants/app";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useSession } from "@/core/auth/use-session";
 import { useAppShellStore } from "@/core/stores/app-shell-store";
 
@@ -59,8 +60,6 @@ const GROUPS: DrawerGroup[] = [
   },
 ];
 
-const ACTIVE_BLUE = "#3b82f6";
-
 export function DrawerContent() {
   const router = useRouter();
   const closeDrawer = useAppShellStore((s) => s.closeDrawer);
@@ -90,20 +89,7 @@ export function DrawerContent() {
           paddingBottom: 12,
         }}
       >
-        <View
-          style={{
-            width: 28,
-            height: 28,
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: 8,
-            backgroundColor: ACTIVE_BLUE,
-          }}
-        >
-          <Text style={{ fontSize: 10, fontWeight: "700", color: "#ffffff" }}>
-            {APP_NAME_SHORT.charAt(0)}
-          </Text>
-        </View>
+        <BrandLogo variant="mark" size={24} />
         <Text
           style={{
             fontSize: 14,

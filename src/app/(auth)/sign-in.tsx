@@ -20,7 +20,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { APP_NAME, APP_TAGLINE } from "@/constants/app";
+import { APP_TAGLINE } from "@/constants/app";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { getSupabase } from "@/core/supabase/client";
 
 const INDIGO = "#6366f1";
@@ -135,17 +136,12 @@ export default function SignIn() {
               brandAnimatedStyle,
             ]}
           >
-            <Text
-              style={{
-                fontSize: 40,
-                fontWeight: "800",
-                color: isDark ? "#ffffff" : "#0f172a",
-                letterSpacing: -0.5,
-                textAlign: isWide ? "left" : "center",
-              }}
-            >
-              {APP_NAME}
-            </Text>
+            <BrandLogo
+              variant="wordmark"
+              width={isWide ? 240 : 200}
+              height={isWide ? 96 : 80}
+              color="auto"
+            />
             <Text
               style={{
                 fontSize: 18,

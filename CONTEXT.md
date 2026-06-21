@@ -5,8 +5,24 @@ Life OS is a personal command-center mobile app — one surface for tasks, finan
 ## Language
 
 **Hub**:
-The authenticated home screen at `(app)/index.tsx`, reached at the route `/`. Shows the user's headline stats (tasks, habits, goals, events) and quick links to every module.
+The authenticated home screen at `(app)/index.tsx`, reached at the route `/`. Composes five sections in spec order: Personalized Greeting, Today's Focus, Life Overview (4 mini-cards: Tasks/Habits/Goals/Finance), Quick Actions (5 rounded buttons: Add Task / Add Habit / Log Expense / Journal / Quick Note), and Latest Activity (last 4-5 StoryCards from `/api/timeline/story` over the last 3 days). Each section owns its TanStack Query, loading state, error state, and skeleton — independent failures don't break the Hub. Pull-to-refresh fires `refetch()` on every active query. The Hub opens to the personalized greeting instantly (session-derived, no fetch) and sections fill in as data arrives.
 _Avoid_: Dashboard (deprecated — renamed for consistency with PDR-00). Home tab (the BottomNav uses "Home" as a tab label; "Hub" is the canonical name for the screen itself).
+
+**Hub Greeting**:
+The first row of the Hub, showing a time-of-day greeting (`Good morning/afternoon/evening/night`) followed by the user's first name (derived from `session.user.user_metadata.full_name` first segment, falling back to `name`, then `email.split('@')[0]`, then "there"). A sub-line motivational message varies by time bucket: morning "Ready to make today productive?", afternoon "Stay focused on what matters", evening "Wrap up the day's work", night "Wind down with a quick review". The current date (`Sunday, June 21`) and day-of-week badge sit on the right. A `🔥 Nd streak` badge appears only when `currentStreak > 0` (hidden entirely when 0, no empty slot). No weather — there is no weather API and stubbing a temperature would feel cheap.
+
+**Today's Focus**:
+The second section of the Hub. A large card showing the user's Main Goal and Top 3 Priorities for the day. Main Goal = first `active` goal sorted by `deadline asc` (closest deadline first), falling back to most recently updated. Top 3 Priorities = open tasks with `status: todo`, sorted by `priority` (`p1 > p2 > p3 > p4 > p5`), then `dueDate asc` (null due dates last). Each task row shows a priority-colored dot + title + due label (`Today` / `Overdue · Jun 21` / `Jun 25`). A progress bar visualizes the main goal's `progress` field (animated 0→N% over 600ms via Reanimated). The card's `Continue` CTA pushes to `/tasks?focus=today`, which sets the Tasks screen's status filter to `todo` and shows a "Today's focus" banner with `due today` + `overdue` counts above the list.
+_Avoid_: Daily plan (the user's spec included "Daily Plan Timeline"; deferred — no backend for it).
+
+**Hub Life Overview**:
+The third section of the Hub. Four mini-cards (Tasks/Habits/Goals/Finance) arranged in a 2-column grid. Each card shows the headline number, a breakdown line, and a small month label, with a tap target that pushes to the module root (`/tasks`, `/habits`, `/goals`, `/finance/transactions`). Tasks card shows `total` + `todo · in_progress · done`. Habits card shows `completedToday/totalHabits` + `Nd streak` if streak > 0. Goals card shows active count + summary line. Finance card shows formatted `monthlySpending` + `savingsRate%` + transaction count.
+
+**Hub Quick Action**:
+The fourth section of the Hub. A horizontal-scroll row of five rounded buttons: Add Task (→ `/tasks?focus=today&new=1`), Add Habit (→ `/habits?new=1`), Log Expense (→ `/finance?new=1`), Journal (→ `/journal?new=1`), Quick Note (→ `/quick-note`). Each button has a 92-wide card with a colored icon tile + label. Tapping fires `expo-haptics` light impact and animates the card to 0.94 scale on press-in (Reanimated spring).
+
+**Hub Latest Activity**:
+The fifth section of the Hub. A card listing the most recent 4-5 StoryCards from `/api/timeline/story` filtered to the last 3 days (rangeDays default 3). Each row shows a source-color dot (journal=violet, mood=pink, habit=teal, travel=orange, timeline=blue) + title + relative time (`12m` / `3h` / `yesterday` / `2d` / `MMM D`). Tapping a row or the `See all` link pushes to `/timeline?tab=story`. When the array is empty the card shows a centered "Nothing yet" placeholder with a hint to log journal/habits/events.
 
 **Authentication**:
 The act of proving identity, currently via Supabase Auth email + password. A user is either authenticated (has a live session) or not.

@@ -1,116 +1,98 @@
+import { useCallback } from "react";
 import {
-  BookOpen,
-  Calendar,
-  FileText,
-  Flame,
-  ListTodo,
-  Notebook,
-  Target,
-} from "lucide-react-native";
-import { ScrollView, Text, useColorScheme, View } from "react-native";
+  RefreshControl,
+  ScrollView,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { QuickLinkCard } from "@/components/hub/QuickLinkCard";
-import { StatCard } from "@/components/hub/StatCard";
-import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
-import { APP_NAME } from "@/constants/app";
+import { GreetingCard } from "@/components/hub/GreetingCard";
+import { LatestActivityList } from "@/components/hub/LatestActivityList";
+import { LifeOverviewGrid } from "@/components/hub/LifeOverviewGrid";
+import { QuickActionsRow } from "@/components/hub/QuickActionsRow";
+import { TodaysFocusCard } from "@/components/hub/TodaysFocusCard";
+import { HUB_SPACING, useHubPalette } from "@/components/hub/theme";
 import { useChromeInsets } from "@/constants/chrome";
-
-type QuickLink = {
-  label: string;
-  route: string;
-  icon: typeof BookOpen;
-  tone: "blue" | "cyan" | "grape" | "orange" | "teal" | "green";
-};
-
-const QUICK_LINKS: QuickLink[] = [
-  { label: "Knowledge Vault", route: "/knowledge", icon: BookOpen, tone: "blue" },
-  { label: "Tasks", route: "/tasks", icon: ListTodo, tone: "cyan" },
-  { label: "Journal", route: "/journal", icon: Notebook, tone: "grape" },
-  { label: "Timeline", route: "/timeline", icon: Calendar, tone: "orange" },
-  { label: "Notes", route: "/notes", icon: FileText, tone: "teal" },
-  { label: "Goals", route: "/goals", icon: Target, tone: "green" },
-];
+import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
+import {
+  useFinanceOverview,
+  useHabitSummary,
+  useOpenGoals,
+  useRecentTasks,
+  useStoryCards,
+  useTaskSummary,
+} from "@/modules/hub/queries";
 
 export default function Hub() {
+  const palette = useHubPalette();
+  const insets = useSafeAreaInsets();
   const { contentTop, contentBottom } = useChromeInsets();
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const bg = isDark ? "#0a0a15" : "#ffffff";
-  const textPrimary = isDark ? "#ffffff" : "#111827";
-  const textMuted = isDark ? "#9ca3af" : "#6b7280";
-  const scroll = useScrollPublish();
+  const scrollHandlers = useScrollPublish();
+
+  const tasks = useTaskSummary();
+  const habits = useHabitSummary();
+  const goals = useOpenGoals();
+  const finance = useFinanceOverview();
+  const recent = useRecentTasks();
+  const story = useStoryCards(3);
+
+  const onRefresh = useCallback(() => {
+    void tasks.refetch();
+    void habits.refetch();
+    void goals.refetch();
+    void finance.refetch();
+    void recent.refetch();
+    void story.refetch();
+  }, [tasks, habits, goals, finance, recent, story]);
+
+  const isAnyRefreshing =
+    tasks.isRefetching ||
+    habits.isRefetching ||
+    goals.isRefetching ||
+    finance.isRefetching ||
+    recent.isRefetching ||
+    story.isRefetching;
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: bg }}
-      contentContainerStyle={{
-        paddingTop: contentTop + 8,
-        paddingBottom: contentBottom + 16,
-        paddingHorizontal: 16,
-        gap: 20,
-      }}
-      showsVerticalScrollIndicator={false}
-      {...scroll}
-    >
-      <View>
-        <Text style={{ fontSize: 24, fontWeight: "700", color: textPrimary }}>
-Hub
-        </Text>
-        <Text
-          style={{
-            marginTop: 4,
-            fontSize: 14,
-            color: textMuted,
-          }}
-        >
-          Welcome to {APP_NAME}
-        </Text>
-      </View>
-
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
-        <StatCard
-          label="Tasks"
-          value={0}
-          breakdown="0 todo · 0 in progress · 0 done"
-          icon={ListTodo}
-          tone="blue"
-        />
-        <StatCard
-          label="Habits"
-          value={0}
-          breakdown="0 done today · 0 pending · 0d streak"
-          icon={Flame}
-          tone="green"
-        />
-        <StatCard label="Goals" value="—" icon={Target} tone="violet" />
-        <StatCard label="Events" value="—" icon={Calendar} tone="orange" />
-      </View>
-
-      <View>
-        <Text
-          style={{
-            marginBottom: 12,
-            fontSize: 14,
-            fontWeight: "600",
-            color: textMuted,
-            textTransform: "uppercase",
-            letterSpacing: 1,
-          }}
-        >
-          Quick Links
-        </Text>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
-          {QUICK_LINKS.map((q) => (
-            <QuickLinkCard
-              key={q.label}
-              label={q.label}
-              route={q.route}
-              icon={q.icon}
-              tone={q.tone}
-            />
-          ))}
+    <View style={{ flex: 1, backgroundColor: palette.bg }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          paddingTop: contentTop - HUB_SPACING.sm,
+          paddingBottom: contentBottom + HUB_SPACING.lg,
+        }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isAnyRefreshing}
+            onRefresh={onRefresh}
+            tintColor={palette.accent}
+          />
+        }
+        {...scrollHandlers}
+      >
+        <GreetingCard delay={0} />
+        <TodaysFocusCard delay={120} />
+        <View style={{ paddingTop: HUB_SPACING.lg }}>
+          <LifeOverviewGrid />
         </View>
-      </View>
-    </ScrollView>
+        <View style={{ paddingTop: HUB_SPACING.lg }}>
+          <QuickActionsRow />
+        </View>
+        <LatestActivityList rangeDays={3} />
+      </ScrollView>
+
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: insets.top,
+          backgroundColor: palette.bg,
+        }}
+      />
+    </View>
   );
 }

@@ -1,5 +1,7 @@
-import { Plus, ListTodo } from "lucide-react-native";
-import { useCallback, useState } from "react";
+import { Plus, ListTodo, Zap } from "lucide-react-native";
+import dayjs from "dayjs";
+import { useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -39,6 +41,8 @@ export default function TasksScreen() {
   const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
   const { contentTop, contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
+  const params = useLocalSearchParams<{ focus?: string }>();
+  const focusMode = params.focus === "today";
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -47,6 +51,11 @@ export default function TasksScreen() {
   const [createOpen, setCreateOpen] = useState(false);
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
   const [togglingIds, setTogglingIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync route param into local state on mount/change
+    if (focusMode) setStatusFilter("todo");
+  }, [focusMode]);
 
   const trimmedSearch = search.trim();
 
@@ -62,6 +71,20 @@ export default function TasksScreen() {
   const update = useUpdateTask();
   const remove = useDeleteTask();
   const toggle = useToggleTaskStatus();
+
+  const focusStats = useMemo(() => {
+    const today = dayjs().startOf("day");
+    let todayCount = 0;
+    let overdueCount = 0;
+    const items = list.data ?? [];
+    for (const t of items) {
+      if (!t.dueDate) continue;
+      const d = dayjs(t.dueDate);
+      if (d.isBefore(today, "day")) overdueCount += 1;
+      else if (d.isSame(today, "day")) todayCount += 1;
+    }
+    return { todayCount, overdueCount };
+  }, [list.data]);
 
   const tasks = list.data ?? [];
 
@@ -212,6 +235,66 @@ export default function TasksScreen() {
           </Text>
         </Pressable>
       </View>
+
+      {focusMode ? (
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 10,
+            marginHorizontal: 16,
+            marginBottom: 10,
+            paddingHorizontal: 12,
+            paddingVertical: 10,
+            borderRadius: 12,
+            backgroundColor: isDark
+              ? "rgba(59,130,246,0.15)"
+              : "#dbeafe",
+            borderWidth: 1,
+            borderColor: isDark
+              ? "rgba(96,165,250,0.30)"
+              : "rgba(59,130,246,0.25)",
+          }}
+        >
+          <View
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 8,
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: isDark
+                ? "rgba(96,165,250,0.20)"
+                : "#bfdbfe",
+            }}
+          >
+            <Zap size={16} color={isDark ? "#60a5fa" : "#2563eb"} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text
+              style={{
+                fontSize: 13,
+                fontWeight: "700",
+                color: isDark ? "#bfdbfe" : "#1e3a8a",
+              }}
+            >
+              Today&apos;s focus
+            </Text>
+            <Text
+              style={{
+                fontSize: 12,
+                color: isDark ? "#dbeafe" : "#1e40af",
+                marginTop: 1,
+              }}
+            >
+              {focusStats.todayCount} due today
+              {focusStats.overdueCount > 0
+                ? ` · ${focusStats.overdueCount} overdue`
+                : ""}
+            </Text>
+          </View>
+        </View>
+      ) : null}
 
       <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
         <SearchBar

@@ -1,7 +1,7 @@
 import { SvgXml } from "react-native-svg";
 import { useColorScheme } from "react-native";
 
-const MARK_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="55 45 115 100">
+const MARK_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="55 45 130 100">
   <defs>
     <linearGradient id="brandCyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#06B6D4" />

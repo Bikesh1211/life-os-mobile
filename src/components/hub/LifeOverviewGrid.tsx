@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { useRouter } from "expo-router";
 import {
   Coins,
   Flame,
@@ -7,27 +8,21 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { useEffect, useMemo } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withTiming,
 } from "react-native-reanimated";
-import { useRouter } from "expo-router";
 
+import { formatCurrency } from "@/modules/finance/format";
 import {
   useFinanceOverview,
   useHabitSummary,
   useOpenGoals,
   useTaskSummary,
 } from "@/modules/hub/queries";
-import { formatCurrency } from "@/modules/finance/format";
 
 import {
   HUB_RADIUS,
@@ -107,9 +102,7 @@ export function LifeOverviewGrid(_props: LifeOverviewGridProps) {
         router={router}
         loading={tasks.isLoading}
         error={tasks.isError}
-        primary={
-          tasks.data ? String(tasks.data.total) : "—"
-        }
+        primary={tasks.data ? String(tasks.data.total) : "—"}
         secondary={
           tasks.data
             ? `${tasks.data.todo} todo · ${tasks.data.inProgress} in progress · ${tasks.data.done} done`
@@ -141,9 +134,7 @@ export function LifeOverviewGrid(_props: LifeOverviewGridProps) {
         router={router}
         loading={goals.isLoading}
         error={goals.isError}
-        primary={
-          goals.data ? String(goals.data.length) : "—"
-        }
+        primary={goals.data ? String(goals.data.length) : "—"}
         secondary={
           goals.data
             ? `${goals.data.length} active · ${goals.data.length === 0 ? "no goals yet" : "in progress"}`

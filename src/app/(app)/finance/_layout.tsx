@@ -1,16 +1,13 @@
 import { Stack, usePathname, useRouter } from "expo-router";
 import { useMemo } from "react";
 
-import { TabStrip, type FinanceTab } from "@/modules/finance/components/TabStrip";
+import {
+  FINANCE_TABS,
+  TabStrip,
+  type FinanceTab,
+} from "@/modules/finance/components/TabStrip";
 
-const TABS: FinanceTab[] = [
-  { value: "/finance", label: "Dashboard" },
-  { value: "/finance/transactions", label: "Transactions" },
-  { value: "/finance/budgets", label: "Budgets" },
-  { value: "/finance/accounts", label: "Accounts" },
-  { value: "/finance/subscriptions", label: "Subscriptions" },
-  { value: "/finance/analytics", label: "Analytics" },
-];
+const TABS: FinanceTab[] = FINANCE_TABS;
 
 export default function FinanceLayout() {
   const router = useRouter();

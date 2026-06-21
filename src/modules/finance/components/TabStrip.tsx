@@ -1,22 +1,40 @@
 import {
-  Banknote,
+  ArrowLeftRight,
   Building2,
   Coins,
-  CreditCard,
-  Landmark,
-  Smartphone,
+  Repeat,
   TrendingUp,
   Wallet,
   type LucideIcon,
 } from "lucide-react-native";
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import * as React from "react";
+import { useCallback, useEffect, useState } from "react";
+import {
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  ScrollView,
+  Text,
+  useColorScheme,
+  View,
+  type LayoutChangeEvent,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+  type SharedValue,
+} from "react-native-reanimated";
 
 import { NAVBAR_HEIGHT } from "@/constants/chrome";
 
 export type FinanceTab = {
   value: string;
   label: string;
+  icon: LucideIcon;
+  color?: string;
 };
 
 type TabStripProps = {
@@ -25,17 +43,66 @@ type TabStripProps = {
   onChange: (value: string) => void;
 };
 
-const STRIP_INNER_HEIGHT = 48;
+const STRIP_INNER_VERTICAL_PADDING = 8;
+const PILL_HEIGHT = 44;
+const PILL_HORIZONTAL_PADDING = 12;
+const TAB_VERTICAL_PADDING = 8;
+const TAB_HORIZONTAL_PADDING = 14;
 
-export const TAB_STRIP_TOTAL_HEIGHT = STRIP_INNER_HEIGHT;
+export const TAB_STRIP_TOTAL_HEIGHT =
+  PILL_HEIGHT + STRIP_INNER_VERTICAL_PADDING * 2;
+
+const SPRING_CONFIG = { stiffness: 280, damping: 28, mass: 0.7 };
 
 export function TabStrip({ tabs, active, onChange }: TabStripProps) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const insets = useSafeAreaInsets();
-  const activeText = isDark ? "#60a5fa" : "#3b82f6";
+  const accent = isDark ? "#60a5fa" : "#3b82f6";
+  const pillBg = isDark ? "rgba(96,165,250,0.18)" : "rgba(59,130,246,0.14)";
   const inactiveText = isDark ? "#9ca3af" : "#6b7280";
   const border = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+
+  const [positions, setPositions] = useState<
+    Record<string, { x: number; width: number }>
+  >({});
+
+  const scrollX = useSharedValue(0);
+  const pillX = useSharedValue(0);
+  const pillWidth = useSharedValue(0);
+  const activeIndex = useSharedValue(
+    tabs.findIndex((t) => t.value === active),
+  );
+
+  const updateActiveIndex = useCallback(
+    (newActive: string) => {
+      const newIdx = tabs.findIndex((t) => t.value === newActive);
+      // eslint-disable-next-line react-hooks/immutability -- Reanimated shared value, set on user-driven active change
+      activeIndex.value = withTiming(newIdx, { duration: 200 });
+    },
+    [tabs, activeIndex],
+  );
+
+  const onScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      // eslint-disable-next-line react-hooks/immutability -- Reanimated shared value, mutated from JS thread scroll handler
+      scrollX.value = event.nativeEvent.contentOffset.x;
+    },
+    [scrollX],
+  );
+
+  const pillStyle = useAnimatedStyle(() => {
+    const activeValue = tabs[Math.round(activeIndex.value)]?.value ?? active;
+    const pos = positions[activeValue];
+    if (!pos) return { opacity: 0 };
+    const targetX = pos.x - scrollX.value;
+    pillX.value = withSpring(targetX, SPRING_CONFIG);
+    pillWidth.value = withSpring(pos.width, SPRING_CONFIG);
+    return {
+      transform: [{ translateX: pillX.value }],
+      width: pillWidth.value,
+    };
+  });
 
   return (
     <View
@@ -53,34 +120,78 @@ export function TabStrip({ tabs, active, onChange }: TabStripProps) {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 12, gap: 4 }}
-        style={{ height: STRIP_INNER_HEIGHT }}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{
+          paddingHorizontal: 12,
+          paddingVertical: STRIP_INNER_VERTICAL_PADDING,
+          gap: 4,
+          flexDirection: "row",
+          alignItems: "stretch",
+        }}
+        style={{ height: TAB_STRIP_TOTAL_HEIGHT }}
       >
         {tabs.map((tab) => {
           const isActive = tab.value === active;
+          const Icon = tab.icon;
+          const tabColor = tab.color ?? accent;
           return (
             <Pressable
               key={tab.value}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
-              onPress={() => onChange(tab.value)}
+              onPress={() => {
+                updateActiveIndex(tab.value);
+                onChange(tab.value);
+              }}
+              onLayout={(e: LayoutChangeEvent) => {
+                const { x, width } = e.nativeEvent.layout;
+                setPositions((prev) => {
+                  if (prev[tab.value]?.x === x && prev[tab.value]?.width === width) {
+                    return prev;
+                  }
+                  return { ...prev, [tab.value]: { x, width } };
+                });
+              }}
               style={{
-                paddingVertical: 12,
-                paddingHorizontal: 14,
-                borderBottomWidth: 2,
-                borderBottomColor: isActive ? activeText : "transparent",
-                justifyContent: "center",
+                paddingVertical: TAB_VERTICAL_PADDING,
+                paddingHorizontal: TAB_HORIZONTAL_PADDING,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 6,
+                borderRadius: 999,
+                minHeight: PILL_HEIGHT,
+                zIndex: 2,
               }}
             >
-              <Text
-                style={{
-                  fontSize: 14,
-                  fontWeight: isActive ? "700" : "500",
-                  color: isActive ? activeText : inactiveText,
-                }}
-              >
-                {tab.label}
-              </Text>
+              <Animated.View
+                style={[
+                  pillStyle,
+                  {
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    bottom: 0,
+                    height: PILL_HEIGHT,
+                    borderRadius: 999,
+                    backgroundColor: isActive ? pillBg : "transparent",
+                    zIndex: -1,
+                  },
+                ]}
+                pointerEvents="none"
+              />
+              <TabIcon
+                iconNode={Icon}
+                active={isActive}
+                activeColor={tabColor}
+                inactiveColor={inactiveText}
+              />
+              <AnimatedLabel
+                label={tab.label}
+                active={isActive}
+                activeColor={tabColor}
+                inactiveColor={inactiveText}
+              />
             </Pressable>
           );
         })}
@@ -89,18 +200,83 @@ export function TabStrip({ tabs, active, onChange }: TabStripProps) {
   );
 }
 
+function TabIcon({
+  iconNode,
+  active,
+  activeColor,
+  inactiveColor,
+}: {
+  iconNode: LucideIcon;
+  active: boolean;
+  activeColor: string;
+  inactiveColor: string;
+}) {
+  const Icon = iconNode;
+  const scale = useSharedValue(active ? 1.05 : 1);
+  const [color, setColor] = useState(active ? activeColor : inactiveColor);
+
+  useEffect(() => {
+    scale.value = withSpring(active ? 1.05 : 1, SPRING_CONFIG);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync color when active state flips
+    setColor(active ? activeColor : inactiveColor);
+  }, [active, activeColor, inactiveColor, scale]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  return (
+    <Animated.View style={animatedStyle}>
+      <Icon size={16} strokeWidth={active ? 2.5 : 1.75} color={color} />
+    </Animated.View>
+  );
+}
+
+function AnimatedLabel({
+  label,
+  active,
+  activeColor,
+  inactiveColor,
+}: {
+  label: string;
+  active: boolean;
+  activeColor: string;
+  inactiveColor: string;
+}) {
+  const animatedStyle = useAnimatedStyle(() => ({
+    color: withTiming(active ? activeColor : inactiveColor, { duration: 180 }),
+    fontWeight: active ? ("700" as const) : ("500" as const),
+  }));
+
+  return (
+    <Animated.Text
+      numberOfLines={1}
+      style={[
+        {
+          fontSize: 12,
+          includeFontPadding: false,
+          lineHeight: 16,
+        },
+        animatedStyle,
+      ]}
+    >
+      {label}
+    </Animated.Text>
+  );
+}
+
 export function accountTypeIcon(type: string): LucideIcon {
   switch (type) {
     case "checking":
-      return Landmark;
+      return Building2;
     case "savings":
       return Building2;
     case "credit":
-      return CreditCard;
+      return Coins;
     case "cash":
-      return Banknote;
+      return Coins;
     case "wallet":
-      return Smartphone;
+      return Wallet;
     case "investment":
       return TrendingUp;
     default:
@@ -166,5 +342,14 @@ export function categoryColor(name: string | null): string {
   if (!name) return "#9CA3AF";
   return CATEGORY_TONE[name] ?? "#9CA3AF";
 }
+
+export const FINANCE_TABS: FinanceTab[] = [
+  { value: "/finance", label: "Dashboard", icon: Coins, color: "#3b82f6" },
+  { value: "/finance/transactions", label: "Transactions", icon: ArrowLeftRight, color: "#10b981" },
+  { value: "/finance/budgets", label: "Budgets", icon: Wallet, color: "#f97316" },
+  { value: "/finance/accounts", label: "Accounts", icon: Building2, color: "#a78bfa" },
+  { value: "/finance/subscriptions", label: "Subscriptions", icon: Repeat, color: "#ec4899" },
+  { value: "/finance/analytics", label: "Analytics", icon: TrendingUp, color: "#06b6d4" },
+];
 
 export { Coins };

@@ -66,6 +66,7 @@ export default function AppLayout() {
         <Stack.Screen name="journal/index" />
         <Stack.Screen name="notes/index" />
         <Stack.Screen name="tasks/index" />
+        <Stack.Screen name="travel/index" />
         <Stack.Screen name="quick-note" />
         <Stack.Screen name="timeline" />
         <Stack.Screen name="profile" />

@@ -137,6 +137,18 @@ _Avoid_: Feeling, Emotion.
 An integer 1-10 measuring the depth of self-reflection in a Journal Entry. Default `null` (not set). Rendered as a colored circular badge `N/10` on JournalRow and as 10 numbered pills (color-graded red→blue) in the picker. No special meaning beyond the user's own calibration.
 _Avoid_: Rating, Stars.
 
+**Travel**:
+The trip-planning surface on mobile at the route `/travel`. Backed by the same Next.js API (`/api/travel/trips`, `/api/travel/trips/[id]`) that the web app uses. The Drawer's "Travel" entry routes here. v1 ships Trips only — list + create + edit + delete (soft) + status filter + search. No wishlist, visited places, journals, photos, expenses, or restaurants (those are sub-tables in the web's `travel_*` schema, deferred to a future phase).
+_Avoid_: Trips app, Vacation.
+
+**Trip**:
+A travel plan written by the User. Has `title` (required), `destination` (required), optional `country`, optional `startDate` / `endDate` (ISO timestamps), `status` (one of `planning | booked | in_progress | completed | cancelled` — only the first four rendered in v1), plus web-only fields passed through unchanged (`coverImage`, `budget`, `currency`, `travelers`, `notes`, `createdAt`, `updatedAt`, `deletedAt`). Soft-deleted via `deletedAt`. Sorted by `startDate asc` (upcoming first; null dates last).
+_Avoid_: Journey, Itinerary.
+
+**Trip Status**:
+One of `planning | booked | in_progress | completed | cancelled`. Maps to fixed colors: planning=gray, booked=blue, in_progress=orange, completed=green, cancelled=red. Rendered as a `StatusChip` badge on each `TripRow` and as a 4-option segmented control (`StatusPicker`) in the form. `cancelled` is API-accepted but hidden from v1 UI.
+_Avoid_: Phase, State.
+
 ## Flagged ambiguities
 
 None currently.

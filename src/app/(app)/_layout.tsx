@@ -63,6 +63,7 @@ export default function AppLayout() {
         <Stack.Screen name="index" />
         <Stack.Screen name="finance/index" />
         <Stack.Screen name="finance/transactions" />
+        <Stack.Screen name="notes/index" />
         <Stack.Screen name="quick-note" />
         <Stack.Screen name="timeline" />
         <Stack.Screen name="profile" />

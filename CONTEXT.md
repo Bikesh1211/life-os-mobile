@@ -93,6 +93,18 @@ One of seven values of the `?tab=` URL param: `today | cards | timeline | calend
 The collapsed-row input at the top of the Timeline screen. Tapping it expands a single-line `TextInput` plus activity-type chips, start-time, mood chips (1-5), energy chips (1-5), and location. Submitting `POST /api/timeline` with the inferred category. `inferCategory()` keyword-matches the title against English verbs ("eat/walk/code/...") and defaults to `personal`. Mirrors the web's `QuickAdd` exactly.
 _Avoid_: FAB (Quick Add is inline at the top, not a floating action button).
 
+**Notes**:
+The note-taking surface on mobile at the route `/notes`. Backed by the same Next.js API (`/api/notes`, `/api/notes/[id]`) that the web app uses — same data, same schema. The Hub QuickLink card and the Drawer's "Notes" entry both route here. v1 ships list + search + category filter + create + edit + delete (soft) — no folders, no tags UI, no pin/archive UI, no rich-text editor. Plain `TextInput multiline` only.
+_Avoid_: Documents (Notes is the canonical name; the web also calls them Notes).
+
+**Note**:
+A free-form note written by the User. Has `title` (max 300 chars, required), optional `content` (plain text up to 50k chars), `category` (one of `personal | work | study | ideas | journal`), plus web-only fields passed through unchanged (`excerpt`, `coverImage`, `tags`, `isPinned`, `status`, `folderId`, `reminderDate`, `priority`, `contentJson`, `createdAt`, `updatedAt`, `deletedAt`). Soft-deleted via `deletedAt`; the API hides them by default. Mobile's `stripMarkdown()` helper strips markdown from `excerpt`/`content` for preview rendering.
+_Avoid_: Memo (web uses "Note"; the web does not have a separate Memo concept).
+
+**Note Category**:
+One of `personal | work | study | ideas | journal`. Each maps to a fixed color (purple/blue/teal/yellow/pink) and a fixed display name. Distinct from Timeline Category — Note Category classifies a thought, not a life moment.
+_Avoid_: Note Type, Note Kind.
+
 ## Flagged ambiguities
 
 None currently.

@@ -201,6 +201,26 @@ _Avoid_: Recurrence (Frequency is about expected cadence, not recurrence rule).
 A timestamped record that a Habit was done on a specific date. Keyed by `(habitId, completedDate)` (YYYY-MM-DD). One completion per habit per day — toggling completion twice on the same day is a no-op. Mobile shows "Mark done today" / "Mark as not done today" via a checkbox on the HabitRow.
 _Avoid_: Streak, Log (Completion is the atomic unit; streaks are computed from completions).
 
+**Goal**:
+A long-lived objective the user is working toward. Keyed by `id` (uuid). Has: title (required), description (optional), type (`short-term` or `long-term`), status (`draft | active | completed | cancelled`), progress (0-100 int), deadline (optional ISO datetime), category (one of 8 fixed values), startDate, completionDate, optional `linkedEntityType`/`linkedEntityId`, optional `reward`, and an `aiSuggested` flag. Rendered as a `GoalCard` with status chip + type chip + title + description + progress bar + inline milestone sub-list.
+_Avoid_: Project (Project implies a finite container; a Goal can live indefinitely).
+
+**Goal Status**:
+One of `draft | active | completed | cancelled`. Rendered as a `StatusChip` on cards, as pills in `StatusFilterBar` (top of list), and as a 4-button `StatusPicker` segmented control in the form. Filter bar shows only `draft | active | completed` (cancelled hidden from v1 UI but accepted by API). The full status set is exposed in the form so users can switch a goal to `cancelled` or `completed` directly.
+_Avoid_: Phase, Stage.
+
+**Goal Type**:
+One of `short-term | long-term`. Drives a 2-button `TypePicker` segmented control in the form and a small uppercase tag on the `GoalCard`. Default on creation is `short-term`. Distinguishes time-scale, not priority.
+_Avoid_: Priority (Goals don't carry priority in v1; consider using Task priority for triage).
+
+**Goal Category**:
+One of 8 fixed values: `personal | career | education | health | finance | relationships | business | creative`. Drives the `CategoryPicker` chip grid in the form and the `GoalCard` accent border color. Optional — `null` is allowed. Distinct from Notes category (Notes uses its own 5-value vocabulary).
+_Avoid_: Tag (Tags are free-form; Categories are closed vocabulary).
+
+**Goal Milestone**:
+A sub-task scoped to a single Goal. Keyed by `id` (uuid) + `goalId` (fk). Has title (required), `completed` boolean, `order` int (sort index), optional `targetDate`. Rendered inline under each goal as a `MilestoneRow` (checkbox + title + delete ×). Toggling the checkbox hits `PATCH /api/goals/[id]/milestones/[milestoneId]`. Adding a milestone opens an inline input row at the bottom of the goal's milestone list. Deleted milestones hit `DELETE /api/goals/[id]/milestones/[milestoneId]`. Mobile shows the count `completed/total` next to the "Milestones" label.
+_Avoid_: Subtask (Tasks live in the Tasks module; Goals have their own structured Milestone sub-table).
+
 ## Flagged ambiguities
 
 None currently.

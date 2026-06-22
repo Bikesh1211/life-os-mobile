@@ -240,7 +240,7 @@ export default function MusicGoals() {
         onRequestClose={() => setCreateOpen(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior="padding"
           style={{ flex: 1 }}
         >
           <View

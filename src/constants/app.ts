@@ -7,6 +7,7 @@ export const ROUTES = {
   FINANCE: "/finance",
   QUICK_NOTE: "/quick-note",
   TIMELINE: "/timeline",
+  MUSIC: "/music",
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

@@ -3,7 +3,7 @@ import {
   History,
   Home,
   Menu,
-  Zap,
+  Music2,
   type LucideIcon,
 } from "lucide-react-native";
 import { usePathname, useRouter } from "expo-router";
@@ -36,17 +36,17 @@ type Tab = {
 const TABS: Tab[] = [
   { id: "home", label: "Home", href: ROUTES.HOME, icon: Home, kind: "route" },
   {
+    id: "music",
+    label: "Music",
+    href: ROUTES.MUSIC,
+    icon: Music2,
+    kind: "route",
+  },
+  {
     id: "finance",
     label: "Finance",
     href: ROUTES.FINANCE,
     icon: Coins,
-    kind: "route",
-  },
-  {
-    id: "quick-note",
-    label: "Quick Note",
-    href: ROUTES.QUICK_NOTE,
-    icon: Zap,
     kind: "route",
   },
   {

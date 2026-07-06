@@ -1,5 +1,5 @@
-import { SpotifyWebView } from "@/modules/music/components/SpotifyWebView";
+import { MusicDashboard } from "@/modules/music/components/MusicDashboard";
 
 export default function MusicScreen() {
-  return <SpotifyWebView />;
+  return <MusicDashboard />;
 }

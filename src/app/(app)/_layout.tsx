@@ -9,6 +9,8 @@ import { BottomNav } from "@/components/chrome/BottomNav";
 import { DrawerContent } from "@/components/chrome/DrawerContent";
 import { MobileDrawer } from "@/components/chrome/MobileDrawer";
 import { TopNavBar } from "@/components/chrome/TopNavBar";
+import { NowPlayingBar } from "@/modules/music/components/NowPlayingBar";
+import { useInitAudioMode, usePlayNextOnFinish } from "@/modules/music/player-store";
 
 export default function AppLayout() {
   const { session, status } = useSession();
@@ -54,6 +56,9 @@ export default function AppLayout() {
     if (status !== "unauthed") return;
     router.replace("/sign-in");
   }, [ready, status, router]);
+
+  useInitAudioMode();
+  usePlayNextOnFinish();
 
   if (!ready) return null;
   if (!session) return null;
@@ -110,6 +115,7 @@ export default function AppLayout() {
           <Stack.Screen name="settings" />
         </Stack>
       </View>
+      <NowPlayingBar onPress={() => router.push("/music")} />
       <BottomNav />
       <MobileDrawer>
         <DrawerContent />

@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { setAudioModeAsync } from "expo-audio";
 
 import type { AudiusTrack } from "./audius-api";
-import { _getPlayer } from "./player-internal";
+import { _getPlayer, _initPlayer } from "./player-internal";
 
 export type PlayerTrack = {
   id: string;
@@ -57,26 +57,13 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   shuffleMode: false,
 
   playTrack: async (track: PlayerTrack) => {
-    const player = _getPlayer();
+    const player = _initPlayer();
     if (!player) return;
     try {
       player.replace({
         uri: track.streamUrl,
         name: track.title,
       });
-    } catch {
-      // source replace failed
-    }
-    try {
-      player.setActiveForLockScreen(true, {
-        title: track.title,
-        artist: track.artist,
-        artworkUrl: track.artworkUrl ?? undefined,
-      });
-    } catch {
-      // lock screen not available
-    }
-    try {
       player.play();
       set({ currentTrack: track });
     } catch {
@@ -95,14 +82,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     const player = _getPlayer();
     if (!player) return;
     try {
-      if (player.playing) {
-        player.pause();
-      } else {
-        player.play();
-      }
-    } catch {
-      // toggle failed
-    }
+      if (player.playing) player.pause();
+      else player.play();
+    } catch {}
   },
 
   pause: () => {
@@ -140,14 +122,12 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     const { queue, currentTrack } = get();
     if (queue.length === 0) return;
     const idx = queue.findIndex((t) => t.id === currentTrack?.id);
-    const prevIdx = Math.max(0, idx - 1);
+    const prevIdx = idx <= 0 ? queue.length - 1 : idx - 1;
     const prev = queue[prevIdx];
     if (prev) await get().playTrack(prev);
   },
 
-  setQueue: (tracks: PlayerTrack[]) => {
-    set({ queue: tracks });
-  },
+  setQueue: (tracks: PlayerTrack[]) => set({ queue: tracks }),
 
   addToQueue: (track: PlayerTrack) => {
     set((s) => ({ queue: [...s.queue, track] }));
@@ -165,7 +145,6 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     const player = _getPlayer();
     if (player) {
       try { player.pause(); } catch {}
-      try { player.clearLockScreenControls(); } catch {}
     }
     set({ currentTrack: null, queue: [] });
   },
@@ -177,9 +156,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     }));
   },
 
-  toggleShuffle: () => {
-    set((s) => ({ shuffleMode: !s.shuffleMode }));
-  },
+  toggleShuffle: () => set((s) => ({ shuffleMode: !s.shuffleMode })),
 }));
 
 let _audioModeSet = false;
@@ -188,15 +165,11 @@ export function useInitAudioMode() {
   useEffect(() => {
     if (_audioModeSet) return;
     _audioModeSet = true;
-    try {
-      setAudioModeAsync({
-        playsInSilentMode: true,
-        shouldPlayInBackground: true,
-        interruptionMode: "doNotMix",
-      });
-    } catch {
-      // audio mode not configurable
-    }
+    setAudioModeAsync({
+      playsInSilentMode: true,
+      shouldPlayInBackground: true,
+      interruptionMode: "doNotMix",
+    });
   }, []);
 }
 
@@ -212,10 +185,8 @@ export function usePlayNextOnFinish() {
         didJustFinishRef.current = true;
         const state = usePlayerStore.getState();
         if (state.repeatMode === "one") {
-          try {
-            player.seekTo(0);
-            player.play();
-          } catch {}
+          player.seekTo(0);
+          player.play();
         } else {
           state.nextTrack();
         }

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { GestureResponderEvent } from "react-native";
 import {
+  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -66,9 +68,12 @@ export function FullScreenPlayer({ onClose }: Props) {
   const seekBarRef = useRef<View>(null);
 
   const handleSeek = useCallback(
-    async (e: { nativeEvent: { locationX: number } }) => {
-      const pct = Math.max(0, Math.min(1, e.nativeEvent.locationX / 300));
-      await seek(pct * duration);
+    (e: GestureResponderEvent) => {
+      const { locationX } = e.nativeEvent;
+      seekBarRef.current?.measure((_x, _y, width) => {
+        const pct = Math.max(0, Math.min(1, locationX / width));
+        seek(pct * duration);
+      });
     },
     [seek, duration],
   );
@@ -79,27 +84,46 @@ export function FullScreenPlayer({ onClose }: Props) {
 
   if (!currentTrack) return null;
 
+  const queueRemaining =
+    queue.length > 0
+      ? Math.max(
+          0,
+          queue.length - queue.findIndex((t) => t.id === currentTrack.id) - 1,
+        )
+      : 0;
+
   return (
     <View style={[styles.container, { backgroundColor: bg }]}>
       <View style={styles.header}>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close">
           <ChevronDown size={28} color={fg} />
         </Pressable>
-        <Text style={[styles.headerTitle, { color: fg }]}>Now Playing</Text>
+        <Text style={[styles.headerTitle, { color: muted }]}>Now Playing</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Queue">
           <ListMusic size={24} color={muted} />
         </Pressable>
       </View>
 
       <View style={styles.artworkContainer}>
-        <View
-          style={[
-            styles.artworkPlaceholder,
-            { backgroundColor: cardBg, borderColor: isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb" },
-          ]}
-        >
-          <Text style={[styles.artworkEmoji, { color: accent }]}>♪</Text>
-        </View>
+        {currentTrack.artworkUrl ? (
+          <Image
+            source={{ uri: currentTrack.artworkUrl }}
+            style={styles.artwork}
+            resizeMode="cover"
+          />
+        ) : (
+          <View
+            style={[
+              styles.artwork,
+              styles.artworkFallback,
+              { backgroundColor: cardBg },
+            ]}
+          >
+            <View style={[styles.artworkGradient, { backgroundColor: accent }]}>
+              <Text style={styles.artworkEmoji}>♪</Text>
+            </View>
+          </View>
+        )}
       </View>
 
       <View style={styles.trackInfo}>
@@ -114,7 +138,10 @@ export function FullScreenPlayer({ onClose }: Props) {
       <View style={styles.progressContainer}>
         <View
           ref={seekBarRef}
-          style={[styles.progressTrack, { backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb" }]}
+          style={[
+            styles.progressTrack,
+            { backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb" },
+          ]}
           onStartShouldSetResponder={() => true}
           onMoveShouldSetResponder={() => true}
           onResponderRelease={handleSeek}
@@ -172,7 +199,12 @@ export function FullScreenPlayer({ onClose }: Props) {
           {isPlaying ? (
             <Pause size={32} color="#ffffff" fill="#ffffff" />
           ) : (
-            <Play size={32} color="#ffffff" fill="#ffffff" style={{ marginLeft: 2 }} />
+            <Play
+              size={32}
+              color="#ffffff"
+              fill="#ffffff"
+              style={{ marginLeft: 2 }}
+            />
           )}
         </Pressable>
 
@@ -200,11 +232,11 @@ export function FullScreenPlayer({ onClose }: Props) {
       </View>
 
       <View style={styles.bottomSection}>
-        <Text style={[styles.queueCount, { color: muted }]}>
-          {queue.length > 0
-            ? `Up next: ${queue.length - queue.findIndex((t) => t.id === currentTrack.id) - 1} tracks`
-            : "No more tracks in queue"}
-        </Text>
+        {queueRemaining > 0 && (
+          <Text style={[styles.queueCount, { color: muted }]}>
+            Up next: {queueRemaining} track{queueRemaining !== 1 ? "s" : ""}
+          </Text>
+        )}
       </View>
     </View>
   );
@@ -223,23 +255,35 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   headerTitle: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "600",
   },
   artworkContainer: {
     alignItems: "center",
-    paddingVertical: 32,
+    paddingVertical: 24,
   },
-  artworkPlaceholder: {
+  artwork: {
     width: 280,
     height: 280,
     borderRadius: 16,
-    borderWidth: 1,
+  },
+  artworkFallback: {
     alignItems: "center",
     justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.06)",
+  },
+  artworkGradient: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    alignItems: "center",
+    justifyContent: "center",
+    opacity: 0.3,
   },
   artworkEmoji: {
-    fontSize: 96,
+    fontSize: 48,
+    color: "#ffffff",
   },
   trackInfo: {
     paddingHorizontal: 24,

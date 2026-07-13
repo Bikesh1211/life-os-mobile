@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -21,6 +22,7 @@ export function NowPlayingBar({ onPress }: { onPress?: () => void }) {
 
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
+  const bg = isDark ? "#14141f" : "#ffffff";
   const fg = isDark ? "#ffffff" : "#111827";
   const muted = isDark ? "#9ca3af" : "#6b7280";
   const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
@@ -46,14 +48,9 @@ export function NowPlayingBar({ onPress }: { onPress?: () => void }) {
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.container, { borderTopColor: border }]}
+      style={[styles.container, { backgroundColor: bg, borderTopColor: border }]}
     >
-      <View
-        style={[
-          styles.progressBar,
-          { backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb" },
-        ]}
-      >
+      <View style={[styles.progressBar, { backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb" }]}>
         <View
           style={[
             styles.progressFill,
@@ -64,6 +61,14 @@ export function NowPlayingBar({ onPress }: { onPress?: () => void }) {
       </View>
 
       <View style={styles.inner}>
+        {currentTrack.artworkUrl ? (
+          <Image source={{ uri: currentTrack.artworkUrl }} style={styles.artwork} />
+        ) : (
+          <View style={[styles.artwork, styles.artworkFallback, { backgroundColor: isDark ? "#1e1e2e" : "#f3f4f6" }]}>
+            <Text style={[styles.artworkEmoji, { color: muted }]}>♪</Text>
+          </View>
+        )}
+
         <View style={styles.info}>
           <Text style={[styles.title, { color: fg }]} numberOfLines={1}>
             {currentTrack.title}
@@ -80,9 +85,9 @@ export function NowPlayingBar({ onPress }: { onPress?: () => void }) {
           accessibilityLabel={isPlaying ? "Pause" : "Play"}
         >
           {isPlaying ? (
-            <Pause size={20} color={fg} fill={fg} />
+            <Pause size={18} color={fg} fill={fg} />
           ) : (
-            <Play size={20} color={fg} fill={fg} />
+            <Play size={18} color={fg} fill={fg} style={{ marginLeft: 1 }} />
           )}
         </Pressable>
       </View>
@@ -105,12 +110,25 @@ const styles = StyleSheet.create({
   inner: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  artwork: {
+    width: 40,
+    height: 40,
+    borderRadius: 6,
+    marginRight: 10,
+  },
+  artworkFallback: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  artworkEmoji: {
+    fontSize: 18,
   },
   info: {
     flex: 1,
-    marginRight: 12,
+    marginRight: 10,
   },
   title: {
     fontSize: 14,
@@ -121,9 +139,9 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   playBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
   },

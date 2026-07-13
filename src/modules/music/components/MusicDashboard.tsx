@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,7 +11,15 @@ import {
   View,
 } from "react-native";
 
-import { Heart, History, Library, ListMusic, Search, TrendingUp } from "lucide-react-native";
+import {
+  Briefcase,
+  Heart,
+  History,
+  Library,
+  ListMusic,
+  Search,
+  TrendingUp,
+} from "lucide-react-native";
 
 import { useMusicDashboard } from "@/modules/music/queries";
 import { formatDuration } from "@/modules/music/utils";
@@ -39,19 +48,19 @@ function TrendingTrackCard({
   return (
     <Pressable
       onPress={() => onPlay(track)}
-      style={[styles.trendingCard, { backgroundColor: cardBg, borderColor: border }]}
+      style={[styles.trackCard, { backgroundColor: cardBg, borderColor: border }]}
     >
-      <View style={[styles.trendingIndex, { backgroundColor: isDark ? "rgba(255,255,255,0.05)" : "#f3f4f6" }]}>
+      <View style={[styles.trackCardIndex, { backgroundColor: isDark ? "rgba(255,255,255,0.05)" : "#f3f4f6" }]}>
         <Text style={[styles.indexText, { color: accent }]}>{index + 1}</Text>
       </View>
-      <View style={styles.trendingInfo}>
-        <Text style={[styles.trackTitle, { color: fg }]} numberOfLines={1}>
+      <View style={styles.trackCardInfo}>
+        <Text style={[styles.trackCardTitle, { color: fg }]} numberOfLines={1}>
           {track.title}
         </Text>
-        <Text style={[styles.trackArtist, { color: muted }]} numberOfLines={1}>
+        <Text style={[styles.trackCardArtist, { color: muted }]} numberOfLines={1}>
           {track.userName}
         </Text>
-        <View style={styles.trackMeta}>
+        <View style={styles.trackCardMeta}>
           {track.genre ? (
             <Text style={[styles.genreTag, { color: muted, borderColor: border }]}>
               {track.genre}
@@ -62,6 +71,46 @@ function TrendingTrackCard({
           </Text>
         </View>
       </View>
+    </Pressable>
+  );
+}
+
+function OfficeTrackCard({
+  track,
+  onPlay,
+}: {
+  track: AudiusTrack;
+  onPlay: (track: AudiusTrack) => void;
+}) {
+  const scheme = useColorScheme();
+  const isDark = scheme === "dark";
+  const fg = isDark ? "#ffffff" : "#111827";
+  const muted = isDark ? "#9ca3af" : "#6b7280";
+
+  const artworkUrl = track.artwork?.["150x150"] ?? null;
+
+  return (
+    <Pressable
+      onPress={() => onPlay(track)}
+      style={styles.officeCard}
+    >
+      {artworkUrl ? (
+        <Image
+          source={{ uri: artworkUrl }}
+          style={styles.officeArtwork}
+          resizeMode="cover"
+        />
+      ) : (
+        <View style={[styles.officeArtwork, styles.officeArtworkFallback, { backgroundColor: isDark ? "#1e1e2e" : "#f3f4f6" }]}>
+          <Text style={[styles.officeArtworkEmoji, { color: muted }]}>♪</Text>
+        </View>
+      )}
+      <Text style={[styles.officeTitle, { color: fg }]} numberOfLines={1}>
+        {track.title}
+      </Text>
+      <Text style={[styles.officeArtist, { color: muted }]} numberOfLines={1}>
+        {track.userName}
+      </Text>
     </Pressable>
   );
 }
@@ -98,6 +147,7 @@ export function MusicDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<AudiusTrack[]>([]);
   const [trending, setTrending] = useState<AudiusTrack[]>([]);
+  const [officeTracks, setOfficeTracks] = useState<AudiusTrack[]>([]);
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
   const [searchTouched, setSearchTouched] = useState(false);
@@ -119,9 +169,14 @@ export function MusicDashboard() {
   const fieldBorder = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
 
   useEffect(() => {
-    audiusApi
-      .trendingTracks(undefined, 10)
-      .then(setTrending)
+    Promise.all([
+      audiusApi.trendingTracks(undefined, 10),
+      audiusApi.searchTracks("lo-fi", 10),
+    ])
+      .then(([trendingRes, loFiRes]) => {
+        setTrending(trendingRes);
+        setOfficeTracks(loFiRes);
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
@@ -162,6 +217,14 @@ export function MusicDashboard() {
     [trending, playQueue],
   );
 
+  const handlePlayOffice = useCallback(
+    (track: AudiusTrack) => {
+      const idx = officeTracks.findIndex((t) => t.id === track.id);
+      playQueue(officeTracks.map(audiusTrackToPlayer), idx >= 0 ? idx : 0);
+    },
+    [officeTracks, playQueue],
+  );
+
   return (
     <View style={[styles.container, { backgroundColor: bg }]}>
       <ScrollView
@@ -170,9 +233,9 @@ export function MusicDashboard() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <Text style={[styles.greeting, { color: fg }]}>Music</Text>
+          <Text style={[styles.greeting, { color: fg }]}>Office Beats</Text>
           <Text style={[styles.subtitle, { color: muted }]}>
-            Discover & stream from Audius
+            Focus music for your workday
           </Text>
         </View>
 
@@ -191,9 +254,7 @@ export function MusicDashboard() {
             style={[styles.searchInput, { color: fg }]}
             returnKeyType="search"
           />
-          {searching && (
-            <ActivityIndicator size="small" color={accent} />
-          )}
+          {searching && <ActivityIndicator size="small" color={accent} />}
         </View>
 
         {searchTouched && searchResults.length > 0 && (
@@ -208,10 +269,16 @@ export function MusicDashboard() {
                 style={[styles.searchResult, { borderBottomColor: border }]}
               >
                 <View style={styles.searchResultInfo}>
-                  <Text style={[styles.searchTitle, { color: fg }]} numberOfLines={1}>
+                  <Text
+                    style={[styles.searchTitle, { color: fg }]}
+                    numberOfLines={1}
+                  >
                     {track.title}
                   </Text>
-                  <Text style={[styles.searchArtist, { color: muted }]} numberOfLines={1}>
+                  <Text
+                    style={[styles.searchArtist, { color: muted }]}
+                    numberOfLines={1}
+                  >
                     {track.userName}
                   </Text>
                 </View>
@@ -223,13 +290,16 @@ export function MusicDashboard() {
           </View>
         )}
 
-        {searchTouched && !searching && searchResults.length === 0 && searchQuery.length >= 2 && (
-          <View style={styles.emptyState}>
-            <Text style={[styles.emptyText, { color: muted }]}>
-              No results for "{searchQuery}"
-            </Text>
-          </View>
-        )}
+        {searchTouched &&
+          !searching &&
+          searchResults.length === 0 &&
+          searchQuery.length >= 2 && (
+            <View style={styles.emptyState}>
+              <Text style={[styles.emptyText, { color: muted }]}>
+                No results for "{searchQuery}"
+              </Text>
+            </View>
+          )}
 
         {!searchTouched && (
           <>
@@ -263,8 +333,46 @@ export function MusicDashboard() {
 
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
+                <Briefcase size={18} color="#10b981" />
+                <Text
+                  style={[styles.sectionTitle, { color: fg, marginLeft: 8 }]}
+                >
+                  Office Beats
+                </Text>
+              </View>
+              {loading ? (
+                <ActivityIndicator
+                  size="small"
+                  color={accent}
+                  style={styles.loading}
+                />
+              ) : officeTracks.length === 0 ? (
+                <Text style={[styles.emptyText, { color: muted }]}>
+                  Could not load office tracks
+                </Text>
+              ) : (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={styles.officeScroll}
+                >
+                  {officeTracks.map((track) => (
+                    <OfficeTrackCard
+                      key={track.id}
+                      track={track}
+                      onPlay={handlePlayOffice}
+                    />
+                  ))}
+                </ScrollView>
+              )}
+            </View>
+
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
                 <TrendingUp size={18} color={accent} />
-                <Text style={[styles.sectionTitle, { color: fg, marginLeft: 8 }]}>
+                <Text
+                  style={[styles.sectionTitle, { color: fg, marginLeft: 8 }]}
+                >
                   Trending on Audius
                 </Text>
               </View>
@@ -291,32 +399,47 @@ export function MusicDashboard() {
             </View>
 
             {dashboardData?.stats && (
-              <View style={[styles.statsCard, { backgroundColor: cardBg, borderColor: border }]}>
-                <Text style={[styles.statsTitle, { color: fg }]}>Your Stats</Text>
+              <View
+                style={[
+                  styles.statsCard,
+                  { backgroundColor: cardBg, borderColor: border },
+                ]}
+              >
+                <Text style={[styles.statsTitle, { color: fg }]}>
+                  Your Stats
+                </Text>
                 <View style={styles.statsRow}>
                   <View style={styles.stat}>
                     <Text style={[styles.statValue, { color: accent }]}>
                       {dashboardData.stats.totalTracks}
                     </Text>
-                    <Text style={[styles.statLabel, { color: muted }]}>Tracks</Text>
+                    <Text style={[styles.statLabel, { color: muted }]}>
+                      Tracks
+                    </Text>
                   </View>
                   <View style={styles.stat}>
                     <Text style={[styles.statValue, { color: accent }]}>
                       {dashboardData.stats.totalAlbums}
                     </Text>
-                    <Text style={[styles.statLabel, { color: muted }]}>Albums</Text>
+                    <Text style={[styles.statLabel, { color: muted }]}>
+                      Albums
+                    </Text>
                   </View>
                   <View style={styles.stat}>
                     <Text style={[styles.statValue, { color: accent }]}>
                       {dashboardData.stats.totalArtists}
                     </Text>
-                    <Text style={[styles.statLabel, { color: muted }]}>Artists</Text>
+                    <Text style={[styles.statLabel, { color: muted }]}>
+                      Artists
+                    </Text>
                   </View>
                   <View style={styles.stat}>
                     <Text style={[styles.statValue, { color: accent }]}>
                       {dashboardData.stats.totalListeningMinutes}
                     </Text>
-                    <Text style={[styles.statLabel, { color: muted }]}>Minutes</Text>
+                    <Text style={[styles.statLabel, { color: muted }]}>
+                      Minutes
+                    </Text>
                   </View>
                 </View>
               </View>
@@ -403,7 +526,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "500",
   },
-  trendingCard: {
+  trackCard: {
     flexDirection: "row",
     alignItems: "center",
     padding: 10,
@@ -411,7 +534,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginBottom: 8,
   },
-  trendingIndex: {
+  trackCardIndex: {
     width: 32,
     height: 32,
     borderRadius: 8,
@@ -423,18 +546,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
   },
-  trendingInfo: {
+  trackCardInfo: {
     flex: 1,
   },
-  trackTitle: {
+  trackCardTitle: {
     fontSize: 14,
     fontWeight: "600",
   },
-  trackArtist: {
+  trackCardArtist: {
     fontSize: 12,
     marginTop: 1,
   },
-  trackMeta: {
+  trackCardMeta: {
     flexDirection: "row",
     alignItems: "center",
     marginTop: 4,
@@ -510,5 +633,34 @@ const styles = StyleSheet.create({
   statLabel: {
     fontSize: 11,
     marginTop: 2,
+  },
+  officeScroll: {
+    marginLeft: -16,
+    paddingLeft: 12,
+  },
+  officeCard: {
+    width: 150,
+    marginRight: 10,
+  },
+  officeArtwork: {
+    width: 150,
+    height: 150,
+    borderRadius: 12,
+  },
+  officeArtworkFallback: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  officeArtworkEmoji: {
+    fontSize: 36,
+  },
+  officeTitle: {
+    fontSize: 13,
+    fontWeight: "600",
+    marginTop: 6,
+  },
+  officeArtist: {
+    fontSize: 11,
+    marginTop: 1,
   },
 });

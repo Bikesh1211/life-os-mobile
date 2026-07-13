@@ -104,6 +104,7 @@ export default function AppLayout() {
           <Stack.Screen name="music/recap/index" />
           <Stack.Screen name="music/goals/index" />
           <Stack.Screen name="music/analytics/index" />
+          <Stack.Screen name="music/now-playing" />
           <Stack.Screen name="journal/index" />
           <Stack.Screen name="knowledge/index" />
           <Stack.Screen name="notes/index" />
@@ -115,7 +116,7 @@ export default function AppLayout() {
           <Stack.Screen name="settings" />
         </Stack>
       </View>
-      <NowPlayingBar onPress={() => router.push("/music")} />
+      <NowPlayingBar onPress={() => router.push("/music/now-playing")} />
       <BottomNav />
       <MobileDrawer>
         <DrawerContent />

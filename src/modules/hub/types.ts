@@ -37,3 +37,56 @@ export const MOTIVATIONAL_LINES: Record<GreetingBucket, string> = {
   evening: "Wrap up the day's work",
   night: "Wind down with a quick review",
 };
+
+export type CountdownProgress = {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  totalDays: number;
+  elapsedPercent: number;
+  isComplete: boolean;
+  isPast: boolean;
+};
+
+export type CountdownEvent = {
+  id: string;
+  title: string;
+  description: string | null;
+  category: string;
+  eventDate: string;
+  eventTime: string | null;
+  color: string | null;
+  icon: string | null;
+  status: string;
+  recurrence: string;
+  progress: CountdownProgress;
+  targetDate: string;
+};
+
+export type LifeStats = {
+  total: number;
+  past: number;
+  future: number;
+  pinned: number;
+};
+
+export type NoteStatsData = {
+  totalNotes: number;
+  recentNotes: { id: string; title: string }[];
+};
+
+export const QUOTES = [
+  "The secret of getting ahead is getting started.",
+  "Small steps lead to big changes.",
+  "Focus on being productive instead of busy.",
+  "Your habits shape your future.",
+  "Progress, not perfection.",
+  "One day or day one. You decide.",
+  "Discipline is choosing between what you want now and what you want most.",
+  "The best time to start was yesterday. The next best time is now.",
+  "Success is the sum of small efforts repeated day in and day out.",
+  "Don't watch the clock; do what it does. Keep going.",
+  "Believe you can and you're halfway there.",
+  "The only way to do great work is to love what you do.",
+];

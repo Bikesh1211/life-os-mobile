@@ -9,6 +9,7 @@ import type {
   StoryDay,
 } from "@/modules/timeline/types";
 import type { Task } from "@/modules/tasks/types";
+import type { CountdownEvent } from "./types";
 
 export type HabitSummary = {
   totalHabits: number;
@@ -128,6 +129,9 @@ export const hubApi = {
       `/api/timeline/story${qs({ range: params.rangeDays ?? 3 })}`,
       { signal },
     ),
+
+  countdownEvents: (signal?: AbortSignal) =>
+    request<CountdownEvent[]>("/api/countdown?status=pending", { signal }),
 };
 
 export function flattenStoryCards(days: StoryDay[]): StoryCard[] {

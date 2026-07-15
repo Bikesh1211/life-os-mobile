@@ -6,21 +6,31 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { GreetingCard } from "@/components/hub/GreetingCard";
-import { LatestActivityList } from "@/components/hub/LatestActivityList";
-import { LifeOverviewGrid } from "@/components/hub/LifeOverviewGrid";
-import { QuickActionsRow } from "@/components/hub/QuickActionsRow";
+import { WelcomeWidget } from "@/components/hub/WelcomeWidget";
+import { NearestCountdownWidget } from "@/components/hub/NearestCountdownWidget";
 import { TodaysFocusCard } from "@/components/hub/TodaysFocusCard";
+import { QuickActionsRow } from "@/components/hub/QuickActionsRow";
+import { StatCardsGrid } from "@/components/hub/StatCardsGrid";
+import { WeeklyChartWidget } from "@/components/hub/WeeklyChartWidget";
+import { CalendarWidget } from "@/components/hub/CalendarWidget";
+import { NotesWidget } from "@/components/hub/NotesWidget";
+import { WellnessWidget } from "@/components/hub/WellnessWidget";
+import { ActivityWidget } from "@/components/hub/ActivityWidget";
+import { LatestActivityList } from "@/components/hub/LatestActivityList";
 import { HUB_SPACING, useHubPalette } from "@/components/hub/theme";
 import { useChromeInsets } from "@/constants/chrome";
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import {
   useFinanceOverview,
   useHabitSummary,
+  useLifeStats,
+  useNearestCountdown,
+  useNoteStats,
   useOpenGoals,
   useRecentTasks,
   useStoryCards,
   useTaskSummary,
+  useUpcomingEvents,
 } from "@/modules/hub/queries";
 
 export default function Home() {
@@ -35,6 +45,10 @@ export default function Home() {
   const finance = useFinanceOverview();
   const recent = useRecentTasks();
   const story = useStoryCards(3);
+  const countdown = useNearestCountdown();
+  const notes = useNoteStats();
+  const lifeStats = useLifeStats();
+  const upcoming = useUpcomingEvents(5);
 
   const onRefresh = useCallback(() => {
     void tasks.refetch();
@@ -43,7 +57,11 @@ export default function Home() {
     void finance.refetch();
     void recent.refetch();
     void story.refetch();
-  }, [tasks, habits, goals, finance, recent, story]);
+    void countdown.refetch();
+    void notes.refetch();
+    void lifeStats.refetch();
+    void upcoming.refetch();
+  }, [tasks, habits, goals, finance, recent, story, countdown, notes, lifeStats, upcoming]);
 
   const isAnyRefreshing =
     tasks.isRefetching ||
@@ -51,7 +69,11 @@ export default function Home() {
     goals.isRefetching ||
     finance.isRefetching ||
     recent.isRefetching ||
-    story.isRefetching;
+    story.isRefetching ||
+    countdown.isRefetching ||
+    notes.isRefetching ||
+    lifeStats.isRefetching ||
+    upcoming.isRefetching;
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
@@ -71,13 +93,33 @@ export default function Home() {
         }
         {...scrollHandlers}
       >
-        <GreetingCard delay={0} />
-        <TodaysFocusCard delay={120} />
+        <WelcomeWidget delay={0} />
+        <View style={{ paddingTop: HUB_SPACING.md }}>
+          <NearestCountdownWidget delay={80} />
+        </View>
         <View style={{ paddingTop: HUB_SPACING.lg }}>
-          <LifeOverviewGrid />
+          <TodaysFocusCard delay={160} />
         </View>
         <View style={{ paddingTop: HUB_SPACING.lg }}>
           <QuickActionsRow />
+        </View>
+        <View style={{ paddingTop: HUB_SPACING.lg }}>
+          <StatCardsGrid />
+        </View>
+        <View style={{ paddingTop: HUB_SPACING.lg }}>
+          <WeeklyChartWidget delay={560} />
+        </View>
+        <View style={{ paddingTop: HUB_SPACING.md }}>
+          <CalendarWidget delay={680} />
+        </View>
+        <View style={{ paddingTop: HUB_SPACING.md }}>
+          <NotesWidget delay={800} />
+        </View>
+        <View style={{ paddingTop: HUB_SPACING.md }}>
+          <WellnessWidget delay={920} />
+        </View>
+        <View style={{ paddingTop: HUB_SPACING.md }}>
+          <ActivityWidget delay={1040} />
         </View>
         <LatestActivityList rangeDays={3} />
       </ScrollView>

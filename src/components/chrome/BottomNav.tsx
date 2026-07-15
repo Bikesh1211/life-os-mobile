@@ -1,4 +1,3 @@
-import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { usePathname, useRouter } from "expo-router";
 import { Coins, Home, Plus, Search, Timeline } from "lucide-react-native";
@@ -234,15 +233,14 @@ export function BottomNav() {
         pointerEvents: "box-none",
       }}
     >
-      <BlurView
-        intensity={80}
-        tint={isDark ? "dark" : "light"}
+      <View
         style={{
           borderTopWidth: 1,
           borderTopColor: isDark
             ? "rgba(255, 255, 255, 0.06)"
             : "rgba(0, 0, 0, 0.08)",
           paddingBottom: Math.max(insets.bottom, 0),
+          backgroundColor: isDark ? "#0a0a15" : "#ffffff",
         }}
       >
         <View
@@ -272,7 +270,7 @@ export function BottomNav() {
             ),
           )}
         </View>
-      </BlurView>
+      </View>
     </View>
   );
 }

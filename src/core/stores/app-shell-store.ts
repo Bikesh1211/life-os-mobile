@@ -5,6 +5,9 @@ type AppShellState = {
   toggleDrawer: () => void;
   closeDrawer: () => void;
   setDrawerOpen: (v: boolean) => void;
+  spotlightOpen: boolean;
+  openSpotlight: () => void;
+  closeSpotlight: () => void;
 };
 
 export const useAppShellStore = create<AppShellState>((set) => ({
@@ -12,4 +15,7 @@ export const useAppShellStore = create<AppShellState>((set) => ({
   toggleDrawer: () => set((s) => ({ drawerOpen: !s.drawerOpen })),
   closeDrawer: () => set({ drawerOpen: false }),
   setDrawerOpen: (v) => set({ drawerOpen: v }),
+  spotlightOpen: false,
+  openSpotlight: () => set({ spotlightOpen: true }),
+  closeSpotlight: () => set({ spotlightOpen: false }),
 }));

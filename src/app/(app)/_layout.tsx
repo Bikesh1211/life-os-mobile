@@ -6,6 +6,7 @@ import { View } from "react-native";
 import { tryDevAutoLogin } from "@/core/auth/auto-login";
 import { useSession } from "@/core/auth/use-session";
 import { BottomNav } from "@/components/chrome/BottomNav";
+import { CommandPalette } from "@/components/chrome/CommandPalette";
 import { DrawerContent } from "@/components/chrome/DrawerContent";
 import { MobileDrawer } from "@/components/chrome/MobileDrawer";
 import { TopNavBar } from "@/components/chrome/TopNavBar";
@@ -114,6 +115,7 @@ export default function AppLayout() {
       <MobileDrawer>
         <DrawerContent />
       </MobileDrawer>
+      <CommandPalette />
     </>
   );
 }

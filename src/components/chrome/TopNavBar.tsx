@@ -1,7 +1,7 @@
 import { usePathname, useRouter } from "expo-router";
 import { Image } from "expo-image";
-import { Bell, X } from "lucide-react-native";
-import { useMemo, useState } from "react";
+import { Bell, Menu, X } from "lucide-react-native";
+import { useCallback, useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -18,6 +18,7 @@ import { useSession } from "@/core/auth/use-session";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { APP_NAME_SHORT, ROUTES } from "@/constants/app";
 import { NAVBAR_HEIGHT } from "@/constants/chrome";
+import { useAppShellStore } from "@/core/stores/app-shell-store";
 
 const BELL_DOT_UNREAD = 3;
 
@@ -63,6 +64,7 @@ export function TopNavBar() {
   const pathname = usePathname();
   const { session } = useSession();
   const [notifOpen, setNotifOpen] = useState(false);
+  const toggleDrawer = useAppShellStore((s) => s.toggleDrawer);
 
   const bg = isDark ? NAV_BG_DARK : NAV_BG_LIGHT;
   const border = isDark ? BORDER_DARK : BORDER_LIGHT;
@@ -109,11 +111,27 @@ export function TopNavBar() {
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                gap: 10,
+                gap: 4,
                 flex: 1,
                 minWidth: 0,
               }}
             >
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Open navigation menu"
+                onPress={toggleDrawer}
+                hitSlop={6}
+                style={({ pressed }) => ({
+                  width: 36,
+                  height: 36,
+                  borderRadius: 10,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  opacity: pressed ? 0.7 : 1,
+                })}
+              >
+                <Menu size={20} color={fg} />
+              </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Go to ${APP_NAME_SHORT} home`}
@@ -149,7 +167,7 @@ export function TopNavBar() {
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                gap: 8,
+                gap: 6,
               }}
             >
               <Pressable

@@ -1,62 +1,38 @@
-import {
-  Coins,
-  History,
-  Home,
-  Menu,
-  Zap,
-  type LucideIcon,
-} from "lucide-react-native";
+import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import { usePathname, useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo } from "react";
-import {
-  Pressable,
-  useColorScheme,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Coins, Home, Plus, Search, Timeline } from "lucide-react-native";
+import { useCallback, useMemo } from "react";
+import { Pressable, useColorScheme, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
-  type SharedValue,
 } from "react-native-reanimated";
 
-import { ROUTES } from "@/constants/app";
 import { useAppShellStore } from "@/core/stores/app-shell-store";
 
 type Tab = {
   id: string;
   label: string;
   href: string;
-  icon: LucideIcon;
-  kind: "route" | "drawer";
+  icon: typeof Home;
+  kind: "route" | "action";
 };
 
 const TABS: Tab[] = [
-  { id: "home", label: "Home", href: ROUTES.HOME, icon: Home, kind: "route" },
-  {
-    id: "finance",
-    label: "Finance",
-    href: ROUTES.FINANCE,
-    icon: Coins,
-    kind: "route",
-  },
+  { id: "home", label: "Home", href: "/", icon: Home, kind: "route" },
+  { id: "finance", label: "Finance", href: "/finance", icon: Coins, kind: "route" },
   {
     id: "quick-note",
     label: "Quick Note",
-    href: ROUTES.QUICK_NOTE,
-    icon: Zap,
+    href: "/quick-note",
+    icon: Plus,
     kind: "route",
   },
-  {
-    id: "timeline",
-    label: "Timeline",
-    href: ROUTES.TIMELINE,
-    icon: History,
-    kind: "route",
-  },
-  { id: "more", label: "More", href: "", icon: Menu, kind: "drawer" },
+  { id: "timeline", label: "Timeline", href: "/timeline", icon: Timeline, kind: "route" },
+  { id: "search", label: "Search", href: "", icon: Search, kind: "action" },
 ];
 
 const ACTIVE_LIGHT = "#3b82f6";
@@ -64,23 +40,10 @@ const ACTIVE_DARK = "#60a5fa";
 const INACTIVE_LIGHT = "#6b7280";
 const INACTIVE_DARK = "#9ca3af";
 
-const SURFACE_LIGHT = "#ffffff";
-const SURFACE_DARK = "#0a0a15";
-const SURFACE_BORDER_LIGHT = "rgba(17, 24, 39, 0.06)";
-const SURFACE_BORDER_DARK = "rgba(255, 255, 255, 0.08)";
+const NAV_HEIGHT = 68;
 
-const NAV_HEIGHT = 64;
-const NAV_TOP_RADIUS = 24;
-const UNDERLINE_WIDTH = 28;
-const UNDERLINE_HEIGHT = 3;
-const UNDERLINE_BOTTOM = 8;
-
-function useActiveTabId(
-  pathname: string | null,
-  drawerOpen: boolean,
-): string | undefined {
+function useActiveTabId(pathname: string | null): string | undefined {
   return useMemo(() => {
-    if (drawerOpen) return "more";
     if (!pathname) return undefined;
     for (const t of TABS) {
       if (t.kind !== "route") continue;
@@ -88,7 +51,88 @@ function useActiveTabId(
       if (t.href !== "/" && pathname.startsWith(t.href)) return t.id;
     }
     return undefined;
-  }, [pathname, drawerOpen]);
+  }, [pathname]);
+}
+
+function DotIndicator({ color, visible }: { color: string; visible: boolean }) {
+  if (!visible) return null;
+
+  return (
+    <View
+      style={{
+        position: "absolute",
+        bottom: 8,
+        width: 4,
+        height: 4,
+        borderRadius: 2,
+        backgroundColor: color,
+      }}
+    />
+  );
+}
+
+function CenterTabButton({
+  tab,
+  onPress,
+}: {
+  tab: Tab;
+  onPress: () => void;
+}) {
+  const scale = useSharedValue(1);
+  const Icon = tab.icon;
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const handlePressIn = useCallback(() => {
+    scale.value = withSpring(0.9, { stiffness: 320, damping: 18 });
+  }, [scale]);
+  const handlePressOut = useCallback(() => {
+    scale.value = withSpring(1, { stiffness: 320, damping: 18 });
+  }, [scale]);
+
+  return (
+    <Animated.View
+      style={[
+        {
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 1,
+        },
+        animatedStyle,
+      ]}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={tab.label}
+        onPress={onPress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+      >
+        <LinearGradient
+          colors={["#3b82f6", "#2563eb"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            alignItems: "center",
+            justifyContent: "center",
+            shadowColor: "#3b82f6",
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.4,
+            shadowRadius: 8,
+            elevation: 8,
+          }}
+        >
+          <Icon size={22} strokeWidth={2.5} color="#ffffff" />
+        </LinearGradient>
+      </Pressable>
+    </Animated.View>
+  );
 }
 
 function TabButton({
@@ -112,11 +156,9 @@ function TabButton({
   }));
 
   const handlePressIn = useCallback(() => {
-    // eslint-disable-next-line react-hooks/immutability -- Reanimated shared value
     scale.value = withSpring(0.92, { stiffness: 320, damping: 18 });
   }, [scale]);
   const handlePressOut = useCallback(() => {
-    // eslint-disable-next-line react-hooks/immutability -- Reanimated shared value
     scale.value = withSpring(1, { stiffness: 320, damping: 18 });
   }, [scale]);
 
@@ -142,8 +184,6 @@ function TabButton({
         style={{
           alignItems: "center",
           justifyContent: "center",
-          paddingVertical: 8,
-          paddingHorizontal: 4,
           minHeight: 48,
           minWidth: 48,
         }}
@@ -153,54 +193,9 @@ function TabButton({
           strokeWidth={active ? 2.5 : 1.75}
           color={active ? activeColor : inactiveColor}
         />
-        <Animated.Text
-          numberOfLines={1}
-          style={{
-            marginTop: 4,
-            fontSize: 11,
-            fontWeight: active ? "700" : "500",
-            color: active ? activeColor : inactiveColor,
-            includeFontPadding: false,
-            lineHeight: 14,
-          }}
-        >
-          {tab.label}
-        </Animated.Text>
+        <DotIndicator color={activeColor} visible={active} />
       </Pressable>
     </Animated.View>
-  );
-}
-
-function ActiveUnderline({
-  translateX,
-  width,
-  color,
-}: {
-  translateX: SharedValue<number>;
-  width: number;
-  color: string;
-}) {
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: translateX.value }],
-  }));
-
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[
-        {
-          position: "absolute",
-          bottom: UNDERLINE_BOTTOM,
-          left: 0,
-          width,
-          height: UNDERLINE_HEIGHT,
-          borderRadius: UNDERLINE_HEIGHT / 2,
-          backgroundColor: color,
-          zIndex: 2,
-        },
-        animatedStyle,
-      ]}
-    />
   );
 }
 
@@ -208,49 +203,24 @@ export function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const drawerOpen = useAppShellStore((s) => s.drawerOpen);
-  const toggleDrawer = useAppShellStore((s) => s.toggleDrawer);
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const { width: windowWidth } = useWindowDimensions();
+  const openSpotlight = useAppShellStore((s) => s.openSpotlight);
 
-  const activeId = useActiveTabId(pathname, drawerOpen);
-  const activeIndex = useMemo(
-    () => Math.max(0, TABS.findIndex((t) => t.id === activeId)),
-    [activeId],
-  );
-
-  const usableWidth = windowWidth;
-  const tabWidth = usableWidth / TABS.length;
-
-  const targetUnderlineX =
-    activeIndex * tabWidth + (tabWidth - UNDERLINE_WIDTH) / 2;
-  const underlineX = useSharedValue(targetUnderlineX);
-
-  useEffect(() => {
-    underlineX.value = withSpring(targetUnderlineX, {
-      stiffness: 260,
-      damping: 24,
-      mass: 0.9,
-    });
-  }, [targetUnderlineX, underlineX]);
+  const activeId = useActiveTabId(pathname);
 
   const activeColor = isDark ? ACTIVE_DARK : ACTIVE_LIGHT;
   const inactiveColor = isDark ? INACTIVE_DARK : INACTIVE_LIGHT;
-  const surface = isDark ? SURFACE_DARK : SURFACE_LIGHT;
-  const surfaceBorder = isDark
-    ? SURFACE_BORDER_DARK
-    : SURFACE_BORDER_LIGHT;
 
   const onTabPress = useCallback(
     (tab: Tab) => {
-      if (tab.kind === "drawer") {
-        toggleDrawer();
+      if (tab.kind === "action") {
+        openSpotlight();
         return;
       }
       router.navigate(tab.href as never);
     },
-    [router, toggleDrawer],
+    [router, openSpotlight],
   );
 
   return (
@@ -264,36 +234,45 @@ export function BottomNav() {
         pointerEvents: "box-none",
       }}
     >
-      <View
+      <BlurView
+        intensity={80}
+        tint={isDark ? "dark" : "light"}
         style={{
-          height: NAV_HEIGHT,
-          paddingBottom: Math.max(insets.bottom, 0),
-          backgroundColor: surface,
           borderTopWidth: 1,
-          borderTopColor: surfaceBorder,
-          borderTopLeftRadius: NAV_TOP_RADIUS,
-          borderTopRightRadius: NAV_TOP_RADIUS,
-          flexDirection: "row",
-          alignItems: "center",
-          position: "relative",
+          borderTopColor: isDark
+            ? "rgba(255, 255, 255, 0.06)"
+            : "rgba(0, 0, 0, 0.08)",
+          paddingBottom: Math.max(insets.bottom, 0),
         }}
       >
-        <ActiveUnderline
-          translateX={underlineX}
-          width={UNDERLINE_WIDTH}
-          color={activeColor}
-        />
-        {TABS.map((tab) => (
-          <TabButton
-            key={tab.id}
-            tab={tab}
-            active={activeId === tab.id}
-            onPress={() => onTabPress(tab)}
-            activeColor={activeColor}
-            inactiveColor={inactiveColor}
-          />
-        ))}
-      </View>
+        <View
+          style={{
+            height: NAV_HEIGHT,
+            flexDirection: "row",
+            alignItems: "center",
+            position: "relative",
+          }}
+        >
+          {TABS.map((tab) =>
+            tab.id === "quick-note" ? (
+              <CenterTabButton
+                key={tab.id}
+                tab={tab}
+                onPress={() => onTabPress(tab)}
+              />
+            ) : (
+              <TabButton
+                key={tab.id}
+                tab={tab}
+                active={activeId === tab.id}
+                onPress={() => onTabPress(tab)}
+                activeColor={activeColor}
+                inactiveColor={inactiveColor}
+              />
+            ),
+          )}
+        </View>
+      </BlurView>
     </View>
   );
 }

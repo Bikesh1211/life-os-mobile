@@ -63,3 +63,37 @@ export function useDeleteJournalEntry() {
     onSuccess: invalidate,
   });
 }
+
+export function useJournalStats() {
+  return useQuery({
+    queryKey: [...journalKeys.all, "stats"],
+    queryFn: ({ signal }) => journalApi.stats(signal),
+    staleTime: 60_000,
+  });
+}
+
+export function useJournalCoverage() {
+  return useQuery({
+    queryKey: [...journalKeys.all, "coverage"],
+    queryFn: ({ signal }) => journalApi.coverage(signal),
+    staleTime: 60_000,
+  });
+}
+
+export function useJournalYearEntries(year: number, sortOrder: "asc" | "desc" = "asc") {
+  return useQuery({
+    queryKey: [...journalKeys.all, "year", year, sortOrder],
+    queryFn: ({ signal }) =>
+      journalApi.list(
+        {
+          dateFrom: `${year}-01-01T00:00:00.000Z`,
+          dateTo: `${year}-12-31T23:59:59.999Z`,
+          sortBy: "createdAt",
+          sortOrder,
+          limit: 500,
+        },
+        signal,
+      ),
+    staleTime: 60_000,
+  });
+}

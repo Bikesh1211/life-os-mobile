@@ -29,6 +29,10 @@ export function timeAgo(date: string | Date | null | undefined): string {
   return d.format("MMM D, YYYY");
 }
 
+export function formatDate(date: Date): string {
+  return dayjs(date).format("MMM D, YYYY");
+}
+
 export function formatScore(score: number | null | undefined): string {
   if (score == null) return "";
   return `${score}/10`;

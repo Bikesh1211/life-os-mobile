@@ -7,6 +7,7 @@ import type {
   CreateJournalInput,
   JournalEntry,
   JournalListParams,
+  JournalStats,
   UpdateJournalInput,
 } from "./types";
 
@@ -71,11 +72,15 @@ async function request<T>(
   return (await res.json()) as T;
 }
 
-function qs(params: Record<string, string | number | undefined>): string {
+function qs(params: Record<string, string | number | string[] | undefined>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (value === undefined || value === "") continue;
-    search.set(key, String(value));
+    if (Array.isArray(value)) {
+      if (value.length > 0) search.set(key, value.join(","));
+    } else {
+      search.set(key, String(value));
+    }
   }
   const out = search.toString();
   return out ? `?${out}` : "";
@@ -96,4 +101,10 @@ export const journalApi = {
 
   remove: (id: string) =>
     request<void>(`/api/journal/${id}`, { method: "DELETE" }),
+
+  coverage: (signal?: AbortSignal) =>
+    request<{ year: number; month: number }[]>("/api/journal/coverage", { signal }),
+
+  stats: (signal?: AbortSignal) =>
+    request<JournalStats>("/api/journal/stats", { signal }),
 };

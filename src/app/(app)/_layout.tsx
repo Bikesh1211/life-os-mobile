@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Stack, useRouter } from "expo-router";
+import { Stack, usePathname, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { View } from "react-native";
 
@@ -14,6 +14,8 @@ import { TopNavBar } from "@/components/chrome/TopNavBar";
 export default function AppLayout() {
   const { session, status } = useSession();
   const router = useRouter();
+  const pathname = usePathname();
+  const showChrome = !pathname.startsWith("/journal/") || pathname === "/journal/";
   const [autoLoginState, setAutoLoginState] = useState<"pending" | "resolved">(
     "pending",
   );
@@ -61,7 +63,7 @@ export default function AppLayout() {
 
   return (
     <>
-      <TopNavBar />
+      {showChrome && <TopNavBar />}
       <View style={{ flex: 1 }}>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
@@ -101,6 +103,8 @@ export default function AppLayout() {
           <Stack.Screen name="music/goals/index" />
           <Stack.Screen name="music/analytics/index" />
           <Stack.Screen name="journal/index" />
+          <Stack.Screen name="journal/new" />
+          <Stack.Screen name="journal/[id]" />
           <Stack.Screen name="knowledge/index" />
           <Stack.Screen name="notes/index" />
           <Stack.Screen name="tasks/index" />
@@ -111,7 +115,7 @@ export default function AppLayout() {
           <Stack.Screen name="settings" />
         </Stack>
       </View>
-      <BottomNav />
+      {showChrome && <BottomNav />}
       <MobileDrawer>
         <DrawerContent />
       </MobileDrawer>

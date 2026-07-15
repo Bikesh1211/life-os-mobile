@@ -16,6 +16,22 @@ export type NoteStatus = (typeof NOTE_STATUSES)[number];
 export const NOTE_PRIORITIES = ["low", "medium", "high"] as const;
 export type NotePriority = (typeof NOTE_PRIORITIES)[number];
 
+export const NOTE_COLORS = [
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "teal",
+  "blue",
+  "darkblue",
+  "purple",
+  "pink",
+  "brown",
+  "gray",
+] as const;
+
+export type NoteColor = (typeof NOTE_COLORS)[number];
+
 export type Note = {
   id: string;
   userId: string;
@@ -31,9 +47,18 @@ export type Note = {
   folderId: string | null;
   reminderDate: string | null;
   priority: NotePriority;
+  color: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
+};
+
+export type NoteTag = {
+  id: string;
+  userId: string;
+  name: string;
+  color: string;
+  createdAt: string;
 };
 
 export type NoteListParams = {

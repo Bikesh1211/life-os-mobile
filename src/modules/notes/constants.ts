@@ -27,3 +27,45 @@ export const STATUS_COLORS: Record<NoteStatus, string> = {
   published: "#22c55e",
   archived: "#f97316",
 };
+
+export const NOTE_COLOR_VALUES: Record<string, string> = {
+  red: "#fef2f2",
+  orange: "#fff7ed",
+  yellow: "#fefce8",
+  green: "#f0fdf4",
+  teal: "#f0fdfa",
+  blue: "#eff6ff",
+  darkblue: "#e8eaf6",
+  purple: "#faf5ff",
+  pink: "#fdf2f8",
+  brown: "#faf5eb",
+  gray: "#f9fafb",
+};
+
+export const NOTE_COLOR_BORDERS: Record<string, string> = {
+  red: "#fecaca",
+  orange: "#fed7aa",
+  yellow: "#fef08a",
+  green: "#bbf7d0",
+  teal: "#99f6e4",
+  blue: "#bfdbfe",
+  darkblue: "#c5cae9",
+  purple: "#e9d5ff",
+  pink: "#fbcfe8",
+  brown: "#e6ccb2",
+  gray: "#e5e7eb",
+};
+
+export const NOTE_COLOR_NAMES: Record<string, string> = {
+  red: "Red",
+  orange: "Orange",
+  yellow: "Yellow",
+  green: "Green",
+  teal: "Teal",
+  blue: "Blue",
+  darkblue: "Dark Blue",
+  purple: "Purple",
+  pink: "Pink",
+  brown: "Brown",
+  gray: "Gray",
+};

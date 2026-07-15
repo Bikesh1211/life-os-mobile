@@ -11,6 +11,7 @@ export const notesKeys = {
   all: ["notes"] as const,
   list: (params: NoteListParams) => [...notesKeys.all, "list", params] as const,
   note: (id: string) => [...notesKeys.all, "note", id] as const,
+  tags: () => [...notesKeys.all, "tags"] as const,
 };
 
 export function useNotes(params: NoteListParams = {}) {
@@ -60,5 +61,66 @@ export function useDeleteNote() {
   return useMutation({
     mutationFn: (id: string) => notesApi.remove(id),
     onSuccess: invalidate,
+  });
+}
+
+export function useTogglePin() {
+  const invalidate = useInvalidateNotes();
+  return useMutation({
+    mutationFn: (id: string) => notesApi.togglePin(id),
+    onSuccess: invalidate,
+  });
+}
+
+export function useToggleArchive() {
+  const invalidate = useInvalidateNotes();
+  return useMutation({
+    mutationFn: (id: string) => notesApi.toggleArchive(id),
+    onSuccess: invalidate,
+  });
+}
+
+export function useRestoreNote() {
+  const invalidate = useInvalidateNotes();
+  return useMutation({
+    mutationFn: (id: string) => notesApi.restore(id),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDuplicateNote() {
+  const invalidate = useInvalidateNotes();
+  return useMutation({
+    mutationFn: (id: string) => notesApi.duplicate(id),
+    onSuccess: invalidate,
+  });
+}
+
+export function useNoteTags() {
+  return useQuery({
+    queryKey: notesKeys.tags(),
+    queryFn: ({ signal }) => notesApi.listTags(signal),
+    staleTime: 60_000,
+  });
+}
+
+export function useCreateTag() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { name: string; color?: string }) =>
+      notesApi.createTag(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: notesKeys.tags() });
+    },
+  });
+}
+
+export function useDeleteTag() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => notesApi.deleteTag(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: notesKeys.tags() });
+    },
   });
 }

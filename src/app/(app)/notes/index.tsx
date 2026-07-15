@@ -1,7 +1,8 @@
-import { Plus, StickyNote } from "lucide-react-native";
+import { Plus, Pin, StickyNote } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -9,25 +10,30 @@ import {
   useColorScheme,
   View,
 } from "react-native";
+import { useRouter } from "expo-router";
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
 
 import { CategoryFilterBar } from "@/modules/notes/components/CategoryFilterBar";
-import { NoteRow } from "@/modules/notes/components/NoteRow";
+import { NoteCard } from "@/modules/notes/components/NoteCard";
 import { NoteSheet } from "@/modules/notes/components/NoteSheet";
 import { SearchBar } from "@/modules/notes/components/SearchBar";
 
 import {
   useCreateNote,
   useDeleteNote,
+  useDuplicateNote,
   useNotes,
+  useToggleArchive,
+  useTogglePin,
   useUpdateNote,
 } from "@/modules/notes/queries";
 import type { Note, NoteCategory } from "@/modules/notes/types";
 
 export default function NotesScreen() {
   const scheme = useColorScheme();
+  const router = useRouter();
   const isDark = scheme === "dark";
   const bg = isDark ? "#0a0a15" : "#ffffff";
   const fg = isDark ? "#ffffff" : "#111827";
@@ -40,7 +46,6 @@ export default function NotesScreen() {
   const [category, setCategory] = useState<NoteCategory | "all">("all");
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
 
   const trimmedSearch = search.trim();
 
@@ -54,30 +59,24 @@ export default function NotesScreen() {
   const create = useCreateNote();
   const update = useUpdateNote();
   const remove = useDeleteNote();
+  const togglePin = useTogglePin();
+  const toggleArchive = useToggleArchive();
+  const duplicate = useDuplicateNote();
 
   const notes = list.data ?? [];
+  const pinned = notes.filter((n) => n.isPinned);
+  const unpinned = notes.filter((n) => !n.isPinned);
 
-  const handleEdit = useCallback((note: Note) => {
-    setEditingNote(note);
-  }, []);
-
-  const handleDeleteStart = useCallback((id: string) => {
-    setDeletingIds((s) => {
-      const next = new Set(s);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
-
-  const handleDeleted = useCallback(
+  const handleDelete = useCallback(
     (id: string) => {
-      setDeletingIds((s) => {
-        const next = new Set(s);
-        next.delete(id);
-        return next;
-      });
-      remove.mutate(id);
+      Alert.alert("Delete this note?", "This cannot be undone.", [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => remove.mutate(id),
+        },
+      ]);
     },
     [remove],
   );
@@ -239,7 +238,7 @@ export default function NotesScreen() {
           contentContainerStyle={{
             padding: 16,
             paddingBottom: contentBottom + 24,
-            gap: 10,
+            gap: 12,
           }}
           refreshControl={
             <RefreshControl
@@ -250,16 +249,86 @@ export default function NotesScreen() {
           }
           {...scroll}
         >
-          {notes.map((note) => (
-            <NoteRow
-              key={note.id}
-              note={note}
-              onPress={() => handleEdit(note)}
-              onDeleted={handleDeleted}
-              deleting={deletingIds.has(note.id)}
-              onDeleteStart={handleDeleteStart}
-            />
-          ))}
+          {pinned.length > 0 && (
+            <View style={{ gap: 8 }}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <Pin size={14} color={muted} fill={muted} />
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: "700",
+                    color: muted,
+                    textTransform: "uppercase",
+                    letterSpacing: 0.6,
+                  }}
+                >
+                  Pinned
+                </Text>
+              </View>
+              <View
+                style={{
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  gap: 8,
+                }}
+              >
+                {pinned.map((note) => (
+                  <NoteCard
+                    key={note.id}
+                    note={note}
+                    onPress={() => router.navigate(`/notes/${note.id}` as never)}
+                    onTogglePin={(id) => togglePin.mutate(id)}
+                    onArchive={(id) => toggleArchive.mutate(id)}
+                    onDuplicate={(id) => duplicate.mutate(id)}
+                    onDelete={handleDelete}
+                  />
+                ))}
+              </View>
+            </View>
+          )}
+
+          {unpinned.length > 0 && (
+            <View style={{ gap: 8 }}>
+              {pinned.length > 0 && (
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: "700",
+                    color: muted,
+                    textTransform: "uppercase",
+                    letterSpacing: 0.6,
+                  }}
+                >
+                  All Notes
+                </Text>
+              )}
+              <View
+                style={{
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  gap: 8,
+                }}
+              >
+                {unpinned.map((note) => (
+                  <NoteCard
+                    key={note.id}
+                    note={note}
+                    onPress={() => router.navigate(`/notes/${note.id}` as never)}
+                    onTogglePin={(id) => togglePin.mutate(id)}
+                    onArchive={(id) => toggleArchive.mutate(id)}
+                    onDuplicate={(id) => duplicate.mutate(id)}
+                    onDelete={handleDelete}
+                  />
+                ))}
+              </View>
+            </View>
+          )}
         </ScrollView>
       )}
 

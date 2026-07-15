@@ -7,6 +7,7 @@ import type {
   CreateNoteInput,
   Note,
   NoteListParams,
+  NoteTag,
   UpdateNoteInput,
 } from "./types";
 
@@ -96,4 +97,40 @@ export const notesApi = {
 
   remove: (id: string) =>
     request<void>(`/api/notes/${id}`, { method: "DELETE" }),
+
+  togglePin: (id: string) =>
+    request<Note>(`/api/notes/${id}`, {
+      method: "PATCH",
+      body: { _action: "togglePin" },
+    }),
+
+  toggleArchive: (id: string) =>
+    request<Note>(`/api/notes/${id}`, {
+      method: "PATCH",
+      body: { _action: "toggleArchive" },
+    }),
+
+  restore: (id: string) =>
+    request<Note>(`/api/notes/${id}`, {
+      method: "PATCH",
+      body: { _action: "restore" },
+    }),
+
+  duplicate: (id: string) =>
+    request<Note>(`/api/notes/${id}`, {
+      method: "PATCH",
+      body: { _action: "duplicate" },
+    }),
+
+  listTags: (signal?: AbortSignal) =>
+    request<NoteTag[]>("/api/notes/tags", { signal }),
+
+  createTag: (data: { name: string; color?: string }) =>
+    request<NoteTag>("/api/notes/tags", { method: "POST", body: data }),
+
+  updateTag: (data: { id: string; name?: string; color?: string }) =>
+    request<NoteTag>("/api/notes/tags", { method: "PATCH", body: data }),
+
+  deleteTag: (id: string) =>
+    request<void>(`/api/notes/tags?id=${id}`, { method: "DELETE" }),
 };

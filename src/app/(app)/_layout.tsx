@@ -106,6 +106,8 @@ export default function AppLayout() {
           <Stack.Screen name="journal/new" />
           <Stack.Screen name="journal/[id]" />
           <Stack.Screen name="knowledge/index" />
+          <Stack.Screen name="countdown/index" />
+          <Stack.Screen name="countdown/[id]" />
           <Stack.Screen name="notes/index" />
           <Stack.Screen name="notes/[id]" />
           <Stack.Screen name="tasks/index" />

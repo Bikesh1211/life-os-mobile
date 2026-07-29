@@ -1,6 +1,20 @@
-import { ArrowLeft, ArrowRight, Bookmark, Palette, Search, X } from "lucide-react-native";
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import {
+  ArrowDownWideNarrow,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpNarrowWide,
+  Bookmark,
+  BookmarkCheck,
+  Palette,
+  Search,
+  Type,
+  X,
+} from "lucide-react-native";
+import type { ComponentType } from "react";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { READER_THEMES, type ReaderTheme } from "../reader";
 
 type Props = {
   currentPage: number;
@@ -8,11 +22,16 @@ type Props = {
   dateLabel: string;
   sortOrder: "asc" | "desc";
   hasBookmark: boolean;
+  loadingMore: boolean;
+  /** More years are still loadable, so the end of the book is not yet in view. */
+  hasMoreYears: boolean;
+  theme: ReaderTheme;
   onPrev: () => void;
   onNext: () => void;
   onToggleSearch: () => void;
   onToggleSort: () => void;
   onToggleTheme: () => void;
+  onOpenSettings: () => void;
   onToggleBookmark: () => void;
   onClose: () => void;
 };
@@ -21,90 +40,148 @@ export function BookToolbar({
   currentPage,
   totalPages,
   dateLabel,
+  sortOrder,
   hasBookmark,
+  loadingMore,
+  hasMoreYears,
+  theme,
   onPrev,
   onNext,
   onToggleSearch,
+  onToggleSort,
   onToggleTheme,
+  onOpenSettings,
   onToggleBookmark,
   onClose,
 }: Props) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
   const insets = useSafeAreaInsets();
-  const bg = isDark ? "rgba(10,10,15,0.92)" : "rgba(255,255,255,0.92)";
-  const border = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const colors = READER_THEMES[theme];
 
   return (
-    <View style={{
-      borderTopWidth: 1, borderTopColor: border,
-      backgroundColor: bg,
-      paddingBottom: Math.max(insets.bottom, 0),
-    }}>
-      <View style={{
-        flexDirection: "row", alignItems: "center",
-        paddingHorizontal: 8, height: 52,
-      }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-          <ToolbarBtn icon={X} label="Close" onPress={onClose} muted={muted} />
-          <ToolbarBtn icon={ArrowLeft} label="Previous" onPress={onPrev} muted={muted} />
-          <ToolbarBtn icon={ArrowRight} label="Next" onPress={onNext} muted={muted} />
-        </View>
+    <View
+      style={{
+        borderTopWidth: 1,
+        borderTopColor: colors.border,
+        backgroundColor: colors.bg,
+        paddingBottom: insets.bottom,
+      }}
+    >
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 6,
+          paddingTop: 6,
+          paddingHorizontal: 12,
+        }}
+      >
+        {loadingMore ? <ActivityIndicator size="small" color={colors.muted} /> : null}
+        <Text
+          numberOfLines={1}
+          style={{ fontSize: 12, color: colors.muted, maxWidth: 220 }}
+        >
+          {dateLabel}
+        </Text>
+        <Text style={{ fontSize: 11, color: colors.muted, opacity: 0.6 }}>
+          {totalPages === 0 ? "0 / 0" : `${currentPage + 1} / ${totalPages}`}
+        </Text>
+      </View>
 
-        <View style={{ flex: 1, alignItems: "center" }}>
-          <Text numberOfLines={1} style={{ fontSize: 12, color: muted, maxWidth: 200 }}>
-            {dateLabel}
-          </Text>
-          <Text style={{ fontSize: 10, color: muted, opacity: 0.6 }}>
-            {currentPage + 1} / {totalPages}
-          </Text>
-        </View>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          paddingHorizontal: 6,
+          height: 48,
+        }}
+      >
+        <ToolbarBtn icon={X} label="Close reader" onPress={onClose} color={colors.muted} />
+        <ToolbarBtn
+          icon={ArrowLeft}
+          label="Previous page"
+          onPress={onPrev}
+          color={colors.muted}
+          disabled={currentPage <= 0}
+        />
+        <ToolbarBtn
+          icon={ArrowRight}
+          label="Next page"
+          onPress={onNext}
+          color={colors.muted}
+          disabled={currentPage >= totalPages - 1 && !hasMoreYears}
+        />
 
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-          <ToolbarBtn
-            icon={hasBookmark ? Bookmark : Bookmark}
-            label="Bookmark"
-            onPress={onToggleBookmark}
-            muted={muted}
-            color={hasBookmark ? "#eab308" : undefined}
-            filled={hasBookmark}
-          />
-          <ToolbarBtn icon={Palette} label="Theme" onPress={onToggleTheme} muted={muted} />
-          <ToolbarBtn icon={Search} label="Search" onPress={onToggleSearch} muted={muted} />
-        </View>
+        <View style={{ flex: 1 }} />
+
+        <ToolbarBtn
+          icon={hasBookmark ? BookmarkCheck : Bookmark}
+          label={hasBookmark ? "Remove bookmark" : "Bookmark this page"}
+          onPress={onToggleBookmark}
+          color={hasBookmark ? "#eab308" : colors.muted}
+        />
+        <ToolbarBtn
+          icon={Palette}
+          label="Cycle reader theme"
+          onPress={onToggleTheme}
+          color={colors.muted}
+        />
+        <ToolbarBtn
+          icon={Type}
+          label="Reading settings"
+          onPress={onOpenSettings}
+          color={colors.muted}
+        />
+        <ToolbarBtn
+          icon={sortOrder === "asc" ? ArrowUpNarrowWide : ArrowDownWideNarrow}
+          label={sortOrder === "asc" ? "Oldest first" : "Newest first"}
+          onPress={onToggleSort}
+          color={colors.muted}
+        />
+        <ToolbarBtn
+          icon={Search}
+          label="Search entries"
+          onPress={onToggleSearch}
+          color={colors.muted}
+        />
       </View>
     </View>
   );
 }
 
+type IconProps = { size?: number; color?: string };
+
 function ToolbarBtn({
   icon: Icon,
   label,
   onPress,
-  muted,
   color,
-  filled,
+  disabled,
 }: {
-  icon: typeof X;
+  icon: ComponentType<IconProps>;
   label: string;
   onPress: () => void;
-  muted: string;
-  color?: string;
-  filled?: boolean;
+  color: string;
+  disabled?: boolean;
 }) {
   return (
     <Pressable
-      onPress={onPress}
+      accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={8}
-      style={{
-        width: 36, height: 36, borderRadius: 8,
-        alignItems: "center", justifyContent: "center",
-      }}
+      accessibilityState={{ disabled: !!disabled }}
+      onPress={onPress}
+      disabled={disabled}
+      hitSlop={6}
+      style={({ pressed }) => ({
+        width: 38,
+        height: 38,
+        borderRadius: 8,
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: disabled ? 0.3 : pressed ? 0.6 : 1,
+      })}
     >
-      <Icon size={18} color={color ?? muted} strokeWidth={filled ? 2.5 : 1.75} />
+      <Icon size={18} color={color} />
     </Pressable>
   );
 }

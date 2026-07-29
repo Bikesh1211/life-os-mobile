@@ -1,38 +1,73 @@
+import dayjs from "dayjs";
 import { useRouter } from "expo-router";
-import { BookMarked, CalendarDays, ChartBar, History, LibraryBig, Pin, ScrollText } from "lucide-react-native";
-import { useCallback, useMemo, useRef, useState } from "react";
+import {
+  BookMarked,
+  CalendarDays,
+  ChartColumn,
+  History,
+  LibraryBig,
+  Pin,
+  Plus,
+  ScrollText,
+} from "lucide-react-native";
+import type { ComponentType } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
 
 import { useChromeInsets } from "@/constants/chrome";
+import { StoryView } from "@/modules/timeline/components/StoryView";
+import { useTimelineStory } from "@/modules/timeline/queries";
+import type { StoryCardSource } from "@/modules/timeline/types";
 
-import { QuickJournalInput } from "./QuickJournalInput";
-import { BrowseView } from "./BrowseView";
-import { StoryView } from "./StoryView";
-import { TimelineView } from "./TimelineView";
-import { CalendarView } from "./CalendarView";
-import { PinnedView } from "./PinnedView";
-import { InsightsPanel } from "./InsightsPanel";
+import { ACCENT } from "../constants";
+import {
+  useDeleteJournalEntry,
+  useJournalEntries,
+  useUpdateJournalEntry,
+} from "../queries";
+import type {
+  JournalEntry,
+  JournalFilter,
+  MoodFilter,
+  UpdateJournalInput,
+} from "../types";
+import { computeStats } from "../utils";
 import { BookView } from "./BookView";
-import { useJournalEntries, useJournalStats } from "../queries";
-import type { JournalEntry, Mood } from "../types";
+import { BrowseView } from "./BrowseView";
+import { CalendarView } from "./CalendarView";
+import { InsightsPanel } from "./InsightsPanel";
+import { PinnedView } from "./PinnedView";
+import { QuickJournalInput } from "./QuickJournalInput";
+import { TimelineView } from "./TimelineView";
 
-type TabId = "story" | "browse" | "timeline" | "calendar" | "pinned" | "insights" | "book";
+type TabId =
+  | "story"
+  | "browse"
+  | "timeline"
+  | "calendar"
+  | "pinned"
+  | "insights";
 
-type TabDef = {
+const TABS: {
   id: TabId;
   label: string;
-  icon: typeof ScrollText;
-};
-
-const TABS: TabDef[] = [
+  icon: ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+}[] = [
   { id: "story", label: "Story", icon: ScrollText },
   { id: "browse", label: "Browse", icon: LibraryBig },
   { id: "timeline", label: "Timeline", icon: History },
   { id: "calendar", label: "Calendar", icon: CalendarDays },
   { id: "pinned", label: "Pinned", icon: Pin },
-  { id: "insights", label: "Insights", icon: ChartBar },
-  { id: "book", label: "Book View", icon: BookMarked },
+  { id: "insights", label: "Insights", icon: ChartColumn },
 ];
+
+const DATE_RANGE_DAYS: Record<string, number | null> = {
+  "7": 7,
+  "30": 30,
+  "90": 90,
+  "365": 365,
+  all: null,
+};
 
 export function JournalContent() {
   const scheme = useColorScheme();
@@ -42,98 +77,178 @@ export function JournalContent() {
   const bg = isDark ? "#0a0a15" : "#ffffff";
   const tabBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
   const activeTabBg = isDark ? "rgba(59,130,246,0.15)" : "rgba(59,130,246,0.1)";
-  const activeTabFg = "#3b82f6";
-  const { contentTop, contentBottom } = useChromeInsets();
+  const { contentTop } = useChromeInsets();
+  const router = useRouter();
 
   const [activeTab, setActiveTab] = useState<TabId>("browse");
-  const [search, setSearch] = useState("");
-  const [moodFilter, setMoodFilter] = useState<"all" | Mood>("all");
-  const [bookViewOpen, setBookViewOpen] = useState(false);
-  const [localEntries, setLocalEntries] = useState<JournalEntry[] | null>(null);
+  const [bookOpen, setBookOpen] = useState(false);
 
+  const [search, setSearch] = useState("");
+  const [moodFilter, setMoodFilter] = useState<MoodFilter>("all");
+  const [collection, setCollection] = useState<JournalFilter>("all");
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [busyIds, setBusyIds] = useState<Set<string>>(() => new Set());
+
+  const [storyKeyword, setStoryKeyword] = useState("");
+  const [storyDateRange, setStoryDateRange] = useState("30");
+  const [storySources, setStorySources] = useState<StoryCardSource[]>([]);
+
+  // One unfiltered fetch backs every tab, so switching never refetches and the
+  // counts on the filter chips stay honest.
   const list = useJournalEntries({
-    search: search.trim() || undefined,
-    mood: moodFilter === "all" ? undefined : moodFilter,
     sortBy: "createdAt",
     sortOrder: "desc",
     limit: 200,
   });
-  const stats = useJournalStats();
+  const update = useUpdateJournalEntry();
+  const remove = useDeleteJournalEntry();
 
-  const entries = localEntries ?? list.data ?? [];
+  const entries = useMemo(() => list.data ?? [], [list.data]);
+  const stats = useMemo(() => computeStats(entries), [entries]);
+  const pinnedEntries = useMemo(
+    () => entries.filter((e) => e.isPinned),
+    [entries],
+  );
 
-  const handleEntryCreated = useCallback((entry: JournalEntry) => {
-    setLocalEntries((prev) => (prev ? [entry, ...prev] : null));
-    list.refetch();
-  }, [list]);
+  const storyParams = useMemo(() => {
+    if (activeTab !== "story") return null;
+    const days = DATE_RANGE_DAYS[storyDateRange];
+    return {
+      dateFrom:
+        days === null
+          ? "1970-01-01"
+          : dayjs().subtract(days, "day").format("YYYY-MM-DD"),
+      dateTo: dayjs().format("YYYY-MM-DD"),
+      sources: storySources.length > 0 ? storySources : undefined,
+      keyword: storyKeyword.trim() || undefined,
+    };
+  }, [activeTab, storyDateRange, storySources, storyKeyword]);
 
-  const handleEntryUpdated = useCallback((entry: JournalEntry) => {
-    setLocalEntries((prev) => {
-      if (!prev) return null;
-      return prev.map((e) => (e.id === entry.id ? entry : e));
-    });
-    list.refetch();
-  }, [list]);
+  const storyQuery = useTimelineStory(storyParams);
 
-  const handleEntryDeleted = useCallback((id: string) => {
-    setLocalEntries((prev) => {
-      if (!prev) return null;
-      return prev.filter((e) => e.id !== id);
-    });
-    list.refetch();
-  }, [list]);
+  const withBusy = useCallback(
+    async (id: string, action: () => Promise<unknown>) => {
+      setBusyIds((prev) => new Set(prev).add(id));
+      try {
+        await action();
+      } catch {
+        // The list refetches on success; a failure simply leaves it unchanged.
+      } finally {
+        setBusyIds((prev) => {
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
+      }
+    },
+    [],
+  );
 
-  const handleRefresh = useCallback(() => {
-    setLocalEntries(null);
-    list.refetch();
-    stats.refetch();
-  }, [list, stats]);
+  const patch = useCallback(
+    (entry: JournalEntry, data: UpdateJournalInput) =>
+      withBusy(entry.id, () => update.mutateAsync({ id: entry.id, data })),
+    [update, withBusy],
+  );
 
-  const tabScrollRef = useRef<ScrollView>(null);
+  const handleTogglePin = useCallback(
+    (entry: JournalEntry) => patch(entry, { isPinned: !entry.isPinned }),
+    [patch],
+  );
 
-  const onTabChange = useCallback((tab: TabId) => {
-    if (tab === "book") {
-      setBookViewOpen(true);
-      return;
-    }
-    setActiveTab(tab);
-  }, []);
+  const handleTogglePrivate = useCallback(
+    (entry: JournalEntry) => patch(entry, { isPrivate: !entry.isPrivate }),
+    [patch],
+  );
 
-  const pinnedEntries = useMemo(() => entries.filter((e) => e.isPinned), [entries]);
+  const handleDelete = useCallback(
+    (entry: JournalEntry) =>
+      withBusy(entry.id, () => remove.mutateAsync(entry.id)),
+    [remove, withBusy],
+  );
+
+  const openNewEntry = useCallback(() => router.push("/journal/new"), [router]);
 
   return (
     <View style={{ flex: 1, backgroundColor: bg }}>
       <View style={{ paddingTop: contentTop }}>
-        <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 4 }}>
-          <Text style={{ fontSize: 22, fontWeight: "700", color: fg }}>
-            Journal
-          </Text>
-          <Text style={{ fontSize: 12, color: muted, marginTop: 2 }}>
-            {entries.length === 0
-              ? "Write your first reflection"
-              : `${entries.length} entr${entries.length !== 1 ? "ies" : "y"}`}
-          </Text>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            paddingHorizontal: 16,
+            paddingTop: 4,
+            paddingBottom: 6,
+          }}
+        >
+          <View>
+            <Text style={{ fontSize: 22, fontWeight: "700", color: fg }}>
+              Journal
+            </Text>
+            <Text style={{ fontSize: 12, color: muted, marginTop: 2 }}>
+              {entries.length === 0
+                ? "Write your first reflection"
+                : `${entries.length} ${entries.length === 1 ? "entry" : "entries"} · ${stats.streak}d streak`}
+            </Text>
+          </View>
+
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open reader"
+              onPress={() => setBookOpen(true)}
+              style={{
+                paddingHorizontal: 10,
+                paddingVertical: 8,
+                borderRadius: 10,
+                backgroundColor: tabBg,
+              }}
+            >
+              <BookMarked size={16} color={muted} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="New entry"
+              onPress={openNewEntry}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 4,
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                borderRadius: 10,
+                backgroundColor: isDark ? "rgba(59,130,246,0.18)" : "#dbeafe",
+              }}
+            >
+              <Plus size={16} color={ACCENT} />
+              <Text style={{ fontSize: 13, fontWeight: "700", color: ACCENT }}>
+                New
+              </Text>
+            </Pressable>
+          </View>
         </View>
 
-        <QuickJournalInput onCreated={handleEntryCreated} />
+        <QuickJournalInput />
 
         <ScrollView
-          ref={tabScrollRef}
           horizontal
           showsHorizontalScrollIndicator={false}
+          style={{ flexGrow: 0 }}
           contentContainerStyle={{
             paddingHorizontal: 12,
             gap: 6,
             paddingVertical: 8,
           }}
         >
-          {TABS.map((tab) => {
-            const active = activeTab === tab.id;
-            const Icon = tab.icon;
+          {TABS.map(({ id, label, icon: Icon }) => {
+            const active = activeTab === id;
             return (
               <Pressable
-                key={tab.id}
-                onPress={() => onTabChange(tab.id)}
+                key={id}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={label}
+                onPress={() => setActiveTab(id)}
                 style={{
                   flexDirection: "row",
                   alignItems: "center",
@@ -144,77 +259,114 @@ export function JournalContent() {
                   backgroundColor: active ? activeTabBg : tabBg,
                 }}
               >
-                <Icon size={14} color={active ? activeTabFg : muted} strokeWidth={active ? 2.5 : 1.75} />
+                <Icon
+                  size={14}
+                  color={active ? ACCENT : muted}
+                  strokeWidth={active ? 2.5 : 1.75}
+                />
                 <Text
                   style={{
                     fontSize: 13,
                     fontWeight: active ? "700" : "500",
-                    color: active ? activeTabFg : muted,
+                    color: active ? ACCENT : muted,
                   }}
                 >
-                  {tab.label}
+                  {label}
                 </Text>
               </Pressable>
             );
           })}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Book View"
+            onPress={() => setBookOpen(true)}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 5,
+              paddingHorizontal: 12,
+              paddingVertical: 7,
+              borderRadius: 8,
+              backgroundColor: tabBg,
+            }}
+          >
+            <BookMarked size={14} color={muted} strokeWidth={1.75} />
+            <Text style={{ fontSize: 13, fontWeight: "500", color: muted }}>
+              Book View
+            </Text>
+          </Pressable>
         </ScrollView>
       </View>
 
-      {activeTab === "story" && (
+      {activeTab === "story" ? (
         <StoryView
-          entries={entries}
-          isLoading={list.isLoading}
-          onRefresh={handleRefresh}
-          onEntryCreated={handleEntryCreated}
+          days={storyQuery.data ?? []}
+          loading={storyQuery.isLoading}
+          keyword={storyKeyword}
+          setKeyword={setStoryKeyword}
+          dateRange={storyDateRange}
+          setDateRange={setStoryDateRange}
+          selectedSources={storySources}
+          setSelectedSources={setStorySources}
+          onCreateClick={openNewEntry}
         />
-      )}
-      {activeTab === "browse" && (
+      ) : null}
+
+      {activeTab === "browse" ? (
         <BrowseView
           entries={entries}
+          stats={stats}
           isLoading={list.isLoading}
+          isRefreshing={list.isFetching}
           search={search}
           onSearchChange={setSearch}
           moodFilter={moodFilter}
           onMoodFilterChange={setMoodFilter}
-          onRefresh={handleRefresh}
-          onEntryUpdated={handleEntryUpdated}
-          onEntryDeleted={handleEntryDeleted}
+          collection={collection}
+          onCollectionChange={(next) => {
+            setCollection(next);
+            setSelectedTag(null);
+          }}
+          selectedTag={selectedTag}
+          onSelectTag={setSelectedTag}
+          onRefresh={() => list.refetch()}
+          onTogglePin={handleTogglePin}
+          onTogglePrivate={handleTogglePrivate}
+          onDelete={handleDelete}
+          busyIds={busyIds}
         />
-      )}
-      {activeTab === "timeline" && (
-        <TimelineView
-          entries={entries}
-          isLoading={list.isLoading}
-        />
-      )}
-      {activeTab === "calendar" && (
+      ) : null}
+
+      {activeTab === "timeline" ? <TimelineView entries={entries} /> : null}
+
+      {activeTab === "calendar" ? (
         <CalendarView
           entries={entries}
-          isLoading={list.isLoading}
+          onTogglePin={handleTogglePin}
+          onTogglePrivate={handleTogglePrivate}
+          onDelete={handleDelete}
+          busyIds={busyIds}
         />
-      )}
-      {activeTab === "pinned" && (
+      ) : null}
+
+      {activeTab === "pinned" ? (
         <PinnedView
           entries={pinnedEntries}
-          isLoading={list.isLoading}
+          onTogglePin={handleTogglePin}
+          onTogglePrivate={handleTogglePrivate}
+          onDelete={handleDelete}
+          busyIds={busyIds}
         />
-      )}
-      {activeTab === "insights" && (
-        <InsightsPanel
-          entries={entries}
-          streak={stats.data?.streak ?? 0}
-          totalEntries={stats.data?.totalEntries ?? entries.length}
-          moodDistribution={stats.data?.moodDistribution ?? []}
-          commonTags={stats.data?.commonTags ?? []}
-          isLoading={stats.isLoading}
-        />
-      )}
+      ) : null}
 
-      <BookView
-        visible={bookViewOpen}
-        onClose={() => setBookViewOpen(false)}
-        entries={entries}
-      />
+      {activeTab === "insights" ? (
+        <InsightsPanel stats={stats} onCreatePress={openNewEntry} />
+      ) : null}
+
+      {/* Mounted only while open so the reader's coverage fetch stays lazy. */}
+      {bookOpen ? (
+        <BookView visible onClose={() => setBookOpen(false)} />
+      ) : null}
     </View>
   );
 }

@@ -1,107 +1,152 @@
-import { useMemo, useState } from "react";
-import { Dimensions, ScrollView, Text, useColorScheme, View } from "react-native";
-import { Calendar, DateData } from "react-native-calendars";
 import { useRouter } from "expo-router";
+import { useMemo, useState } from "react";
+import { ScrollView, Text, useColorScheme, View } from "react-native";
+import { Calendar, type DateData } from "react-native-calendars";
 
 import { useChromeInsets } from "@/constants/chrome";
 
-import { JournalRow } from "./JournalRow";
+import { ACCENT } from "../constants";
 import type { JournalEntry } from "../types";
+import { entryDateKey, formatLongDate, moodColor } from "../utils";
+import { JournalRow } from "./JournalRow";
 
 type Props = {
   entries: JournalEntry[];
-  isLoading: boolean;
+  onTogglePin: (entry: JournalEntry) => void;
+  onTogglePrivate: (entry: JournalEntry) => void;
+  onDelete: (entry: JournalEntry) => void;
+  busyIds: Set<string>;
 };
 
-export function CalendarView({ entries }: Props) {
+type DayMarking = {
+  dots?: { key: string; color: string }[];
+  selected?: boolean;
+  selectedColor?: string;
+};
+
+export function CalendarView({
+  entries,
+  onTogglePin,
+  onTogglePrivate,
+  onDelete,
+  busyIds,
+}: Props) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const fg = isDark ? "#ffffff" : "#111827";
   const muted = isDark ? "#9ca3af" : "#6b7280";
   const bg = isDark ? "#0a0a15" : "#ffffff";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
   const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
   const { contentBottom } = useChromeInsets();
   const router = useRouter();
-  const screenWidth = Dimensions.get("window").width;
 
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-  const markedDates = useMemo(() => {
-    const marks: Record<string, { marked: boolean; dotColor: string; selected?: boolean; selectedColor?: string }> = {};
+  const byDate = useMemo(() => {
+    const map = new Map<string, JournalEntry[]>();
     for (const entry of entries) {
-      const dateStr = new Date(entry.createdAt).toISOString().slice(0, 10);
-      if (!marks[dateStr]) {
-        marks[dateStr] = { marked: true, dotColor: "#3b82f6" };
-      }
+      const key = entryDateKey(entry);
+      const existing = map.get(key);
+      if (existing) existing.push(entry);
+      else map.set(key, [entry]);
     }
-    if (selectedDate && marks[selectedDate]) {
-      marks[selectedDate] = { ...marks[selectedDate], selected: true, selectedColor: "#3b82f6" };
+    return map;
+  }, [entries]);
+
+  const markedDates = useMemo(() => {
+    const marks: Record<string, DayMarking> = {};
+    for (const [date, dayEntries] of byDate) {
+      // The web shows up to four mood-tinted dots per day.
+      marks[date] = {
+        dots: dayEntries.slice(0, 4).map((entry) => ({
+          key: entry.id,
+          color: moodColor(entry.mood),
+        })),
+      };
+    }
+    if (selectedDate) {
+      marks[selectedDate] = {
+        ...(marks[selectedDate] ?? {}),
+        selected: true,
+        selectedColor: ACCENT,
+      };
     }
     return marks;
-  }, [entries, selectedDate]);
+  }, [byDate, selectedDate]);
 
-  const entriesForSelectedDate = useMemo(() => {
-    if (!selectedDate) return [];
-    return entries.filter((e) => new Date(e.createdAt).toISOString().slice(0, 10) === selectedDate);
-  }, [entries, selectedDate]);
+  const dayEntries = selectedDate ? (byDate.get(selectedDate) ?? []) : [];
 
   return (
-    <ScrollView
-      contentContainerStyle={{ paddingBottom: contentBottom + 24 }}
-    >
+    <ScrollView contentContainerStyle={{ paddingBottom: contentBottom + 24 }}>
       <Calendar
+        markingType="multi-dot"
         markedDates={markedDates}
-        onDayPress={(day: DateData) => {
-          setSelectedDate((prev) => (prev === day.dateString ? null : day.dateString));
-        }}
+        onDayPress={(day: DateData) =>
+          setSelectedDate((prev) =>
+            prev === day.dateString ? null : day.dateString,
+          )
+        }
         theme={{
           backgroundColor: bg,
           calendarBackground: bg,
           textSectionTitleColor: muted,
-          selectedDayBackgroundColor: "#3b82f6",
-          todayTextColor: "#3b82f6",
+          selectedDayBackgroundColor: ACCENT,
+          todayTextColor: ACCENT,
           dayTextColor: fg,
-          textDisabledColor: isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.15)",
-          dotColor: "#3b82f6",
-          arrowColor: "#3b82f6",
+          textDisabledColor: isDark
+            ? "rgba(255,255,255,0.15)"
+            : "rgba(0,0,0,0.15)",
+          arrowColor: ACCENT,
           monthTextColor: fg,
           textMonthFontWeight: "700",
           textDayFontSize: 14,
           textMonthFontSize: 16,
           textDayHeaderFontSize: 12,
         }}
-        style={{
-          borderBottomWidth: 1,
-          borderBottomColor: border,
-        }}
+        style={{ borderBottomWidth: 1, borderBottomColor: border }}
       />
 
-      {selectedDate && (
+      {selectedDate ? (
         <View style={{ padding: 16, gap: 10 }}>
-          <Text style={{ fontSize: 14, fontWeight: "700", color: fg, marginBottom: 4 }}>
-            {new Date(selectedDate + "T00:00:00").toLocaleDateString("en-US", {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}
+          <Text style={{ fontSize: 14, fontWeight: "700", color: fg }}>
+            {formatLongDate(`${selectedDate}T00:00:00`)}
           </Text>
-          {entriesForSelectedDate.length === 0 ? (
-            <Text style={{ fontSize: 13, color: muted, textAlign: "center", paddingVertical: 20 }}>
-              No entries for this date
+          {dayEntries.length === 0 ? (
+            <Text
+              style={{
+                fontSize: 13,
+                color: muted,
+                textAlign: "center",
+                paddingVertical: 20,
+              }}
+            >
+              No entries on this day
             </Text>
           ) : (
-            entriesForSelectedDate.map((entry) => (
+            dayEntries.map((entry) => (
               <JournalRow
                 key={entry.id}
                 entry={entry}
+                busy={busyIds.has(entry.id)}
                 onPress={() => router.push(`/journal/${entry.id}`)}
-                onDeleted={() => {}}
+                onTogglePin={onTogglePin}
+                onTogglePrivate={onTogglePrivate}
+                onDelete={onDelete}
               />
             ))
           )}
         </View>
+      ) : (
+        <Text
+          style={{
+            fontSize: 13,
+            color: muted,
+            textAlign: "center",
+            paddingVertical: 28,
+          }}
+        >
+          Pick a day to see what you wrote.
+        </Text>
       )}
     </ScrollView>
   );

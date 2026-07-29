@@ -1,127 +1,218 @@
-import { useRouter } from "expo-router";
-import { BarChart3, Flame, LibraryBig, Tag } from "lucide-react-native";
-import { ActivityIndicator, Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import {
+  CalendarDays,
+  ChartColumn,
+  Flame,
+  LibraryBig,
+  Pin,
+  Smile,
+  Tag,
+} from "lucide-react-native";
+import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
 
 import { useChromeInsets } from "@/constants/chrome";
-import { MOOD_COLORS, MOOD_EMOJIS, MOOD_NAMES } from "../constants";
-import type { JournalEntry } from "../types";
+
+import { ACCENT, MOOD_COLORS, MOOD_EMOJIS, MOOD_NAMES } from "../constants";
+import type { JournalStats } from "../types";
+import { StatCard } from "./StatCard";
 
 type Props = {
-  entries: JournalEntry[];
-  streak: number;
-  totalEntries: number;
-  moodDistribution: { mood: string | null; count: number }[];
-  commonTags: { tag: string; count: number }[];
-  isLoading: boolean;
+  stats: JournalStats;
+  onCreatePress: () => void;
 };
 
-export function InsightsPanel({
-  entries,
-  streak,
-  totalEntries,
-  moodDistribution,
-  commonTags,
-  isLoading,
-}: Props) {
+export function InsightsPanel({ stats, onCreatePress }: Props) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const fg = isDark ? "#ffffff" : "#111827";
   const muted = isDark ? "#9ca3af" : "#6b7280";
   const cardBg = isDark ? "#14141f" : "#ffffff";
   const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
+  const trackBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
   const { contentBottom } = useChromeInsets();
 
-  if (isLoading) {
+  if (stats.totalEntries === 0) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator size="small" color="#3b82f6" />
+      <View
+        style={{
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          paddingHorizontal: 32,
+          gap: 12,
+        }}
+      >
+        <ChartColumn size={44} color={muted} style={{ opacity: 0.4 }} />
+        <Text
+          style={{
+            fontSize: 15,
+            fontWeight: "600",
+            color: fg,
+            textAlign: "center",
+          }}
+        >
+          No data to analyse yet
+        </Text>
+        <Text style={{ fontSize: 13, color: muted, textAlign: "center" }}>
+          Write your first entry and the numbers will follow.
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="New entry"
+          onPress={onCreatePress}
+          style={{
+            paddingHorizontal: 18,
+            paddingVertical: 10,
+            borderRadius: 10,
+            backgroundColor: ACCENT,
+          }}
+        >
+          <Text style={{ fontSize: 13, fontWeight: "700", color: "#ffffff" }}>
+            New Entry
+          </Text>
+        </Pressable>
       </View>
     );
   }
 
-  const maxMoodCount = Math.max(1, ...moodDistribution.map((m) => m.count));
-
-  const todayEntries = entries.filter((e) => {
-    const d = new Date(e.createdAt);
-    const now = new Date();
-    return d.toDateString() === now.toDateString();
-  });
+  const maxMoodCount = Math.max(
+    1,
+    ...stats.moodDistribution.map((m) => m.count),
+  );
 
   return (
     <ScrollView
       contentContainerStyle={{
         padding: 16,
         paddingBottom: contentBottom + 24,
-        gap: 16,
+        gap: 12,
       }}
     >
-      <View style={{ flexDirection: "row", gap: 12 }}>
+      <View style={{ flexDirection: "row", gap: 8 }}>
         <StatCard
-          icon={<Flame size={20} color="#f97316" />}
-          value={String(streak)}
-          label="Day streak"
-          muted={muted}
-          fg={fg}
-          cardBg={cardBg}
-          border={border}
-          isDark={isDark}
-        />
-        <StatCard
-          icon={<LibraryBig size={20} color="#3b82f6" />}
-          value={String(totalEntries)}
+          icon={<ChartColumn size={15} color={ACCENT} />}
           label="Total entries"
-          muted={muted}
-          fg={fg}
-          cardBg={cardBg}
-          border={border}
-          isDark={isDark}
+          value={stats.totalEntries}
+          tint={ACCENT}
         />
         <StatCard
-          icon={<BarChart3 size={20} color="#a855f7" />}
-          value={String(todayEntries.length)}
-          label="Today"
-          muted={muted}
-          fg={fg}
-          cardBg={cardBg}
-          border={border}
-          isDark={isDark}
+          icon={<Flame size={15} color="#f97316" />}
+          label="Current streak"
+          value={`${stats.streak}d`}
+          tint="#f97316"
+        />
+        <StatCard
+          icon={<CalendarDays size={15} color="#06b6d4" />}
+          label="This month"
+          value={stats.thisMonth}
+          tint="#06b6d4"
         />
       </View>
 
-      <View style={{
-        backgroundColor: cardBg, borderRadius: 12, borderWidth: 1, borderColor: border, padding: 16,
-      }}>
-        <Text style={{ fontSize: 14, fontWeight: "700", color: fg, marginBottom: 12 }}>
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <StatCard
+          icon={<Pin size={15} color="#eab308" />}
+          label="Pinned"
+          value={stats.pinnedCount}
+          tint="#eab308"
+        />
+        <StatCard
+          icon={<Smile size={15} color="#ec4899" />}
+          label="Common mood"
+          value={
+            stats.topMood
+              ? `${MOOD_EMOJIS[stats.topMood.mood]} ${MOOD_NAMES[stats.topMood.mood]}`
+              : "None"
+          }
+          tint="#ec4899"
+        />
+        <StatCard
+          icon={<Tag size={15} color="#8b5cf6" />}
+          label="Common tag"
+          value={
+            stats.topTag ? `${stats.topTag.tag} (${stats.topTag.count})` : "None"
+          }
+          tint="#8b5cf6"
+        />
+      </View>
+
+      <View
+        style={{
+          backgroundColor: cardBg,
+          borderRadius: 12,
+          borderWidth: 1,
+          borderColor: border,
+          padding: 16,
+        }}
+      >
+        <Text
+          style={{
+            fontSize: 14,
+            fontWeight: "700",
+            color: fg,
+            marginBottom: 12,
+          }}
+        >
           Mood Distribution
         </Text>
-        {moodDistribution.length === 0 ? (
-          <Text style={{ fontSize: 12, color: muted, textAlign: "center", paddingVertical: 20 }}>
+        {stats.moodDistribution.length === 0 ? (
+          <Text
+            style={{
+              fontSize: 12,
+              color: muted,
+              textAlign: "center",
+              paddingVertical: 20,
+            }}
+          >
             No mood data yet
           </Text>
         ) : (
-          <View style={{ gap: 8 }}>
-            {moodDistribution.map((m) => {
-              const mood = m.mood as keyof typeof MOOD_COLORS | null;
-              const color = mood ? MOOD_COLORS[mood] : "#9ca3af";
-              const emoji = mood ? MOOD_EMOJIS[mood] : "📝";
-              const name = mood ? MOOD_NAMES[mood] : "None";
-              const pct = (m.count / maxMoodCount) * 100;
+          <View style={{ gap: 10 }}>
+            {stats.moodDistribution.map(({ mood, count }) => {
+              const color = mood ? MOOD_COLORS[mood] : muted;
               return (
-                <View key={m.mood ?? "none"}>
-                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                      <Text style={{ fontSize: 14 }}>{emoji}</Text>
-                      <Text style={{ fontSize: 12, fontWeight: "600", color: fg }}>{name}</Text>
+                <View key={mood ?? "none"}>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      marginBottom: 4,
+                    }}
+                  >
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 6,
+                      }}
+                    >
+                      <Text style={{ fontSize: 14 }}>
+                        {mood ? MOOD_EMOJIS[mood] : "📝"}
+                      </Text>
+                      <Text
+                        style={{ fontSize: 12, fontWeight: "600", color: fg }}
+                      >
+                        {mood ? MOOD_NAMES[mood] : "None"}
+                      </Text>
                     </View>
-                    <Text style={{ fontSize: 12, color: muted }}>{m.count}</Text>
+                    <Text style={{ fontSize: 12, color: muted }}>{count}</Text>
                   </View>
-                  <View style={{
-                    height: 6, borderRadius: 3, backgroundColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",
-                    overflow: "hidden",
-                  }}>
-                    <View style={{
-                      width: `${pct}%`, height: "100%", borderRadius: 3, backgroundColor: color,
-                    }} />
+                  <View
+                    style={{
+                      height: 6,
+                      borderRadius: 3,
+                      backgroundColor: trackBg,
+                      overflow: "hidden",
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: `${(count / maxMoodCount) * 100}%`,
+                        height: "100%",
+                        borderRadius: 3,
+                        backgroundColor: color,
+                      }}
+                    />
                   </View>
                 </View>
               );
@@ -130,59 +221,68 @@ export function InsightsPanel({
         )}
       </View>
 
-      {commonTags.length > 0 && (
-        <View style={{
-          backgroundColor: cardBg, borderRadius: 12, borderWidth: 1, borderColor: border, padding: 16,
-        }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12 }}>
+      {stats.commonTags.length > 0 ? (
+        <View
+          style={{
+            backgroundColor: cardBg,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: border,
+            padding: 16,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+              marginBottom: 12,
+            }}
+          >
             <Tag size={16} color={muted} />
-            <Text style={{ fontSize: 14, fontWeight: "700", color: fg }}>Common Tags</Text>
+            <Text style={{ fontSize: 14, fontWeight: "700", color: fg }}>
+              Common Tags
+            </Text>
           </View>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-            {commonTags.map((t) => (
-              <View key={t.tag} style={{
-                paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6,
-                backgroundColor: isDark ? "rgba(59,130,246,0.12)" : "rgba(59,130,246,0.08)",
-              }}>
-                <Text style={{ fontSize: 12, fontWeight: "600", color: "#3b82f6" }}>
-                  #{t.tag} ({t.count})
+            {stats.commonTags.map(({ tag, count }) => (
+              <View
+                key={tag}
+                style={{
+                  paddingHorizontal: 10,
+                  paddingVertical: 4,
+                  borderRadius: 6,
+                  backgroundColor: isDark
+                    ? "rgba(59,130,246,0.12)"
+                    : "rgba(59,130,246,0.08)",
+                }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: "600", color: ACCENT }}>
+                  #{tag} ({count})
                 </Text>
               </View>
             ))}
           </View>
         </View>
+      ) : (
+        <View
+          style={{
+            backgroundColor: cardBg,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: border,
+            padding: 16,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <LibraryBig size={16} color={muted} />
+          <Text style={{ fontSize: 12, color: muted, flex: 1 }}>
+            Tag your entries to see what you write about most.
+          </Text>
+        </View>
       )}
     </ScrollView>
-  );
-}
-
-function StatCard({
-  icon,
-  value,
-  label,
-  muted,
-  fg,
-  cardBg,
-  border,
-  isDark,
-}: {
-  icon: React.ReactNode;
-  value: string;
-  label: string;
-  muted: string;
-  fg: string;
-  cardBg: string;
-  border: string;
-  isDark: boolean;
-}) {
-  return (
-    <View style={{
-      flex: 1, backgroundColor: cardBg, borderRadius: 12, borderWidth: 1, borderColor: border,
-      padding: 14, alignItems: "center", gap: 4,
-    }}>
-      {icon}
-      <Text style={{ fontSize: 20, fontWeight: "800", color: fg }}>{value}</Text>
-      <Text style={{ fontSize: 11, color: muted, textAlign: "center" }}>{label}</Text>
-    </View>
   );
 }

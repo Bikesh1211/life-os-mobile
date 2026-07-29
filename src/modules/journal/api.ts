@@ -5,9 +5,9 @@ import { Env } from "@/core/config/env";
 
 import type {
   CreateJournalInput,
+  JournalCoverage,
   JournalEntry,
   JournalListParams,
-  JournalStats,
   UpdateJournalInput,
 } from "./types";
 
@@ -96,15 +96,14 @@ export const journalApi = {
   create: (data: CreateJournalInput) =>
     request<JournalEntry>("/api/journal", { method: "POST", body: data }),
 
+  // `/api/journal/[id]` exposes PUT, not PATCH — a PATCH here returns 405.
   update: (id: string, data: UpdateJournalInput) =>
-    request<JournalEntry>(`/api/journal/${id}`, { method: "PATCH", body: data }),
+    request<JournalEntry>(`/api/journal/${id}`, { method: "PUT", body: data }),
 
   remove: (id: string) =>
     request<void>(`/api/journal/${id}`, { method: "DELETE" }),
 
+  /** Which year/month buckets hold entries — drives the reader's lazy loading. */
   coverage: (signal?: AbortSignal) =>
-    request<{ year: number; month: number }[]>("/api/journal/coverage", { signal }),
-
-  stats: (signal?: AbortSignal) =>
-    request<JournalStats>("/api/journal/stats", { signal }),
+    request<JournalCoverage[]>("/api/journal/coverage", { signal }),
 };

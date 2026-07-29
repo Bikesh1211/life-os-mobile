@@ -1,5 +1,7 @@
 import type { Mood } from "./types";
 
+export const ACCENT = "#3b82f6";
+
 export const MOOD_NAMES: Record<Mood, string> = {
   happy: "Happy",
   sad: "Sad",
@@ -40,5 +42,23 @@ export const MOOD_ORDER: Mood[] = [
   "sad",
 ];
 
+/** Colour used for entries with no mood, matching the web's grey dot. */
+export const NO_MOOD_COLOR = "#9ca3af";
+
 export const REFLECTION_SCORE_MIN = 1;
 export const REFLECTION_SCORE_MAX = 10;
+
+/** Index = score, so `SCORE_LABELS[7]` is the label for a 7/10. */
+export const SCORE_LABELS = [
+  "",
+  "Terrible",
+  "Rough",
+  "Tough",
+  "Okay",
+  "Fine",
+  "Decent",
+  "Good",
+  "Great",
+  "Amazing",
+  "Perfect",
+];

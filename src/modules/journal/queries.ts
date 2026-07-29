@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { timelineKeys } from "@/modules/timeline/queries";
+
 import { journalApi } from "./api";
 import type {
   CreateJournalInput,
@@ -12,6 +14,9 @@ export const journalKeys = {
   list: (params: JournalListParams) =>
     [...journalKeys.all, "list", params] as const,
   entry: (id: string) => [...journalKeys.all, "entry", id] as const,
+  coverage: () => [...journalKeys.all, "coverage"] as const,
+  year: (year: number, sortOrder: "asc" | "desc") =>
+    [...journalKeys.all, "year", year, sortOrder] as const,
 };
 
 export function useJournalEntries(params: JournalListParams = {}) {
@@ -36,6 +41,8 @@ function useInvalidateJournal() {
   const queryClient = useQueryClient();
   return () => {
     queryClient.invalidateQueries({ queryKey: journalKeys.all });
+    // Creating an entry also writes a timeline event, which the Story tab reads.
+    queryClient.invalidateQueries({ queryKey: timelineKeys.all });
   };
 }
 
@@ -64,36 +71,41 @@ export function useDeleteJournalEntry() {
   });
 }
 
-export function useJournalStats() {
-  return useQuery({
-    queryKey: [...journalKeys.all, "stats"],
-    queryFn: ({ signal }) => journalApi.stats(signal),
-    staleTime: 60_000,
-  });
-}
-
 export function useJournalCoverage() {
   return useQuery({
-    queryKey: [...journalKeys.all, "coverage"],
+    queryKey: journalKeys.coverage(),
     queryFn: ({ signal }) => journalApi.coverage(signal),
     staleTime: 60_000,
   });
 }
 
-export function useJournalYearEntries(year: number, sortOrder: "asc" | "desc" = "asc") {
+/**
+ * One year of entries at a time. The reader pages through decades of writing,
+ * so it pulls a year on demand rather than the whole archive up front.
+ */
+export function useJournalYearEntries(
+  year: number | null,
+  sortOrder: "asc" | "desc" = "asc",
+) {
   return useQuery({
-    queryKey: [...journalKeys.all, "year", year, sortOrder],
+    queryKey:
+      year === null
+        ? ["journal", "year", "idle"]
+        : journalKeys.year(year, sortOrder),
     queryFn: ({ signal }) =>
-      journalApi.list(
-        {
-          dateFrom: `${year}-01-01T00:00:00.000Z`,
-          dateTo: `${year}-12-31T23:59:59.999Z`,
-          sortBy: "createdAt",
-          sortOrder,
-          limit: 500,
-        },
-        signal,
-      ),
+      year === null
+        ? Promise.resolve([])
+        : journalApi.list(
+            {
+              dateFrom: `${year}-01-01T00:00:00.000Z`,
+              dateTo: `${year}-12-31T23:59:59.999Z`,
+              sortBy: "createdAt",
+              sortOrder,
+              limit: 500,
+            },
+            signal,
+          ),
+    enabled: year !== null,
     staleTime: 60_000,
   });
 }

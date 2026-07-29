@@ -55,16 +55,42 @@ export type CreateJournalInput = {
 
 export type UpdateJournalInput = Partial<CreateJournalInput>;
 
+/**
+ * There is no `/api/journal/stats` route — the web app renders its stats from a
+ * server component. Mobile derives the same numbers from the entry list.
+ */
 export type JournalStats = {
   totalEntries: number;
   streak: number;
-  moodDistribution: { mood: string | null; count: number }[];
+  thisMonth: number;
+  pinnedCount: number;
+  moodDistribution: { mood: Mood | null; count: number }[];
   commonTags: { tag: string; count: number }[];
+  topMood: { mood: Mood; count: number } | null;
+  topTag: { tag: string; count: number } | null;
 };
 
 export type JournalCoverage = {
   year: number;
   month: number;
+};
+
+/** Mirrors the web sidebar's collection filters. */
+export type JournalFilter = "all" | "pinned" | "private";
+
+export type MoodFilter = "all" | Mood;
+
+/** Everything the entry editor can change in one save. */
+export type JournalFormValues = {
+  title: string;
+  content: string;
+  mood: Mood | null;
+  reflectionScore: number | null;
+  tags: string[];
+  isPinned: boolean;
+  isPrivate: boolean;
+  /** ISO timestamp. Backdating an entry drives every date-grouped view. */
+  eventDate: string | null;
 };
 
 export const MoodSchema = z.enum(MOODS);

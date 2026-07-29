@@ -4,15 +4,25 @@ import { ScrollView, Text, useColorScheme, View } from "react-native";
 
 import { useChromeInsets } from "@/constants/chrome";
 
-import { JournalRow } from "./JournalRow";
+import { ACCENT } from "../constants";
 import type { JournalEntry } from "../types";
+import { JournalRow } from "./JournalRow";
 
 type Props = {
   entries: JournalEntry[];
-  isLoading: boolean;
+  onTogglePin: (entry: JournalEntry) => void;
+  onTogglePrivate: (entry: JournalEntry) => void;
+  onDelete: (entry: JournalEntry) => void;
+  busyIds: Set<string>;
 };
 
-export function PinnedView({ entries, isLoading }: Props) {
+export function PinnedView({
+  entries,
+  onTogglePin,
+  onTogglePrivate,
+  onDelete,
+  busyIds,
+}: Props) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const fg = isDark ? "#ffffff" : "#111827";
@@ -30,18 +40,41 @@ export function PinnedView({ entries, isLoading }: Props) {
     >
       {entries.length === 0 ? (
         <View style={{ alignItems: "center", paddingVertical: 60, gap: 12 }}>
-          <View style={{
-            width: 56, height: 56, borderRadius: 16,
-            backgroundColor: isDark ? "rgba(59,130,246,0.1)" : "rgba(59,130,246,0.08)",
-            alignItems: "center", justifyContent: "center",
-          }}>
-            <Pin size={28} color="#3b82f6" style={{ opacity: 0.5 }} />
+          <View
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 16,
+              backgroundColor: isDark
+                ? "rgba(59,130,246,0.1)"
+                : "rgba(59,130,246,0.08)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Pin size={28} color={ACCENT} style={{ opacity: 0.5 }} />
           </View>
-          <Text style={{ fontSize: 15, fontWeight: "600", color: fg, textAlign: "center", maxWidth: 240 }}>
+          <Text
+            style={{
+              fontSize: 15,
+              fontWeight: "600",
+              color: fg,
+              textAlign: "center",
+            }}
+          >
             No pinned entries
           </Text>
-          <Text style={{ fontSize: 13, color: muted, textAlign: "center", maxWidth: 260 }}>
-            Pin an entry to see it here. Open an entry and tap the pin icon to pin it.
+          <Text
+            style={{
+              fontSize: 13,
+              color: muted,
+              textAlign: "center",
+              maxWidth: 260,
+              lineHeight: 18,
+            }}
+          >
+            Pin an entry from its action menu, or from the pin toggle in the
+            editor, to keep it here.
           </Text>
         </View>
       ) : (
@@ -49,8 +82,11 @@ export function PinnedView({ entries, isLoading }: Props) {
           <JournalRow
             key={entry.id}
             entry={entry}
+            busy={busyIds.has(entry.id)}
             onPress={() => router.push(`/journal/${entry.id}`)}
-            onDeleted={() => {}}
+            onTogglePin={onTogglePin}
+            onTogglePrivate={onTogglePrivate}
+            onDelete={onDelete}
           />
         ))
       )}

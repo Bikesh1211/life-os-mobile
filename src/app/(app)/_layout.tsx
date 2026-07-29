@@ -113,6 +113,7 @@ export default function AppLayout() {
           <Stack.Screen name="strategy/index" />
           <Stack.Screen name="discipline/index" />
           <Stack.Screen name="feedback/index" />
+          <Stack.Screen name="pages/index" />
           <Stack.Screen name="notes/index" />
           <Stack.Screen name="notes/[id]" />
           <Stack.Screen name="tasks/index" />

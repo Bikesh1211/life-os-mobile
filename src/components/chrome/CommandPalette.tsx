@@ -1,5 +1,8 @@
-import { useMemo, useState, useCallback, useRef, useEffect, type ReactNode } from "react";
+import { useRouter } from "expo-router";
+import { Clock, CornerDownLeft, Search, X } from "lucide-react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  FlatList,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -8,58 +11,19 @@ import {
   TextInput,
   useColorScheme,
   View,
-  FlatList,
 } from "react-native";
-import { useRouter } from "expo-router";
-import { Search } from "lucide-react-native";
 
-import { navigation, type NavGroup } from "@/core/navigation";
+import {
+  AVAILABLE_NAV_ITEMS,
+  type FlatNavItem,
+} from "@/core/navigation/registry";
+import { searchNavItems } from "@/core/navigation/search";
+import { useRecentRoutes } from "@/core/navigation/useRecentRoutes";
 import { useAppShellStore } from "@/core/stores/app-shell-store";
 
-type FlatNavItem = {
-  id: string;
-  label: string;
-  description: string;
-  route: string;
-  icon: (props: { size?: number; color?: string }) => ReactNode;
-  groupLabel: string;
-  parentLabel?: string;
-};
-
-function flattenNav(groups: NavGroup[]): FlatNavItem[] {
-  const result: FlatNavItem[] = [];
-  for (const group of groups) {
-    if (group.label === "Favorites") continue;
-    for (const item of group.items) {
-      if (!item.route) continue;
-      result.push({
-        id: item.featureId,
-        label: item.label,
-        description: item.description || group.label,
-        route: item.route,
-        icon: (props) => <item.icon size={props.size ?? 18} color={props.color} />,
-        groupLabel: group.label,
-      });
-      if (item.children) {
-        for (const child of item.children) {
-          if (!child.route) continue;
-          result.push({
-            id: child.featureId,
-            label: child.label,
-            description: `${item.label} · ${group.label}`,
-            route: child.route,
-            icon: (props) => <child.icon size={props.size ?? 18} color={props.color} />,
-            groupLabel: group.label,
-            parentLabel: item.label,
-          });
-        }
-      }
-    }
-  }
-  return result;
-}
-
-const ALL_ITEMS = flattenNav(navigation);
+type Row =
+  | { kind: "header"; key: string; label: string }
+  | { kind: "item"; key: string; item: FlatNavItem; matches: number[] };
 
 export function CommandPalette() {
   const [query, setQuery] = useState("");
@@ -70,12 +34,12 @@ export function CommandPalette() {
   const closeSpotlight = useAppShellStore((s) => s.closeSpotlight);
   const closeDrawer = useAppShellStore((s) => s.closeDrawer);
   const inputRef = useRef<TextInput>(null);
+  const { recents, remember } = useRecentRoutes();
 
   useEffect(() => {
-    if (spotlightOpen) {
-      const timer = setTimeout(() => inputRef.current?.focus(), 100);
-      return () => clearTimeout(timer);
-    }
+    if (!spotlightOpen) return;
+    const timer = setTimeout(() => inputRef.current?.focus(), 100);
+    return () => clearTimeout(timer);
   }, [spotlightOpen]);
 
   const bg = isDark ? "#14141f" : "#ffffff";
@@ -83,16 +47,48 @@ export function CommandPalette() {
   const muted = isDark ? "#9ca3af" : "#6b7280";
   const hoverBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
   const divider = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+  const accent = "#3b82f6";
+  const highlight = isDark ? "rgba(59,130,246,0.28)" : "rgba(59,130,246,0.18)";
 
-  const filtered = useMemo(() => {
-    if (!query.trim()) return ALL_ITEMS;
-    const q = query.toLowerCase();
-    return ALL_ITEMS.filter(
-      (item) =>
-        item.label.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q),
-    );
-  }, [query]);
+  const rows = useMemo<Row[]>(() => {
+    const trimmed = query.trim();
+
+    if (!trimmed) {
+      // Nothing typed yet: lead with where you have actually been.
+      const recentItems = recents
+        .map((route) => AVAILABLE_NAV_ITEMS.find((i) => i.route === route))
+        .filter((i): i is FlatNavItem => i !== undefined);
+      const recentRoutes = new Set(recentItems.map((i) => i.route));
+      const rest = AVAILABLE_NAV_ITEMS.filter(
+        (i) => !recentRoutes.has(i.route),
+      );
+
+      const out: Row[] = [];
+      if (recentItems.length > 0) {
+        out.push({ kind: "header", key: "h-recent", label: "Recent" });
+        for (const item of recentItems) {
+          out.push({ kind: "item", key: `r-${item.id}`, item, matches: [] });
+        }
+        out.push({ kind: "header", key: "h-all", label: "All pages" });
+      }
+      for (const item of rest) {
+        out.push({ kind: "item", key: item.id, item, matches: [] });
+      }
+      return out;
+    }
+
+    return searchNavItems(AVAILABLE_NAV_ITEMS, trimmed).map((hit) => ({
+      kind: "item" as const,
+      key: hit.item.id,
+      item: hit.item,
+      matches: hit.matches,
+    }));
+  }, [query, recents]);
+
+  const firstItem = useMemo(
+    () => rows.find((row): row is Extract<Row, { kind: "item" }> => row.kind === "item"),
+    [rows],
+  );
 
   const close = useCallback(() => {
     closeSpotlight();
@@ -100,13 +96,16 @@ export function CommandPalette() {
   }, [closeSpotlight]);
 
   const handleSelect = useCallback(
-    (route: string) => {
+    (item: FlatNavItem) => {
+      remember(item.route);
       close();
       closeDrawer();
-      router.navigate(route as never);
+      router.navigate(item.route as never);
     },
-    [close, closeDrawer, router],
+    [close, closeDrawer, router, remember],
   );
+
+  const itemCount = rows.filter((r) => r.kind === "item").length;
 
   return (
     <Modal
@@ -120,6 +119,7 @@ export function CommandPalette() {
         style={{ flex: 1 }}
       >
         <Pressable
+          accessibilityLabel="Dismiss search"
           onPress={close}
           style={{
             flex: 1,
@@ -134,7 +134,7 @@ export function CommandPalette() {
             style={{
               backgroundColor: bg,
               borderRadius: 16,
-              maxHeight: "70%",
+              maxHeight: "72%",
               minHeight: 200,
               overflow: "hidden",
               boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
@@ -155,19 +155,34 @@ export function CommandPalette() {
               <Search size={18} color={muted} />
               <TextInput
                 ref={inputRef}
+                accessibilityLabel="Search pages"
                 value={query}
                 onChangeText={setQuery}
-                placeholder="Search pages..."
+                placeholder="Search pages…"
                 placeholderTextColor={muted}
-                style={{
-                  flex: 1,
-                  fontSize: 16,
-                  color: fg,
-                  padding: 0,
+                returnKeyType="go"
+                autoCapitalize="none"
+                autoCorrect={false}
+                onSubmitEditing={() => {
+                  if (firstItem) handleSelect(firstItem.item);
                 }}
-                selectionColor="#3b82f6"
+                style={{ flex: 1, fontSize: 16, color: fg, padding: 0 }}
+                selectionColor={accent}
               />
+              {query.length > 0 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear search"
+                  onPress={() => setQuery("")}
+                  hitSlop={8}
+                  style={{ padding: 2 }}
+                >
+                  <X size={15} color={muted} />
+                </Pressable>
+              ) : null}
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close search"
                 onPress={close}
                 style={{
                   paddingHorizontal: 8,
@@ -178,86 +193,157 @@ export function CommandPalette() {
                     : "rgba(0,0,0,0.05)",
                 }}
               >
-                <Text
-                  style={{
-                    fontSize: 11,
-                    fontWeight: "600",
-                    color: muted,
-                  }}
-                >
+                <Text style={{ fontSize: 11, fontWeight: "600", color: muted }}>
                   ESC
                 </Text>
               </Pressable>
             </View>
 
-            {filtered.length === 0 ? (
-              <View style={{ padding: 32, alignItems: "center" }}>
-                <Text style={{ fontSize: 14, color: muted }}>
-                  No results found
+            {itemCount === 0 ? (
+              <View style={{ padding: 32, alignItems: "center", gap: 6 }}>
+                <Text style={{ fontSize: 14, color: fg, fontWeight: "600" }}>
+                  No results
+                </Text>
+                <Text
+                  style={{ fontSize: 12, color: muted, textAlign: "center" }}
+                >
+                  Nothing matches “{query.trim()}”.
                 </Text>
               </View>
             ) : (
               <FlatList
-                data={filtered}
-                keyExtractor={(item) => item.id}
+                data={rows}
+                keyExtractor={(row) => row.key}
                 keyboardShouldPersistTaps="handled"
-                style={{ maxHeight: 400 }}
                 contentContainerStyle={{ paddingVertical: 4 }}
-                renderItem={({ item }) => (
-                  <Pressable
-                    onPress={() => handleSelect(item.route)}
-                    style={({ pressed }) => ({
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 12,
-                      paddingHorizontal: 16,
-                      paddingVertical: 10,
-                      backgroundColor: pressed ? hoverBg : "transparent",
-                    })}
-                  >
+                renderItem={({ item: row }) =>
+                  row.kind === "header" ? (
                     <View
                       style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 8,
-                        backgroundColor: isDark
-                          ? "rgba(255,255,255,0.05)"
-                          : "rgba(0,0,0,0.04)",
+                        flexDirection: "row",
                         alignItems: "center",
-                        justifyContent: "center",
+                        gap: 5,
+                        paddingHorizontal: 16,
+                        paddingTop: 12,
+                        paddingBottom: 4,
                       }}
                     >
-                      {item.icon({ size: 16, color: muted })}
-                    </View>
-                    <View style={{ flex: 1, minWidth: 0 }}>
+                      {row.label === "Recent" ? (
+                        <Clock size={11} color={muted} />
+                      ) : null}
                       <Text
-                        numberOfLines={1}
                         style={{
-                          fontSize: 14,
-                          fontWeight: "600",
-                          color: fg,
-                        }}
-                      >
-                        {item.label}
-                      </Text>
-                      <Text
-                        numberOfLines={1}
-                        style={{
-                          fontSize: 11,
+                          fontSize: 10,
+                          fontWeight: "700",
+                          letterSpacing: 1,
+                          textTransform: "uppercase",
                           color: muted,
-                          marginTop: 1,
                         }}
                       >
-                        {item.description}
+                        {row.label}
                       </Text>
                     </View>
-                  </Pressable>
-                )}
+                  ) : (
+                    <ResultRow
+                      item={row.item}
+                      matches={row.matches}
+                      isFirst={firstItem?.key === row.key && query.trim().length > 0}
+                      onPress={() => handleSelect(row.item)}
+                      fg={fg}
+                      muted={muted}
+                      hoverBg={hoverBg}
+                      highlight={highlight}
+                      accent={accent}
+                      isDark={isDark}
+                    />
+                  )
+                }
               />
             )}
           </Pressable>
         </Pressable>
       </KeyboardAvoidingView>
     </Modal>
+  );
+}
+
+function ResultRow({
+  item,
+  matches,
+  isFirst,
+  onPress,
+  fg,
+  muted,
+  hoverBg,
+  highlight,
+  accent,
+  isDark,
+}: {
+  item: FlatNavItem;
+  matches: number[];
+  isFirst: boolean;
+  onPress: () => void;
+  fg: string;
+  muted: string;
+  hoverBg: string;
+  highlight: string;
+  accent: string;
+  isDark: boolean;
+}) {
+  const matchSet = new Set(matches);
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${item.label}. ${item.description}`}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        paddingHorizontal: 16,
+        paddingVertical: 10,
+        backgroundColor: pressed ? hoverBg : "transparent",
+      })}
+    >
+      <View
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: 8,
+          backgroundColor: isDark
+            ? "rgba(255,255,255,0.05)"
+            : "rgba(0,0,0,0.04)",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {item.icon({ size: 16, color: muted })}
+      </View>
+
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: "600", color: fg }}>
+          {matchSet.size === 0
+            ? item.label
+            : item.label.split("").map((char, index) => (
+                <Text
+                  key={`${item.id}-${index}`}
+                  style={
+                    matchSet.has(index)
+                      ? { color: accent, backgroundColor: highlight }
+                      : undefined
+                  }
+                >
+                  {char}
+                </Text>
+              ))}
+        </Text>
+        <Text numberOfLines={1} style={{ fontSize: 11, color: muted, marginTop: 1 }}>
+          {item.description}
+        </Text>
+      </View>
+
+      {isFirst ? <CornerDownLeft size={13} color={muted} /> : null}
+    </Pressable>
   );
 }

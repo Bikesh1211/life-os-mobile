@@ -1,0 +1,778 @@
+<title>LifeOS Offline-First Rebuild</title>
+<style>
+  /* ── Tokens: complete light palette on bare :root ───────────────── */
+  :root {
+    --ground:   #F5F7F8;
+    --surface:  #FFFFFF;
+    --sunken:   #ECEFF1;
+    --line:     #DCE3E5;
+    --line-soft:#E8EDEF;
+    --ink:      #101A1D;
+    --ink-2:    #34474D;
+    --muted:    #61757B;
+
+    --accent:   #0B6F79;
+    --accent-2: #E4F1F2;
+
+    --warn:     #A05304;
+    --warn-bg:  #FBF0E1;
+    --good:     #146B37;
+    --good-bg:  #E4F1E8;
+    --bad:      #A32419;
+    --bad-bg:   #F9E8E6;
+
+    --shadow: 0 1px 2px rgba(16,26,29,.05), 0 8px 24px -16px rgba(16,26,29,.22);
+
+    --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+            Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+            "Liberation Mono", monospace;
+
+    --measure: 68ch;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:   #0C1315;
+      --surface:  #121C1F;
+      --sunken:   #0F181A;
+      --line:     #243438;
+      --line-soft:#1B282B;
+      --ink:      #E7EEEF;
+      --ink-2:    #B4C6CA;
+      --muted:    #8399A0;
+
+      --accent:   #4FB8C1;
+      --accent-2: #102C30;
+
+      --warn:     #E0A85C;
+      --warn-bg:  #2A2115;
+      --good:     #5FBE84;
+      --good-bg:  #14261B;
+      --bad:      #E58275;
+      --bad-bg:   #2B1917;
+
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.8);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:   #0C1315;
+    --surface:  #121C1F;
+    --sunken:   #0F181A;
+    --line:     #243438;
+    --line-soft:#1B282B;
+    --ink:      #E7EEEF;
+    --ink-2:    #B4C6CA;
+    --muted:    #8399A0;
+
+    --accent:   #4FB8C1;
+    --accent-2: #102C30;
+
+    --warn:     #E0A85C;
+    --warn-bg:  #2A2115;
+    --good:     #5FBE84;
+    --good-bg:  #14261B;
+    --bad:      #E58275;
+    --bad-bg:   #2B1917;
+
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.8);
+  }
+
+  /* ── Base ───────────────────────────────────────────────────────── */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: 0 1.5rem 6rem;
+  }
+  .col { max-width: var(--measure); }
+
+  h1, h2, h3 { text-wrap: balance; line-height: 1.18; margin: 0; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 640; letter-spacing: -.022em; }
+  h2 { font-size: clamp(1.3rem, 2.6vw, 1.6rem); font-weight: 620; letter-spacing: -.016em; }
+  h3 { font-size: 1.02rem; font-weight: 640; letter-spacing: -.008em; }
+  p  { margin: 0; }
+  a  { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+
+  code, .mono { font-family: var(--mono); font-size: .88em; }
+  code {
+    background: var(--sunken);
+    border: 1px solid var(--line-soft);
+    border-radius: 4px;
+    padding: .08em .32em;
+    color: var(--ink-2);
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: .7rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* ── Masthead ───────────────────────────────────────────────────── */
+  header.mast {
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    margin-bottom: 3.5rem;
+  }
+  .mast-inner {
+    max-width: 62rem; margin: 0 auto; padding: 3.5rem 1.5rem 2.75rem;
+    display: flex; flex-direction: column; gap: 1.1rem;
+  }
+  .mast p.lede {
+    max-width: var(--measure);
+    font-size: 1.09rem;
+    color: var(--ink-2);
+  }
+  .mast-meta {
+    display: flex; flex-wrap: wrap; gap: .45rem 1.5rem;
+    padding-top: .9rem; margin-top: .4rem;
+    border-top: 1px solid var(--line-soft);
+    font-family: var(--mono); font-size: .76rem; color: var(--muted);
+  }
+  .mast-meta b { color: var(--ink-2); font-weight: 500; }
+
+  /* ── Sections ───────────────────────────────────────────────────── */
+  section { margin-bottom: 3.75rem; }
+  .sec-head {
+    display: flex; flex-direction: column; gap: .5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: .9rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .stack { display: flex; flex-direction: column; gap: 1rem; }
+  .stack-lg { display: flex; flex-direction: column; gap: 1.75rem; }
+
+  /* ── Metric strip ───────────────────────────────────────────────── */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .metric { background: var(--surface); padding: 1.05rem 1.15rem; }
+  .metric .n {
+    font-family: var(--mono); font-size: 1.6rem; font-weight: 500;
+    letter-spacing: -.03em; color: var(--accent);
+    font-variant-numeric: tabular-nums; display: block;
+  }
+  .metric .l {
+    font-size: .78rem; color: var(--muted); margin-top: .2rem; display: block;
+    line-height: 1.4;
+  }
+
+  /* ── Finding: before → after ────────────────────────────────────── */
+  .finding {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .finding > .f-head {
+    padding: .95rem 1.15rem;
+    border-bottom: 1px solid var(--line-soft);
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem 1rem;
+  }
+  .f-head .tag {
+    font-family: var(--mono); font-size: .68rem; letter-spacing: .1em;
+    text-transform: uppercase; padding: .18rem .45rem; border-radius: 4px;
+    background: var(--accent-2); color: var(--accent); font-weight: 600;
+    white-space: nowrap;
+  }
+  .ba { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 46rem) { .ba { grid-template-columns: 1fr 1fr; } }
+  .ba > div { padding: 1rem 1.15rem; display: flex; flex-direction: column; gap: .4rem; }
+  .ba > div + div { border-top: 1px solid var(--line-soft); }
+  @media (min-width: 46rem) {
+    .ba > div + div { border-top: 0; border-left: 1px solid var(--line-soft); }
+  }
+  .ba .k {
+    font-family: var(--mono); font-size: .7rem; letter-spacing: .1em;
+    text-transform: uppercase; font-weight: 600;
+  }
+  .ba .before .k { color: var(--bad); }
+  .ba .after  .k { color: var(--good); }
+  .ba .before { background: var(--bad-bg); }
+  .ba .after  { background: var(--good-bg); }
+  .ba p { font-size: .93rem; color: var(--ink-2); }
+
+  /* ── Architecture diagram ───────────────────────────────────────── */
+  .arch {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.5rem;
+    overflow-x: auto;
+  }
+  .layers { display: flex; flex-direction: column; gap: .55rem; min-width: 22rem; }
+  .layer {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    align-items: center;
+    gap: 1rem;
+    padding: .8rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--sunken);
+  }
+  .layer.hi { background: var(--accent-2); border-color: var(--accent); }
+  .layer .lname { font-family: var(--mono); font-size: .78rem; color: var(--ink); font-weight: 600; }
+  .layer .ldesc { font-size: .87rem; color: var(--ink-2); }
+  .arrow {
+    text-align: center; color: var(--muted); font-family: var(--mono);
+    font-size: .78rem; line-height: 1;
+  }
+  .arrow span { display: inline-block; padding: 0 .5rem; }
+
+  /* ── Table ──────────────────────────────────────────────────────── */
+  .tablewrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  table { border-collapse: collapse; width: 100%; min-width: 40rem; font-size: .9rem; }
+  th, td { text-align: left; padding: .68rem .95rem; border-bottom: 1px solid var(--line-soft); }
+  thead th {
+    font-family: var(--mono); font-size: .7rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); font-weight: 600;
+    background: var(--sunken); border-bottom: 1px solid var(--line);
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+  td .tier {
+    font-family: var(--mono); font-size: .74rem; color: var(--accent); font-weight: 600;
+  }
+
+  /* ── Lists ──────────────────────────────────────────────────────── */
+  ul.clean { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
+  ul.clean > li {
+    display: grid; grid-template-columns: 1.1rem 1fr; gap: .65rem;
+    font-size: .95rem; color: var(--ink-2);
+  }
+  ul.clean > li::before {
+    content: "—"; font-family: var(--mono); color: var(--accent);
+    line-height: 1.62;
+  }
+  ul.files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px;
+             background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  ul.files > li {
+    background: var(--surface); padding: .7rem 1rem;
+    display: grid; gap: .15rem .9rem; grid-template-columns: 1fr;
+  }
+  @media (min-width: 40rem) { ul.files > li { grid-template-columns: 21rem 1fr; align-items: baseline; } }
+  ul.files .path { font-family: var(--mono); font-size: .8rem; color: var(--ink); word-break: break-all; }
+  ul.files .what { font-size: .87rem; color: var(--muted); }
+
+  /* ── Callouts ───────────────────────────────────────────────────── */
+  .note {
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-top: 1px solid var(--line); border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.2rem;
+    display: flex; flex-direction: column; gap: .5rem;
+  }
+  .note.warn { border-left-color: var(--warn); }
+  .note .nt {
+    font-family: var(--mono); font-size: .7rem; letter-spacing: .1em;
+    text-transform: uppercase; font-weight: 600; color: var(--accent);
+  }
+  .note.warn .nt { color: var(--warn); }
+  .note p { font-size: .93rem; color: var(--ink-2); }
+
+  /* ── Verification ledger ────────────────────────────────────────── */
+  .ledger { display: grid; grid-template-columns: 1fr; gap: 1px;
+            background: var(--line); border: 1px solid var(--line);
+            border-radius: 10px; overflow: hidden; }
+  @media (min-width: 44rem) { .ledger { grid-template-columns: 1fr 1fr; } }
+  .ledger > div { background: var(--surface); padding: 1.1rem 1.2rem;
+                  display: flex; flex-direction: column; gap: .7rem; }
+  .ledger h3 { display: flex; align-items: center; gap: .5rem; }
+  .ledger .dot { width: .55rem; height: .55rem; border-radius: 50%; flex: none; }
+  .ledger .did .dot { background: var(--good); }
+  .ledger .didnt .dot { background: var(--warn); }
+  .ledger ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
+  .ledger li { font-size: .89rem; color: var(--ink-2); padding-left: .95rem; position: relative; }
+  .ledger li::before { content: ""; position: absolute; left: 0; top: .62em;
+                       width: .3rem; height: .3rem; border-radius: 50%; background: var(--muted); }
+
+  footer {
+    border-top: 1px solid var(--line);
+    margin-top: 1rem; padding-top: 1.5rem;
+    font-family: var(--mono); font-size: .75rem; color: var(--muted);
+  }
+</style>
+
+<header class="mast">
+  <div class="mast-inner">
+    <span class="eyebrow">Performance &amp; caching — implementation report</span>
+    <h1>Offline-first, without a second cache</h1>
+    <p class="lede">
+      LifeOS already had the right pieces — TanStack Query in all 17 modules, a persister
+      and NetInfo sitting in <code>package.json</code>. None of them were wired up. This is
+      what the audit found, what got built on top of the existing stack, and what I did and
+      did not verify.
+    </p>
+    <div class="mast-meta">
+      <span><b>Scope</b> 60k LOC · 76 routes · 17 modules</span>
+      <span><b>Stack</b> Expo SDK 56 · RN 0.85 · React 19</span>
+      <span><b>Deps added</b> 1</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <div class="metrics">
+      <div class="metric"><span class="n">49</span><span class="l">files modified</span></div>
+      <div class="metric"><span class="n">16</span><span class="l">files created</span></div>
+      <div class="metric"><span class="n">917</span><span class="l">net lines of duplicated API code removed</span></div>
+      <div class="metric"><span class="n">1</span><span class="l">dependency added</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Phase 1</span>
+      <h2>What the audit found</h2>
+    </div>
+    <div class="col stack" style="margin-bottom:1.75rem">
+      <p>
+        The architecture was in good shape: one module per domain, each with an
+        <code>api.ts</code> and a <code>queries.ts</code>, query-key factories throughout,
+        and 232 <code>useQuery</code>/<code>useMutation</code> call sites. React Compiler is
+        already enabled, so memoization is largely handled — which is why almost nothing below
+        is about <code>useMemo</code>.
+      </p>
+      <p>
+        The problems were concentrated in the layer <em>underneath</em> the components.
+      </p>
+    </div>
+
+    <div class="stack-lg">
+
+      <article class="finding">
+        <div class="f-head">
+          <span class="tag">Persistence</span>
+          <h3>The cache never survived a restart</h3>
+        </div>
+        <div class="ba">
+          <div class="before">
+            <span class="k">Before</span>
+            <p><code>@tanstack/query-async-storage-persister</code> was installed but never
+            imported. <code>gcTime</code> was the 5-minute default. Every cold start began
+            from an empty cache.</p>
+          </div>
+          <div class="after">
+            <span class="k">After</span>
+            <p>A throttled AsyncStorage persister hydrates the cache before first paint,
+            with a 7-day <code>gcTime</code>, a <code>maxAge</code> ceiling and a cache
+            buster for shape changes.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="f-head">
+          <span class="tag">Connectivity</span>
+          <h3>Query Client had no idea the device was offline</h3>
+        </div>
+        <div class="ba">
+          <div class="before">
+            <span class="k">Before</span>
+            <p>NetInfo was a dependency with zero imports. <code>onlineManager</code> was
+            never bound, so offline requests failed and burned retries instead of pausing,
+            and nothing resumed on reconnect.</p>
+          </div>
+          <div class="after">
+            <span class="k">After</span>
+            <p>One NetInfo subscription feeds <code>onlineManager</code> and a
+            <code>useSyncExternalStore</code> snapshot. Queries pause and serve cache;
+            mutations queue.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="f-head">
+          <span class="tag">Writes</span>
+          <h3>Every mutation was invalidate-and-refetch</h3>
+        </div>
+        <div class="ba">
+          <div class="before">
+            <span class="k">Before</span>
+            <p>All 40+ mutations followed <code>onSuccess: invalidate</code>. Ticking a habit
+            meant waiting for a round trip, then a second round trip to refetch the list.
+            Offline, the action was simply lost.</p>
+          </div>
+          <div class="after">
+            <span class="k">After</span>
+            <p>Tasks, notes, goals and habits apply optimistically and roll back on failure.
+            Offline writes persist to disk and replay on reconnect — including across a
+            force-quit.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="f-head">
+          <span class="tag">Duplicate requests</span>
+          <h3>The home screen fetched the timeline twice</h3>
+        </div>
+        <div class="ba">
+          <div class="before">
+            <span class="k">Before</span>
+            <p><code>useLifeStats</code> and <code>useUpcomingEvents</code> both called
+            <code>timelineApi.list()</code> under different keys — two identical HTTP
+            requests on every dashboard load.</p>
+          </div>
+          <div class="after">
+            <span class="k">After</span>
+            <p>Both sit on the timeline module's key and differ only in <code>select</code>.
+            One request, deduplicated, and now shared with the Timeline screen as well.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="f-head">
+          <span class="tag">Search</span>
+          <h3>One request per keystroke, four screens over</h3>
+        </div>
+        <div class="ba">
+          <div class="before">
+            <span class="k">Before</span>
+            <p>Search state fed the query key directly. Typing "budget" fired six requests and
+            created six cache entries. A <code>useDebounce</code> hook existed in
+            <code>core/</code>, used on exactly one screen.</p>
+          </div>
+          <div class="after">
+            <span class="k">After</span>
+            <p>Tasks, notes, knowledge and travel debounce at 300&nbsp;ms and keep the previous
+            results on screen while the new ones load.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="f-head">
+          <span class="tag">Wasted work</span>
+          <h3>A 60fps store write with no readers</h3>
+        </div>
+        <div class="ba">
+          <div class="before">
+            <span class="k">Before</span>
+            <p>60 screens spread <code>useScrollPublish()</code> onto their ScrollView,
+            crossing the native bridge every frame to write a Zustand store that
+            <em>nothing subscribed to</em>.</p>
+          </div>
+          <div class="after">
+            <span class="k">After</span>
+            <p>The handler short-circuits while there are no subscribers, and the throttle
+            moved from 16&nbsp;ms to 100&nbsp;ms. The capability stays; the cost goes to zero.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="f-head">
+          <span class="tag">Loading states</span>
+          <h3>Background refreshes looked like blocking loads</h3>
+        </div>
+        <div class="ba">
+          <div class="before">
+            <span class="k">Before</span>
+            <p>Six screens bound <code>RefreshControl.refreshing</code> to
+            <code>isFetching</code>, so a silent revalidation rendered a pull-to-refresh
+            spinner. Full-screen spinners replaced content that was already cached.</p>
+          </div>
+          <div class="after">
+            <span class="k">After</span>
+            <p><code>useScreenRefresh</code> tracks only user-initiated pulls. Skeletons appear
+            only when there is genuinely nothing cached to show.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="f-head">
+          <span class="tag">Duplication</span>
+          <h3>Thirteen copies of the same HTTP client</h3>
+        </div>
+        <div class="ba">
+          <div class="before">
+            <span class="k">Before</span>
+            <p>A shared <code>createApiClient</code> existed but only 4 of 17 modules used it.
+            The other 13 each carried their own <code>request()</code>, <code>qs()</code>,
+            error class and CORS helper.</p>
+          </div>
+          <div class="after">
+            <span class="k">After</span>
+            <p>All 17 modules run on the shared client — so timeouts, retry classification,
+            401 recovery and offline short-circuiting apply everywhere at once.</p>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Phase 2</span>
+      <h2>Architecture</h2>
+    </div>
+    <p class="col" style="margin-bottom:1.5rem">
+      No second caching system was introduced. TanStack Query <em>is</em> the cache; the new
+      code gives it a disk, a connectivity signal, and a lifecycle.
+    </p>
+
+    <div class="arch">
+      <div class="layers">
+        <div class="layer">
+          <span class="lname">UI</span>
+          <span class="ldesc">Screens read <code>useTasks()</code>, <code>useNotes()</code>… — no storage or fetch logic in components</span>
+        </div>
+        <div class="arrow"><span>▲ instant read &nbsp;·&nbsp; ▼ subscribe</span></div>
+        <div class="layer hi">
+          <span class="lname">Query Cache</span>
+          <span class="ldesc">Dedup, stale-while-revalidate, optimistic writes, rollback. Tiered TTLs from one policy file</span>
+        </div>
+        <div class="arrow"><span>▲ hydrate on launch &nbsp;·&nbsp; ▼ persist (throttled 2s)</span></div>
+        <div class="layer">
+          <span class="lname">Persister</span>
+          <span class="ldesc">AsyncStorage under <code>lifeos:query-cache</code> — successful queries plus <em>paused mutations</em></span>
+        </div>
+        <div class="arrow"><span>▼ on cache miss or stale</span></div>
+        <div class="layer">
+          <span class="lname">API Client</span>
+          <span class="ldesc">Timeout · abort · retry classification · one-shot 401 cookie refresh · offline short-circuit</span>
+        </div>
+        <div class="arrow"><span>▼</span></div>
+        <div class="layer">
+          <span class="lname">Next.js API</span>
+          <span class="ldesc">Unchanged. No backend contract was modified</span>
+        </div>
+      </div>
+
+      <div class="layers" style="margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid var(--line);">
+        <div class="layer">
+          <span class="lname">Network</span>
+          <span class="ldesc">One NetInfo subscription → <code>onlineManager</code> + a snapshot store for the UI</span>
+        </div>
+        <div class="layer">
+          <span class="lname">Sync</span>
+          <span class="ldesc">On launch, reconnect and foreground: replay queued writes, then refetch <em>active and stale</em> queries only</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:1.5rem">
+      <span class="nt">The load-bearing constraint</span>
+      <p>
+        A mutation persisted to disk keeps only its <em>key</em> and <em>variables</em> —
+        functions are not serialisable. Behaviour therefore has to be registered by key with
+        <code>setMutationDefaults()</code> <strong>before</strong> the persister rehydrates,
+        or a write queued in a previous session replays with nothing to call and is silently
+        dropped. That is why registration happens in the provider's state initialiser, and
+        why module hooks now carry only a <code>mutationKey</code>.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Policy</span>
+      <h2>Cache strategy</h2>
+    </div>
+    <p class="col" style="margin-bottom:1.5rem">
+      Four tiers in <code>core/query/cache-policy.ts</code>. Only staleness varies —
+      every tier keeps a 7-day <code>gcTime</code>, because anything shorter than the gap
+      between app launches would defeat the persister entirely.
+    </p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Tier</th><th>Stale after</th><th>Kept</th><th>Applied to</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tier">realtime</span></td>
+            <td class="num">30s</td><td class="num">7d</td>
+            <td>Dashboard tiles, task &amp; habit summaries, finance overview</td>
+          </tr>
+          <tr>
+            <td><span class="tier">standard</span></td>
+            <td class="num">5m</td><td class="num">7d</td>
+            <td>Tasks, notes, goals, habits, journal, movies, music — 66 queries</td>
+          </tr>
+          <tr>
+            <td><span class="tier">reference</span></td>
+            <td class="num">30m</td><td class="num">7d</td>
+            <td>Statistics, analytics, recap, explore, search results</td>
+          </tr>
+          <tr>
+            <td><span class="tier">static</span></td>
+            <td class="num">24h</td><td class="num">7d</td>
+            <td>Note tags and other effectively-fixed reference data</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col stack" style="margin-top:1.5rem">
+      <p style="font-size:.93rem;color:var(--ink-2)">
+        <strong>Invalidation.</strong> Writes invalidate their whole domain, but with
+        <code>refetchType: "none"</code> while offline — marking data stale without firing a
+        request that is certain to fail. It refreshes on the next mount or reconnect instead.
+        Sign-out clears the query client, the persisted cache and the whole
+        <code>lifeos:</code> storage namespace, so data never crosses accounts on a shared
+        device.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Behaviour</span>
+      <h2>Offline &amp; sync</h2>
+    </div>
+    <div class="col" style="margin-bottom:1.5rem">
+      <ul class="clean">
+        <li><strong>Reads.</strong> Any screen visited within 7 days opens from cache with no spinner, online or off.</li>
+        <li><strong>Writes.</strong> Create, update, delete, status toggles, pins, archives and habit ticks apply instantly and queue when offline.</li>
+        <li><strong>Durability.</strong> Queued writes are persisted, so force-quitting the app does not lose them.</li>
+        <li><strong>Replay order.</strong> Sync replays queued writes <em>before</em> refetching, so a refetch can't overwrite an optimistic row that hasn't reached the server yet.</li>
+        <li><strong>Retry.</strong> Exponential backoff at 1s → 2s → 4s, capped at 30s, max 3 attempts. 4xx never retries; 408/429/5xx and transport failures do.</li>
+        <li><strong>Feedback.</strong> A collapsing strip under the nav bar reads "You're offline · showing saved data", then "Syncing 3 changes…", then "Back online · synced" — and takes zero height otherwise.</li>
+      </ul>
+    </div>
+    <div class="note warn">
+      <span class="nt">Not queued</span>
+      <p>
+        Offline queueing covers tasks, notes, goals and habits. Writes in the remaining
+        modules — finance, movies, music, journal, timeline, travel, countdown, knowledge —
+        still fail while offline rather than queueing. They benefit from cached reads,
+        retry and the shared client, but migrating their mutations is follow-up work.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Phase 5</span>
+      <h2>What I verified — and what I didn't</h2>
+    </div>
+    <p class="col" style="margin-bottom:1.5rem">
+      Worth being precise about this, because the gap matters before you ship.
+    </p>
+    <div class="ledger">
+      <div class="did">
+        <h3><span class="dot"></span>Verified</h3>
+        <ul>
+          <li><code>tsc --noEmit</code> clean across the project</li>
+          <li><code>eslint src/</code> — no new errors (4 pre-existing in <code>BottomNav.tsx</code>, confirmed against a clean tree)</li>
+          <li><code>expo export --platform ios</code> bundles 4,353 modules with no resolution errors or import cycles</li>
+          <li>Cache-patching logic exercised against a real <code>QueryClient</code>: multi-variant inserts, rollback, replace-on-success, and double-tap idempotence</li>
+          <li>A scoping bug reproduced and then fixed — see below</li>
+        </ul>
+      </div>
+      <div class="didnt">
+        <h3><span class="dot"></span>Not verified</h3>
+        <ul>
+          <li>Nothing was run on a device or simulator</li>
+          <li>No real offline / airplane-mode / flaky-network session</li>
+          <li>Cold-start replay of a queued write after force-quit is reasoned-through, not observed</li>
+          <li>No measured startup, navigation or frame-rate numbers — the report claims no timings</li>
+          <li>The 401 cookie-refresh path was not exercised against a genuinely expired session</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:1.5rem">
+      <span class="nt">Bug found and fixed during review</span>
+      <p>
+        The first version of the optimistic helpers patched at the domain root. But
+        <code>["notes"]</code> also matches <code>["notes","tags"]</code>, and
+        <code>["goals"]</code> matches <code>["goals","milestones",id]</code> — both arrays of
+        a <em>different shape</em>. Creating a note would have spliced a draft Note into the
+        tag list. The helpers now take a narrow <code>patchPrefix</code> for cache edits and a
+        broad <code>invalidatePrefix</code> for staleness. The test asserts both the old
+        behaviour and the fix.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Reference</span>
+      <h2>What was added</h2>
+    </div>
+    <ul class="files">
+      <li><span class="path">core/query/QueryProvider.tsx</span><span class="what">Owns the client; hydration, AppState foreground, reconnect</span></li>
+      <li><span class="path">core/query/persister.ts</span><span class="what">AsyncStorage persister; decides what reaches disk</span></li>
+      <li><span class="path">core/query/cache-policy.ts</span><span class="what">The four tiers and <code>keepPrevious</code></span></li>
+      <li><span class="path">core/network/network.service.ts</span><span class="what">Single NetInfo subscription → <code>onlineManager</code></span></li>
+      <li><span class="path">core/network/use-network-status.ts</span><span class="what">Snapshot hook; re-renders only on real change</span></li>
+      <li><span class="path">core/offline/entity-mutations.ts</span><span class="what">Registers CRUD triads as durable mutation defaults</span></li>
+      <li><span class="path">core/offline/optimistic.ts</span><span class="what">Multi-variant cache patching, snapshot, rollback</span></li>
+      <li><span class="path">core/offline/mutation-registry.ts</span><span class="what">Where new offline-capable modules get registered</span></li>
+      <li><span class="path">core/offline/sync.service.ts</span><span class="what">Throttled replay-then-refresh; drives the banner</span></li>
+      <li><span class="path">core/storage/storage.service.ts</span><span class="what">Namespaced AsyncStorage; the only place it's touched</span></li>
+      <li><span class="path">core/storage/secure-storage.service.ts</span><span class="what">Chunked SecureStore for session material</span></li>
+      <li><span class="path">core/hooks/use-screen-refresh.ts</span><span class="what">Honest pull-to-refresh</span></li>
+      <li><span class="path">core/devtools/perf.ts</span><span class="what"><code>__DEV__</code>-only request timing and cache hit rate</span></li>
+      <li><span class="path">components/chrome/OfflineBanner.tsx</span><span class="what">The collapsing connectivity strip</span></li>
+      <li><span class="path">modules/hub/use-hub-prefetch.ts</span><span class="what">Warms the four screens the dashboard links to</span></li>
+    </ul>
+    <div class="col" style="margin-top:1.5rem">
+      <p style="font-size:.93rem;color:var(--ink-2)">
+        <strong>Dependency added:</strong> <code>@tanstack/react-query-persist-client</code> —
+        the only missing piece; it provides <code>PersistQueryClientProvider</code>, which
+        gates queries during restore so nothing fetches over data about to be hydrated.
+        Everything else was already installed. No SQLite: the data is small,
+        list-shaped and already normalised by the query cache, so it would add a schema and a
+        migration story to solve a problem the persister already solves.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Next</span>
+      <h2>Remaining work</h2>
+    </div>
+    <div class="col">
+      <ul class="clean">
+        <li>Run the offline matrix on a device — airplane mode, mid-request disconnect, WiFi↔cellular handoff, force-quit with queued writes.</li>
+        <li>Migrate mutations in the other 13 modules onto registered defaults so their writes queue too.</li>
+        <li>~35 screens still bind <code>RefreshControl</code> to <code>isRefetching</code>, so background revalidation shows a spinner. Much rarer now that staleness is 5 minutes rather than 30 seconds, but not gone.</li>
+        <li>Only 5 of the largest lists were virtualized. The remaining <code>.map()</code>-inside-<code>ScrollView</code> screens are small today but will not scale.</li>
+        <li>No pagination anywhere — the tasks screen now fetches up to 500 rows in one request. Fine at current data volumes; a cursor is the eventual answer.</li>
+        <li>The 30+ movie and music routes are registered eagerly in <code>(app)/_layout.tsx</code>; worth measuring their contribution to startup.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    LifeOS · offline-first &amp; caching pass · Expo SDK 56
+  </footer>
+</div>

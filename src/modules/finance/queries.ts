@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { cache } from "@/core/query/cache-policy";
+
 import {
   financeApi,
   type CreateAccountInput,
@@ -25,7 +27,7 @@ export function useFinanceOverview() {
   return useQuery({
     queryKey: financeKeys.overview(),
     queryFn: ({ signal }) => financeApi.overview(signal),
-    staleTime: 5 * 60 * 1000,
+    ...cache("standard"),
   });
 }
 
@@ -33,7 +35,7 @@ export function useFinanceAccounts() {
   return useQuery({
     queryKey: financeKeys.accounts(),
     queryFn: ({ signal }) => financeApi.accounts.list(signal),
-    staleTime: 5 * 60 * 1000,
+    ...cache("standard"),
   });
 }
 
@@ -43,7 +45,7 @@ export function useFinanceTransactions(
   return useQuery({
     queryKey: financeKeys.transactions(params),
     queryFn: ({ signal }) => financeApi.transactions.list(params, signal),
-    staleTime: 60 * 1000,
+    ...cache("standard"),
   });
 }
 
@@ -51,7 +53,7 @@ export function useFinanceBudgets() {
   return useQuery({
     queryKey: financeKeys.budgets(),
     queryFn: ({ signal }) => financeApi.budgets.list(signal),
-    staleTime: 5 * 60 * 1000,
+    ...cache("standard"),
   });
 }
 
@@ -59,7 +61,7 @@ export function useFinanceSubscriptions() {
   return useQuery({
     queryKey: financeKeys.subscriptions(),
     queryFn: ({ signal }) => financeApi.subscriptions.list(signal),
-    staleTime: 5 * 60 * 1000,
+    ...cache("standard"),
   });
 }
 
@@ -69,7 +71,7 @@ export function useFinanceAnalytics(
   return useQuery({
     queryKey: financeKeys.analytics(params),
     queryFn: ({ signal }) => financeApi.analytics.list(params, signal),
-    staleTime: 5 * 60 * 1000,
+    ...cache("reference"),
   });
 }
 

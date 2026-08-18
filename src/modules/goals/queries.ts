@@ -1,9 +1,19 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, type QueryClient } from "@tanstack/react-query";
+
+import {
+  entityMutationKeys,
+  registerEntityMutations,
+  registerIdMutation,
+} from "@/core/offline/entity-mutations";
+import { patchLists } from "@/core/offline/optimistic";
+import { cache, keepPrevious } from "@/core/query/cache-policy";
 
 import { goalsApi } from "./api";
 import type {
   CreateGoalInput,
   CreateMilestoneInput,
+  Goal,
+  Milestone,
   UpdateGoalInput,
   UpdateMilestoneInput,
 } from "./types";
@@ -17,11 +27,98 @@ export const goalsKeys = {
     [...goalsKeys.all, "milestones", goalId] as const,
 };
 
+/** Only these caches hold `Goal[]`; the domain root also covers milestones. */
+const goalsListPrefix = [...goalsKeys.all, "list"] as const;
+
+export const goalsMutationKeys = {
+  ...entityMutationKeys("goals"),
+  createMilestone: ["goals", "create-milestone"] as const,
+  updateMilestone: ["goals", "update-milestone"] as const,
+  deleteMilestone: ["goals", "delete-milestone"] as const,
+};
+
+function draftGoal(input: CreateGoalInput, tempId: string): Goal {
+  const now = new Date().toISOString();
+  return {
+    id: tempId,
+    userId: "",
+    title: input.title,
+    description: input.description ?? null,
+    type: input.type ?? "short-term",
+    status: input.status ?? "draft",
+    progress: input.progress ?? 0,
+    deadline: input.deadline ?? null,
+    category: input.category ?? null,
+    startDate: null,
+    completionDate: null,
+    linkedEntityType: null,
+    linkedEntityId: null,
+    aiSuggested: false,
+    reward: null,
+    createdAt: now,
+    updatedAt: now,
+    deletedAt: null,
+  };
+}
+
+export function registerGoalMutations(queryClient: QueryClient): void {
+  registerEntityMutations<Goal, CreateGoalInput, UpdateGoalInput>(queryClient, {
+    domain: "goals",
+    // Narrow: `["goals"]` also covers `["goals","milestones",id]`, which is
+    // an array of Milestones — a draft Goal must never be spliced into it.
+    patchPrefix: goalsListPrefix,
+    invalidatePrefix: goalsKeys.all,
+    api: {
+      create: (input) => goalsApi.create(input),
+      update: (id, data) => goalsApi.update(id, data),
+      remove: (id) => goalsApi.remove(id),
+    },
+    draft: draftGoal,
+  });
+
+  registerIdMutation<{ goalId: string; data: CreateMilestoneInput }>(
+    queryClient,
+    {
+      key: goalsMutationKeys.createMilestone,
+      invalidatePrefix: goalsKeys.all,
+      mutationFn: ({ goalId, data }) => goalsApi.createMilestone(goalId, data),
+    },
+  );
+
+  registerIdMutation<{
+    goalId: string;
+    milestoneId: string;
+    data: UpdateMilestoneInput;
+  }>(queryClient, {
+    key: goalsMutationKeys.updateMilestone,
+    invalidatePrefix: goalsKeys.all,
+    mutationFn: ({ goalId, milestoneId, data }) =>
+      goalsApi.updateMilestone(goalId, milestoneId, data),
+    // Ticking a milestone is the one action here worth showing instantly.
+    optimistic: ({ goalId, milestoneId, data }) =>
+      patchLists<Milestone>(queryClient, goalsKeys.milestones(goalId), (items) =>
+        items.map((m) => (m.id === milestoneId ? { ...m, ...data } : m)),
+      ),
+  });
+
+  registerIdMutation<{ goalId: string; milestoneId: string }>(queryClient, {
+    key: goalsMutationKeys.deleteMilestone,
+    invalidatePrefix: goalsKeys.all,
+    mutationFn: ({ goalId, milestoneId }) =>
+      goalsApi.deleteMilestone(goalId, milestoneId),
+    optimistic: ({ goalId, milestoneId }) =>
+      patchLists<Milestone>(queryClient, goalsKeys.milestones(goalId), (items) =>
+        items.filter((m) => m.id !== milestoneId),
+      ),
+  });
+}
+
 export function useGoals(params: { status?: string; type?: string } = {}) {
   return useQuery({
     queryKey: goalsKeys.list(params),
     queryFn: ({ signal }) => goalsApi.list(params, signal),
-    staleTime: 30_000,
+    ...cache("standard"),
+    ...keepPrevious(),
   });
 }
 
@@ -33,94 +130,46 @@ export function useGoalMilestones(goalId: string | null) {
     queryFn: ({ signal }) =>
       goalId ? goalsApi.listMilestones(goalId, signal) : Promise.resolve([]),
     enabled: goalId !== null,
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
-function useInvalidateGoals() {
-  const queryClient = useQueryClient();
-  return () => {
-    queryClient.invalidateQueries({ queryKey: goalsKeys.all });
-  };
-}
-
 export function useCreateGoal() {
-  const invalidate = useInvalidateGoals();
-  return useMutation({
-    mutationFn: (data: CreateGoalInput) => goalsApi.create(data),
-    onSuccess: invalidate,
+  return useMutation<Goal, Error, CreateGoalInput>({
+    mutationKey: goalsMutationKeys.create,
   });
 }
 
 export function useUpdateGoal() {
-  const invalidate = useInvalidateGoals();
-  return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateGoalInput }) =>
-      goalsApi.update(id, data),
-    onSuccess: invalidate,
+  return useMutation<Goal, Error, { id: string; data: UpdateGoalInput }>({
+    mutationKey: goalsMutationKeys.update,
   });
 }
 
 export function useDeleteGoal() {
-  const invalidate = useInvalidateGoals();
-  return useMutation({
-    mutationFn: (id: string) => goalsApi.remove(id),
-    onSuccess: invalidate,
+  return useMutation<void, Error, string>({
+    mutationKey: goalsMutationKeys.remove,
   });
 }
 
 export function useCreateMilestone() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      goalId,
-      data,
-    }: {
-      goalId: string;
-      data: CreateMilestoneInput;
-    }) => goalsApi.createMilestone(goalId, data),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: goalsKeys.milestones(variables.goalId),
-      });
-    },
+  return useMutation<unknown, Error, { goalId: string; data: CreateMilestoneInput }>({
+    mutationKey: goalsMutationKeys.createMilestone,
   });
 }
 
 export function useUpdateMilestone() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      goalId,
-      milestoneId,
-      data,
-    }: {
-      goalId: string;
-      milestoneId: string;
-      data: UpdateMilestoneInput;
-    }) => goalsApi.updateMilestone(goalId, milestoneId, data),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: goalsKeys.milestones(variables.goalId),
-      });
-    },
+  return useMutation<
+    unknown,
+    Error,
+    { goalId: string; milestoneId: string; data: UpdateMilestoneInput }
+  >({
+    mutationKey: goalsMutationKeys.updateMilestone,
   });
 }
 
 export function useDeleteMilestone() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      goalId,
-      milestoneId,
-    }: {
-      goalId: string;
-      milestoneId: string;
-    }) => goalsApi.deleteMilestone(goalId, milestoneId),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: goalsKeys.milestones(variables.goalId),
-      });
-    },
+  return useMutation<unknown, Error, { goalId: string; milestoneId: string }>({
+    mutationKey: goalsMutationKeys.deleteMilestone,
   });
 }

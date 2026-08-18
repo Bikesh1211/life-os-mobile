@@ -2,6 +2,7 @@ import { Plus, Plane } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
+  FlatList,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -12,6 +13,8 @@ import {
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
+import { useDebounce } from "@/core/hooks/use-debounce";
+import { useScreenRefresh } from "@/core/hooks/use-screen-refresh";
 
 import { StatusFilterBar } from "@/modules/travel/components/StatusFilterBar";
 import { TripRow } from "@/modules/travel/components/TripRow";
@@ -19,6 +22,7 @@ import { TripSheet } from "@/modules/travel/components/TripSheet";
 import { SearchBar } from "@/modules/notes/components/SearchBar";
 
 import {
+  tripsKeys,
   useCreateTrip,
   useDeleteTrip,
   useTrips,
@@ -45,15 +49,20 @@ export default function TravelScreen() {
   const [createOpen, setCreateOpen] = useState(false);
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
 
-  const trimmedSearch = search.trim();
+  // Debounced so typing does not fire one request (and one cache entry) per key.
+  const trimmedSearch = useDebounce(search.trim(), 300);
 
-  const list = useTrips({
+  const listParams = {
     search: trimmedSearch || undefined,
     status: statusFilter === "all" ? undefined : statusFilter,
     sortBy: "startDate",
     sortOrder: "asc",
     limit: 100,
-  });
+  } as const;
+  const list = useTrips(listParams);
+  const { refreshing, onRefresh } = useScreenRefresh([
+    tripsKeys.list(listParams),
+  ]);
   const create = useCreateTrip();
   const update = useUpdateTrip();
   const remove = useDeleteTrip();
@@ -137,7 +146,8 @@ export default function TravelScreen() {
     [editingTrip, update],
   );
 
-  const empty = !list.isLoading && trips.length === 0;
+  const showSkeleton = list.isLoading && trips.length === 0;
+  const empty = !showSkeleton && trips.length === 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
@@ -192,7 +202,7 @@ export default function TravelScreen() {
 
       <StatusFilterBar value={statusFilter} onChange={setStatusFilter} />
 
-      {list.isLoading ? (
+      {showSkeleton ? (
         <View
           style={{
             flex: 1,
@@ -258,7 +268,18 @@ export default function TravelScreen() {
           </Text>
         </ScrollView>
       ) : (
-        <ScrollView
+        <FlatList
+          data={trips}
+          keyExtractor={(trip) => trip.id}
+          renderItem={({ item }) => (
+            <TripRow
+              trip={item}
+              onPress={() => handleEdit(item)}
+              onDeleted={handleDeleted}
+              deleting={deletingIds.has(item.id)}
+              onDeleteStart={handleDeleteStart}
+            />
+          )}
           contentContainerStyle={{
             padding: 16,
             paddingBottom: contentBottom + 24,
@@ -266,24 +287,17 @@ export default function TravelScreen() {
           }}
           refreshControl={
             <RefreshControl
-              refreshing={list.isFetching}
-              onRefresh={() => list.refetch()}
+              refreshing={refreshing}
+              onRefresh={onRefresh}
               tintColor={accent}
             />
           }
+          initialNumToRender={8}
+          maxToRenderPerBatch={8}
+          windowSize={7}
+          removeClippedSubviews
           {...scroll}
-        >
-          {trips.map((trip) => (
-            <TripRow
-              key={trip.id}
-              trip={trip}
-              onPress={() => handleEdit(trip)}
-              onDeleted={handleDeleted}
-              deleting={deletingIds.has(trip.id)}
-              onDeleteStart={handleDeleteStart}
-            />
-          ))}
-        </ScrollView>
+        />
       )}
 
       <TripSheet

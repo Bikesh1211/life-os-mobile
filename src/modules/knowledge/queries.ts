@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { cache } from "@/core/query/cache-policy";
+
 import { knowledgeApi } from "./api";
 import type {
   CreateKnowledgeInput,
@@ -18,7 +20,7 @@ export function useKnowledgeEntries(params: KnowledgeListParams = {}) {
   return useQuery({
     queryKey: knowledgeKeys.list(params),
     queryFn: ({ signal }) => knowledgeApi.list(params, signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -28,7 +30,7 @@ export function useKnowledgeEntry(id: string | null) {
     queryFn: ({ signal }) =>
       id ? knowledgeApi.get(id, signal) : Promise.resolve(null),
     enabled: id !== null,
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 

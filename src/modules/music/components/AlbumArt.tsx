@@ -46,6 +46,9 @@ export function AlbumArt({
           style={{ width: "100%", height: "100%" }}
           contentFit="cover"
           accessibilityLabel={`${title} album art`}
+          cachePolicy="memory-disk"
+          recyclingKey={url}
+          transition={150}
         />
       ) : (
         <Music size={dims.width * 0.4} color={fallbackIcon} />

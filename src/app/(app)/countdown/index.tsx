@@ -13,6 +13,7 @@ import {
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
+import { useScreenRefresh } from "@/core/hooks/use-screen-refresh";
 
 import { CountdownActionSheet } from "@/modules/countdown/components/CountdownActionSheet";
 import { CountdownCard } from "@/modules/countdown/components/CountdownCard";
@@ -21,6 +22,7 @@ import { FilterBar } from "@/modules/countdown/components/FilterBar";
 import { ACCENT } from "@/modules/countdown/constants";
 import { useCountdownTick } from "@/modules/countdown/hooks/useCountdownTick";
 import {
+  countdownKeys,
   useCountdownEvents,
   useCreateCountdownEvent,
   useDeleteCountdownEvent,
@@ -91,6 +93,7 @@ export default function CountdownScreen() {
   // One unfiltered fetch backs every tab, so the chip counts stay accurate and
   // switching tabs never triggers a refetch.
   const list = useCountdownEvents();
+  const { refreshing, onRefresh } = useScreenRefresh([countdownKeys.all]);
   const create = useCreateCountdownEvent();
   const update = useUpdateCountdownEvent();
   const remove = useDeleteCountdownEvent();
@@ -260,8 +263,8 @@ export default function CountdownScreen() {
           }}
           refreshControl={
             <RefreshControl
-              refreshing={list.isFetching}
-              onRefresh={() => list.refetch()}
+              refreshing={refreshing}
+              onRefresh={onRefresh}
               tintColor={ACCENT}
             />
           }
@@ -317,8 +320,8 @@ export default function CountdownScreen() {
           }}
           refreshControl={
             <RefreshControl
-              refreshing={list.isFetching}
-              onRefresh={() => list.refetch()}
+              refreshing={refreshing}
+              onRefresh={onRefresh}
               tintColor={ACCENT}
             />
           }

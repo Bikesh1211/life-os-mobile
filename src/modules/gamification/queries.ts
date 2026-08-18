@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { cache } from "@/core/query/cache-policy";
+
 import { gamificationApi } from "./api";
 
 export const gamificationKeys = {
@@ -16,7 +18,7 @@ export function useGamificationProfile() {
   return useQuery({
     queryKey: gamificationKeys.profile(),
     queryFn: ({ signal }) => gamificationApi.profile(signal),
-    staleTime: 60_000,
+    ...cache("standard"),
   });
 }
 
@@ -24,7 +26,7 @@ export function useAchievements() {
   return useQuery({
     queryKey: gamificationKeys.achievements(),
     queryFn: ({ signal }) => gamificationApi.achievements(signal),
-    staleTime: 60_000,
+    ...cache("standard"),
   });
 }
 
@@ -32,7 +34,7 @@ export function useBadges() {
   return useQuery({
     queryKey: gamificationKeys.badges(),
     queryFn: ({ signal }) => gamificationApi.badges(signal),
-    staleTime: 60_000,
+    ...cache("standard"),
   });
 }
 
@@ -40,7 +42,7 @@ export function useChallenges() {
   return useQuery({
     queryKey: gamificationKeys.challenges(),
     queryFn: ({ signal }) => gamificationApi.challenges(signal),
-    staleTime: 60_000,
+    ...cache("standard"),
   });
 }
 
@@ -48,7 +50,7 @@ export function useXpHistory(limit = 100) {
   return useQuery({
     queryKey: gamificationKeys.history(limit),
     queryFn: ({ signal }) => gamificationApi.history(limit, signal),
-    staleTime: 60_000,
+    ...cache("standard"),
   });
 }
 

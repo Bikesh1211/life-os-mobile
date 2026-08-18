@@ -4,6 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  FlatList,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -14,6 +15,8 @@ import {
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
+import { useDebounce } from "@/core/hooks/use-debounce";
+import { useScreenRefresh } from "@/core/hooks/use-screen-refresh";
 
 import { PriorityPicker } from "@/modules/tasks/components/PriorityPicker";
 import { SearchBar } from "@/modules/notes/components/SearchBar";
@@ -22,6 +25,7 @@ import { TaskRow } from "@/modules/tasks/components/TaskRow";
 import { TaskSheet } from "@/modules/tasks/components/TaskSheet";
 
 import {
+  tasksKeys,
   useCreateTask,
   useDeleteTask,
   useTasks,
@@ -29,6 +33,9 @@ import {
   useUpdateTask,
 } from "@/modules/tasks/queries";
 import type { Task, TaskPriority, TaskVisibleStatus } from "@/modules/tasks/types";
+
+/** One page covers the realistic ceiling for an active task list. */
+const TASK_PAGE_SIZE = 500;
 
 type StatusFilter = "all" | TaskVisibleStatus;
 
@@ -57,59 +64,69 @@ export default function TasksScreen() {
     if (focusMode) setStatusFilter("todo");
   }, [focusMode]);
 
-  const trimmedSearch = search.trim();
+  // Typing used to issue one request per keystroke, each with its own cache
+  // entry; the search term only reaches the query once the user pauses.
+  const trimmedSearch = useDebounce(search.trim(), 300);
 
-  const list = useTasks({
-    search: trimmedSearch || undefined,
-    status: statusFilter === "all" ? undefined : statusFilter,
-    priority: priorityFilter === "all" ? undefined : priorityFilter,
-    sortBy: "dueDate",
-    sortOrder: "asc",
-    limit: 100,
-  });
-  const countsList = useTasks({
+  // A single unfiltered-by-status fetch serves both the visible rows and the
+  // tab counts. Two overlapping requests used to run here, and switching a
+  // status tab meant waiting on the network for data the app already had —
+  // status is now applied client-side and switches instantly.
+  const listParams = {
     search: trimmedSearch || undefined,
     priority: priorityFilter === "all" ? undefined : priorityFilter,
     sortBy: "dueDate",
     sortOrder: "asc",
-    limit: 500,
-  });
+    limit: TASK_PAGE_SIZE,
+  } as const;
+  const list = useTasks(listParams);
+
+  const { refreshing, onRefresh } = useScreenRefresh([
+    tasksKeys.list(listParams),
+  ]);
+
   const create = useCreateTask();
   const update = useUpdateTask();
   const remove = useDeleteTask();
   const toggle = useToggleTaskStatus();
 
+  const allTasks = useMemo(() => list.data ?? [], [list.data]);
+
+  const tasks = useMemo(
+    () =>
+      statusFilter === "all"
+        ? allTasks
+        : allTasks.filter((t) => t.status === statusFilter),
+    [allTasks, statusFilter],
+  );
+
   const focusStats = useMemo(() => {
     const today = dayjs().startOf("day");
     let todayCount = 0;
     let overdueCount = 0;
-    const items = list.data ?? [];
-    for (const t of items) {
+    for (const t of tasks) {
       if (!t.dueDate) continue;
       const d = dayjs(t.dueDate);
       if (d.isBefore(today, "day")) overdueCount += 1;
       else if (d.isSame(today, "day")) todayCount += 1;
     }
     return { todayCount, overdueCount };
-  }, [list.data]);
+  }, [tasks]);
 
   const statusCounts = useMemo(() => {
-    const items = countsList.data ?? [];
     const counts: Record<"all" | TaskVisibleStatus, number> = {
-      all: items.length,
+      all: allTasks.length,
       todo: 0,
       in_progress: 0,
       done: 0,
     };
-    for (const t of items) {
+    for (const t of allTasks) {
       if (t.status === "todo" || t.status === "in_progress" || t.status === "done") {
         counts[t.status] += 1;
       }
     }
     return counts;
-  }, [countsList.data]);
-
-  const tasks = list.data ?? [];
+  }, [allTasks]);
 
   const handleEdit = useCallback((task: Task) => {
     setEditingTask(task);
@@ -207,8 +224,35 @@ export default function TasksScreen() {
     [editingTask, update],
   );
 
-  const empty = !list.isLoading && tasks.length === 0;
+  // `isLoading` is true only when there is nothing cached to show. With a
+  // hydrated cache a revisit skips the spinner entirely and renders rows.
+  const showSkeleton = list.isLoading && allTasks.length === 0;
+  const empty = !showSkeleton && tasks.length === 0;
   const trimmedSearch2 = trimmedSearch;
+
+  const renderTask = useCallback(
+    ({ item }: { item: Task }) => (
+      <TaskRow
+        task={item}
+        onPress={() => handleEdit(item)}
+        onToggleStatus={handleToggleStatus}
+        onDeleted={handleDeleted}
+        deleting={deletingIds.has(item.id)}
+        onDeleteStart={handleDeleteStart}
+        toggling={togglingIds.has(item.id)}
+      />
+    ),
+    [
+      handleEdit,
+      handleToggleStatus,
+      handleDeleted,
+      handleDeleteStart,
+      deletingIds,
+      togglingIds,
+    ],
+  );
+
+  const keyExtractor = useCallback((item: Task) => item.id, []);
 
   return (
     <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
@@ -400,7 +444,7 @@ export default function TasksScreen() {
         </ScrollView>
       </View>
 
-      {list.isLoading ? (
+      {showSkeleton ? (
         <View
           style={{
             flex: 1,
@@ -466,7 +510,10 @@ export default function TasksScreen() {
           </Text>
         </ScrollView>
       ) : (
-        <ScrollView
+        <FlatList
+          data={tasks}
+          renderItem={renderTask}
+          keyExtractor={keyExtractor}
           contentContainerStyle={{
             padding: 16,
             paddingBottom: contentBottom + 24,
@@ -474,26 +521,20 @@ export default function TasksScreen() {
           }}
           refreshControl={
             <RefreshControl
-              refreshing={list.isFetching}
-              onRefresh={() => list.refetch()}
+              refreshing={refreshing}
+              onRefresh={onRefresh}
               tintColor="#3b82f6"
             />
           }
+          // Rows vary in height (description, due date, tags), so no
+          // getItemLayout — these bounds were picked to fill a phone screen on
+          // first paint while keeping the retained window small.
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={7}
+          removeClippedSubviews
           {...scroll}
-        >
-          {tasks.map((task) => (
-            <TaskRow
-              key={task.id}
-              task={task}
-              onPress={() => handleEdit(task)}
-              onToggleStatus={handleToggleStatus}
-              onDeleted={handleDeleted}
-              deleting={deletingIds.has(task.id)}
-              onDeleteStart={handleDeleteStart}
-              toggling={togglingIds.has(task.id)}
-            />
-          ))}
-        </ScrollView>
+        />
       )}
 
       <TaskSheet

@@ -1,7 +1,4 @@
-import { Platform } from "react-native";
-
-import { getAuthCookieHeader } from "@/core/auth/cookie";
-import { Env } from "@/core/config/env";
+import { createApiClient, qs } from "@/core/api/client";
 
 import type { Goal } from "@/modules/goals/types";
 import type {
@@ -50,63 +47,7 @@ export type FinanceOverviewResponse = {
   };
 };
 
-export class HubApiError extends Error {
-  constructor(
-    message: string,
-    public status: number,
-  ) {
-    super(message);
-    this.name = "HubApiError";
-  }
-}
-
-function describeNetworkError(err: unknown): HubApiError {
-  if (Platform.OS === "web" && err instanceof TypeError) {
-    const origin =
-      typeof window !== "undefined" ? window.location.origin : "this origin";
-    return new HubApiError(
-      `Request blocked before reaching ${Env.apiBaseUrl}. On web this is almost always CORS — the API must respond with Access-Control-Allow-Origin for ${origin}.`,
-      0,
-    );
-  }
-  return new HubApiError(
-    err instanceof Error ? err.message : "Network error",
-    0,
-  );
-}
-
-async function request<T>(
-  path: string,
-  options: { signal?: AbortSignal } = {},
-): Promise<T> {
-  const cookie = await getAuthCookieHeader();
-  const url = `${Env.apiBaseUrl}${path}`;
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      method: "GET",
-      headers: { Cookie: cookie },
-      signal: options.signal,
-    });
-  } catch (err) {
-    throw describeNetworkError(err);
-  }
-  if (!res.ok) {
-    const text = await res.text().catch(() => res.statusText);
-    throw new HubApiError(text || res.statusText, res.status);
-  }
-  return (await res.json()) as T;
-}
-
-function qs(params: Record<string, string | number | undefined>): string {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === "") continue;
-    search.set(key, String(value));
-  }
-  const out = search.toString();
-  return out ? `?${out}` : "";
-}
+const request = createApiClient("hub");
 
 export const hubApi = {
   taskSummary: (signal?: AbortSignal) =>

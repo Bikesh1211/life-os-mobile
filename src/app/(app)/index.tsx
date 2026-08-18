@@ -1,4 +1,3 @@
-import { useCallback } from "react";
 import {
   RefreshControl,
   ScrollView,
@@ -20,18 +19,8 @@ import { LatestActivityList } from "@/components/hub/LatestActivityList";
 import { HUB_SPACING, useHubPalette } from "@/components/hub/theme";
 import { useChromeInsets } from "@/constants/chrome";
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
-import {
-  useFinanceOverview,
-  useHabitSummary,
-  useLifeStats,
-  useNearestCountdown,
-  useNoteStats,
-  useOpenGoals,
-  useRecentTasks,
-  useStoryCards,
-  useTaskSummary,
-  useUpcomingEvents,
-} from "@/modules/hub/queries";
+import { useScreenRefresh } from "@/core/hooks/use-screen-refresh";
+import { useHubPrefetch } from "@/modules/hub/use-hub-prefetch";
 
 export default function Home() {
   const palette = useHubPalette();
@@ -39,41 +28,12 @@ export default function Home() {
   const { contentBottom } = useChromeInsets();
   const scrollHandlers = useScrollPublish();
 
-  const tasks = useTaskSummary();
-  const habits = useHabitSummary();
-  const goals = useOpenGoals();
-  const finance = useFinanceOverview();
-  const recent = useRecentTasks();
-  const story = useStoryCards(3);
-  const countdown = useNearestCountdown();
-  const notes = useNoteStats();
-  const lifeStats = useLifeStats();
-  const upcoming = useUpcomingEvents(5);
+  // Each widget below subscribes to the data it needs; React Query
+  // deduplicates those into one request per endpoint, so the screen no longer
+  // needs to hold ten query handles just to drive a refresh control.
+  const { refreshing, onRefresh } = useScreenRefresh();
 
-  const onRefresh = useCallback(() => {
-    void tasks.refetch();
-    void habits.refetch();
-    void goals.refetch();
-    void finance.refetch();
-    void recent.refetch();
-    void story.refetch();
-    void countdown.refetch();
-    void notes.refetch();
-    void lifeStats.refetch();
-    void upcoming.refetch();
-  }, [tasks, habits, goals, finance, recent, story, countdown, notes, lifeStats, upcoming]);
-
-  const isAnyRefreshing =
-    tasks.isRefetching ||
-    habits.isRefetching ||
-    goals.isRefetching ||
-    finance.isRefetching ||
-    recent.isRefetching ||
-    story.isRefetching ||
-    countdown.isRefetching ||
-    notes.isRefetching ||
-    lifeStats.isRefetching ||
-    upcoming.isRefetching;
+  useHubPrefetch();
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
@@ -86,7 +46,7 @@ export default function Home() {
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
-            refreshing={isAnyRefreshing}
+            refreshing={refreshing}
             onRefresh={onRefresh}
             tintColor={palette.accent}
           />

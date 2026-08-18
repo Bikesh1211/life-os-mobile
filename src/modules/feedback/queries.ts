@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { cache } from "@/core/query/cache-policy";
+
 import { feedbackApi } from "./api";
 import type { SubmitFeedbackInput } from "./types";
 
@@ -13,7 +15,7 @@ export function useFeedbackEntries(limit = 50, offset = 0) {
   return useQuery({
     queryKey: feedbackKeys.list(limit, offset),
     queryFn: ({ signal }) => feedbackApi.list(limit, offset, signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 

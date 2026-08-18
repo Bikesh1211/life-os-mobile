@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { cache } from "@/core/query/cache-policy";
+
 import { musicApi } from "./api";
 
 export const musicKeys = {
@@ -34,7 +36,7 @@ export function useMusicDashboard() {
   return useQuery({
     queryKey: musicKeys.dashboard(),
     queryFn: ({ signal }) => musicApi.dashboard(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -43,7 +45,7 @@ export function useMusicSearch(query: string) {
     queryKey: musicKeys.search(query),
     queryFn: ({ signal }) => musicApi.search(query, signal),
     enabled: query.length >= 2,
-    staleTime: 30_000,
+    ...cache("reference"),
   });
 }
 
@@ -51,7 +53,7 @@ export function useMusicExplore() {
   return useQuery({
     queryKey: musicKeys.explore(),
     queryFn: ({ signal }) => musicApi.explore(signal),
-    staleTime: 60_000,
+    ...cache("reference"),
   });
 }
 
@@ -59,7 +61,7 @@ export function useMusicOnThisDay() {
   return useQuery({
     queryKey: musicKeys.onThisDay(),
     queryFn: ({ signal }) => musicApi.onThisDay(signal),
-    staleTime: 60_000,
+    ...cache("reference"),
   });
 }
 
@@ -67,7 +69,7 @@ export function useMusicRecap() {
   return useQuery({
     queryKey: musicKeys.recap(),
     queryFn: ({ signal }) => musicApi.recap(signal),
-    staleTime: 60_000,
+    ...cache("reference"),
   });
 }
 
@@ -75,7 +77,7 @@ export function useMusicTracks() {
   return useQuery({
     queryKey: musicKeys.tracks(),
     queryFn: ({ signal }) => musicApi.listTracks(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -83,7 +85,7 @@ export function useMusicAlbums() {
   return useQuery({
     queryKey: musicKeys.albums(),
     queryFn: ({ signal }) => musicApi.listAlbums(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -91,7 +93,7 @@ export function useMusicArtists() {
   return useQuery({
     queryKey: musicKeys.artists(),
     queryFn: ({ signal }) => musicApi.listArtists(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -99,7 +101,7 @@ export function useMusicMemories() {
   return useQuery({
     queryKey: musicKeys.memories(),
     queryFn: ({ signal }) => musicApi.listMemories(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -132,7 +134,7 @@ export function useMusicJournal() {
   return useQuery({
     queryKey: musicKeys.journal(),
     queryFn: ({ signal }) => musicApi.listJournal(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -165,7 +167,7 @@ export function useMusicMood() {
   return useQuery({
     queryKey: musicKeys.mood(),
     queryFn: ({ signal }) => musicApi.listMood(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -189,7 +191,7 @@ export function useMusicFavorites() {
   return useQuery({
     queryKey: musicKeys.favorites(),
     queryFn: ({ signal }) => musicApi.listFavorites(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -214,7 +216,7 @@ export function useMusicRatings() {
   return useQuery({
     queryKey: musicKeys.ratings(),
     queryFn: ({ signal }) => musicApi.listRatings(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -247,7 +249,7 @@ export function useMusicCollections() {
   return useQuery({
     queryKey: musicKeys.collections(),
     queryFn: ({ signal }) => musicApi.listCollections(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -296,7 +298,7 @@ export function useMusicHistory(limit?: number) {
   return useQuery({
     queryKey: musicKeys.history(limit),
     queryFn: ({ signal }) => musicApi.listHistory(limit, signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -312,7 +314,7 @@ export function useMusicLibrary() {
   return useQuery({
     queryKey: musicKeys.library(),
     queryFn: ({ signal }) => musicApi.listLibrary(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -336,7 +338,7 @@ export function useMusicNotes() {
   return useQuery({
     queryKey: musicKeys.notes(),
     queryFn: ({ signal }) => musicApi.listNotes(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -369,7 +371,7 @@ export function useMusicGoals() {
   return useQuery({
     queryKey: musicKeys.goals(),
     queryFn: ({ signal }) => musicApi.listGoals(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -393,6 +395,6 @@ export function useMusicStatistics() {
   return useQuery({
     queryKey: musicKeys.statistics(),
     queryFn: ({ signal }) => musicApi.statistics(signal),
-    staleTime: 60_000,
+    ...cache("reference"),
   });
 }

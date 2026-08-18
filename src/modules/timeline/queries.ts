@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { cache } from "@/core/query/cache-policy";
+
 import { timelineApi } from "./api";
 import type {
   CreateTimelineEventInput,
@@ -19,7 +21,7 @@ export function useTimelineEvents() {
   return useQuery({
     queryKey: timelineKeys.events(),
     queryFn: ({ signal }) => timelineApi.list(signal),
-    staleTime: 60 * 1000,
+    ...cache("standard"),
   });
 }
 
@@ -29,7 +31,7 @@ export function useTimelineStory(params: StoryQueryParams | null) {
     queryFn: ({ signal }) =>
       params ? timelineApi.story(params, signal) : Promise.resolve([]),
     enabled: params !== null,
-    staleTime: 60 * 1000,
+    ...cache("standard"),
   });
 }
 

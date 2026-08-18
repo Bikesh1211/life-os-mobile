@@ -49,6 +49,14 @@ export function MoviePoster({
           style={{ width: "100%", height: "100%" }}
           contentFit="cover"
           accessibilityLabel={`${title} poster`}
+          // expo-image defaults to disk-only, which re-decodes on every
+          // scroll-back. Posters are small and heavily revisited, so keeping
+          // the decoded bitmap in memory too is the cheaper trade.
+          cachePolicy="memory-disk"
+          // Posters render inside recycled list rows; without this a reused
+          // row briefly shows the previous film's artwork.
+          recyclingKey={url}
+          transition={150}
         />
       ) : (
         <View

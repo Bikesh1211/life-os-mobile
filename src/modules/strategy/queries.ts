@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { cache } from "@/core/query/cache-policy";
+
 import { strategyApi } from "./api";
 import type { SectionContent, SectionType } from "./types";
 
@@ -13,7 +15,7 @@ export function useStrategySections() {
   return useQuery({
     queryKey: strategyKeys.sections(),
     queryFn: ({ signal }) => strategyApi.all(signal),
-    staleTime: 60_000,
+    ...cache("standard"),
   });
 }
 
@@ -21,7 +23,7 @@ export function useStrategyVersions() {
   return useQuery({
     queryKey: strategyKeys.versions(),
     queryFn: ({ signal }) => strategyApi.versions(signal),
-    staleTime: 60_000,
+    ...cache("standard"),
   });
 }
 

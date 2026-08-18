@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { cache } from "@/core/query/cache-policy";
+
 import { disciplineApi, integrityApi } from "./api";
 import type {
   CheckinInput,
@@ -22,7 +24,7 @@ export function useIntegrityDashboard() {
   return useQuery({
     queryKey: integrityKeys.dashboard(),
     queryFn: ({ signal }) => integrityApi.dashboard(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -30,7 +32,7 @@ export function useCommitments(params: CommitmentListParams = {}) {
   return useQuery({
     queryKey: integrityKeys.list(params),
     queryFn: ({ signal }) => integrityApi.list(params, signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -38,7 +40,7 @@ export function useCommitmentEvents() {
   return useQuery({
     queryKey: integrityKeys.events(),
     queryFn: ({ signal }) => integrityApi.events(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -46,7 +48,7 @@ export function useIntegrityAnalytics() {
   return useQuery({
     queryKey: integrityKeys.analytics(),
     queryFn: ({ signal }) => integrityApi.analytics(true, signal),
-    staleTime: 60_000,
+    ...cache("standard"),
   });
 }
 
@@ -93,7 +95,7 @@ export function useDisciplineDashboard() {
   return useQuery({
     queryKey: disciplineKeys.dashboard(),
     queryFn: ({ signal }) => disciplineApi.dashboard(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -101,7 +103,7 @@ export function useExcuseDistribution() {
   return useQuery({
     queryKey: disciplineKeys.excuses(),
     queryFn: ({ signal }) => disciplineApi.excuses(undefined, undefined, signal),
-    staleTime: 60_000,
+    ...cache("standard"),
   });
 }
 

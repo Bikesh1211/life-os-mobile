@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { cache } from "@/core/query/cache-policy";
+
 import { tripsApi } from "./api";
 import type {
   CreateTripInput,
@@ -17,7 +19,7 @@ export function useTrips(params: TripListParams = {}) {
   return useQuery({
     queryKey: tripsKeys.list(params),
     queryFn: ({ signal }) => tripsApi.list(params, signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -27,7 +29,7 @@ export function useTrip(id: string | null) {
     queryFn: ({ signal }) =>
       id ? tripsApi.get(id, signal) : Promise.resolve(null),
     enabled: id !== null,
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 

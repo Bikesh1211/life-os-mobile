@@ -2,6 +2,7 @@ import { Plus, Flame } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  FlatList,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -12,6 +13,7 @@ import {
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
+import { useScreenRefresh } from "@/core/hooks/use-screen-refresh";
 
 import {
   CategoryFilterBar,
@@ -24,6 +26,7 @@ import {
 } from "@/modules/habits/components/HabitSheet";
 
 import {
+  habitsKeys,
   useCompleteHabitToday,
   useCreateHabit,
   useDeleteHabit,
@@ -59,6 +62,7 @@ export default function HabitsScreen() {
   const [togglingIds, setTogglingIds] = useState<Set<string>>(new Set());
 
   const list = useHabits();
+  const { refreshing, onRefresh } = useScreenRefresh([habitsKeys.all]);
   const create = useCreateHabit();
   const update = useUpdateHabit();
   const remove = useDeleteHabit();
@@ -172,7 +176,8 @@ export default function HabitsScreen() {
     [editingHabit, update],
   );
 
-  const empty = !list.isLoading && visibleHabits.length === 0;
+  const showSkeleton = list.isLoading && visibleHabits.length === 0;
+  const empty = !showSkeleton && visibleHabits.length === 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
@@ -221,7 +226,7 @@ export default function HabitsScreen() {
 
       <CategoryFilterBar value={categoryFilter} onChange={setCategoryFilter} />
 
-      {list.isLoading ? (
+      {showSkeleton ? (
         <View
           style={{
             flex: 1,
@@ -283,25 +288,12 @@ export default function HabitsScreen() {
           </Text>
         </ScrollView>
       ) : (
-        <ScrollView
-          contentContainerStyle={{
-            padding: 16,
-            paddingBottom: contentBottom + 24,
-            gap: 10,
-          }}
-          refreshControl={
-            <RefreshControl
-              refreshing={list.isFetching}
-              onRefresh={() => list.refetch()}
-              tintColor={accent}
-            />
-          }
-          {...scroll}
-        >
-          {visibleHabits.map((habit) => (
+        <FlatList
+          data={visibleHabits}
+          keyExtractor={(habit) => habit.id}
+          renderItem={({ item }) => (
             <HabitRowContainer
-              key={habit.id}
-              habit={habit}
+              habit={item}
               today={today}
               onEdit={handleEdit}
               onToggleComplete={handleToggleComplete}
@@ -310,8 +302,25 @@ export default function HabitsScreen() {
               togglingIds={togglingIds}
               onDeleteStart={handleDeleteStart}
             />
-          ))}
-        </ScrollView>
+          )}
+          contentContainerStyle={{
+            padding: 16,
+            paddingBottom: contentBottom + 24,
+            gap: 10,
+          }}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={accent}
+            />
+          }
+          initialNumToRender={8}
+          maxToRenderPerBatch={8}
+          windowSize={7}
+          removeClippedSubviews
+          {...scroll}
+        />
       )}
 
       <HabitSheet

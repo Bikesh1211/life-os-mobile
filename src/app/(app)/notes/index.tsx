@@ -14,6 +14,8 @@ import { useRouter } from "expo-router";
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
+import { useDebounce } from "@/core/hooks/use-debounce";
+import { useScreenRefresh } from "@/core/hooks/use-screen-refresh";
 
 import { CategoryFilterBar } from "@/modules/notes/components/CategoryFilterBar";
 import { NoteCard } from "@/modules/notes/components/NoteCard";
@@ -21,6 +23,7 @@ import { NoteSheet } from "@/modules/notes/components/NoteSheet";
 import { SearchBar } from "@/modules/notes/components/SearchBar";
 
 import {
+  notesKeys,
   useCreateNote,
   useDeleteNote,
   useDuplicateNote,
@@ -47,15 +50,18 @@ export default function NotesScreen() {
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
 
-  const trimmedSearch = search.trim();
+  // Debounced so typing does not fire one request (and one cache entry) per key.
+  const trimmedSearch = useDebounce(search.trim(), 300);
 
-  const list = useNotes({
+  const listParams = {
     search: trimmedSearch || undefined,
     category: category === "all" ? undefined : category,
     sortBy: "updatedAt",
     sortOrder: "desc",
     limit: 100,
-  });
+  } as const;
+  const list = useNotes(listParams);
+  const { refreshing, onRefresh } = useScreenRefresh([notesKeys.list(listParams)]);
   const create = useCreateNote();
   const update = useUpdateNote();
   const remove = useDeleteNote();
@@ -113,7 +119,8 @@ export default function NotesScreen() {
     [editingNote, update],
   );
 
-  const empty = !list.isLoading && notes.length === 0;
+  const showSkeleton = list.isLoading && notes.length === 0;
+  const empty = !showSkeleton && notes.length === 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
@@ -170,7 +177,7 @@ export default function NotesScreen() {
 
       <CategoryFilterBar value={category} onChange={setCategory} />
 
-      {list.isLoading ? (
+      {showSkeleton ? (
         <View
           style={{
             flex: 1,
@@ -242,8 +249,8 @@ export default function NotesScreen() {
           }}
           refreshControl={
             <RefreshControl
-              refreshing={list.isFetching}
-              onRefresh={() => list.refetch()}
+              refreshing={refreshing}
+              onRefresh={onRefresh}
               tintColor="#3b82f6"
             />
           }

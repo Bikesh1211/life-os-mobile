@@ -1,4 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
+
+import { cache } from "@/core/query/cache-policy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { journalApi } from "../api";
@@ -71,7 +73,7 @@ export function useBookData(sortOrder: "asc" | "desc") {
               },
               signal,
             ),
-          staleTime: 60_000,
+          ...cache("standard"),
         });
         setEntriesByYear((prev) => {
           const next = new Map(prev);

@@ -9,6 +9,7 @@ import { BottomNav } from "@/components/chrome/BottomNav";
 import { CommandPalette } from "@/components/chrome/CommandPalette";
 import { DrawerContent } from "@/components/chrome/DrawerContent";
 import { MobileDrawer } from "@/components/chrome/MobileDrawer";
+import { OfflineBanner } from "@/components/chrome/OfflineBanner";
 import { TopNavBar } from "@/components/chrome/TopNavBar";
 
 export default function AppLayout() {
@@ -64,6 +65,7 @@ export default function AppLayout() {
   return (
     <>
       {showChrome && <TopNavBar />}
+      {showChrome && <OfflineBanner />}
       <View style={{ flex: 1 }}>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />

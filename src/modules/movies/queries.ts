@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { cache } from "@/core/query/cache-policy";
+
 import { moviesApi } from "./api";
 
 export const moviesKeys = {
@@ -35,7 +37,7 @@ export function useMoviesDashboard() {
   return useQuery({
     queryKey: moviesKeys.dashboard(),
     queryFn: ({ signal }) => moviesApi.dashboard(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -44,7 +46,7 @@ export function useMoviesSearch(query: string, type: "all" | "movie" | "tv" | "p
     queryKey: moviesKeys.search(query, type),
     queryFn: ({ signal }) => moviesApi.search(query, type, signal),
     enabled: query.length >= 2,
-    staleTime: 30_000,
+    ...cache("reference"),
   });
 }
 
@@ -52,7 +54,7 @@ export function useMoviesExplore() {
   return useQuery({
     queryKey: moviesKeys.explore(),
     queryFn: ({ signal }) => moviesApi.explore(signal),
-    staleTime: 60_000,
+    ...cache("reference"),
   });
 }
 
@@ -60,7 +62,7 @@ export function useMoviesOnThisDay() {
   return useQuery({
     queryKey: moviesKeys.onThisDay(),
     queryFn: ({ signal }) => moviesApi.onThisDay(signal),
-    staleTime: 60_000,
+    ...cache("reference"),
   });
 }
 
@@ -68,7 +70,7 @@ export function useMoviesMediaList() {
   return useQuery({
     queryKey: moviesKeys.media(),
     queryFn: ({ signal }) => moviesApi.listMedia(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -77,7 +79,7 @@ export function useMoviesMedia(id: string) {
     queryKey: moviesKeys.mediaItem(id),
     queryFn: ({ signal }) => moviesApi.getMedia(id, signal),
     enabled: !!id,
-    staleTime: 60_000,
+    ...cache("standard"),
   });
 }
 
@@ -85,7 +87,7 @@ export function useMoviesPeople() {
   return useQuery({
     queryKey: moviesKeys.people(),
     queryFn: ({ signal }) => moviesApi.listPeople(signal),
-    staleTime: 60_000,
+    ...cache("standard"),
   });
 }
 
@@ -94,7 +96,7 @@ export function useMoviesPerson(id: string) {
     queryKey: moviesKeys.person(id),
     queryFn: ({ signal }) => moviesApi.getPerson(id, signal),
     enabled: !!id,
-    staleTime: 60_000,
+    ...cache("standard"),
   });
 }
 
@@ -102,7 +104,7 @@ export function useMoviesMemories(limit?: number) {
   return useQuery({
     queryKey: moviesKeys.memories(limit),
     queryFn: ({ signal }) => moviesApi.listMemories(limit, signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -135,7 +137,7 @@ export function useMoviesFavorites() {
   return useQuery({
     queryKey: moviesKeys.favorites(),
     queryFn: ({ signal }) => moviesApi.listFavorites(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -169,7 +171,7 @@ export function useMoviesWatchlist() {
   return useQuery({
     queryKey: moviesKeys.watchlist(),
     queryFn: ({ signal }) => moviesApi.listWatchlist(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -202,7 +204,7 @@ export function useMoviesRatings() {
   return useQuery({
     queryKey: moviesKeys.ratings(),
     queryFn: ({ signal }) => moviesApi.listRatings(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -235,7 +237,7 @@ export function useMoviesQuotes() {
   return useQuery({
     queryKey: moviesKeys.quotes(),
     queryFn: ({ signal }) => moviesApi.listQuotes(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -268,7 +270,7 @@ export function useMoviesCollections() {
   return useQuery({
     queryKey: moviesKeys.collections(),
     queryFn: ({ signal }) => moviesApi.listCollections(signal),
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -303,7 +305,7 @@ export function useCollectionItems(collectionId: string | null) {
     queryFn: ({ signal }) =>
       collectionId ? moviesApi.listCollectionItems(collectionId, signal) : Promise.resolve([]),
     enabled: !!collectionId,
-    staleTime: 30_000,
+    ...cache("standard"),
   });
 }
 
@@ -328,6 +330,6 @@ export function useMoviesStatistics() {
   return useQuery({
     queryKey: moviesKeys.statistics(),
     queryFn: ({ signal }) => moviesApi.statistics(signal),
-    staleTime: 60_000,
+    ...cache("reference"),
   });
 }

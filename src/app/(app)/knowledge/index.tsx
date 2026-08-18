@@ -2,6 +2,7 @@ import { Plus, BookOpen } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
+  FlatList,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -12,6 +13,8 @@ import {
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
+import { useDebounce } from "@/core/hooks/use-debounce";
+import { useScreenRefresh } from "@/core/hooks/use-screen-refresh";
 
 import {
   KnowledgeRow,
@@ -22,6 +25,7 @@ import {
 import { SearchBar } from "@/modules/notes/components/SearchBar";
 
 import {
+  knowledgeKeys,
   useCreateKnowledgeEntry,
   useDeleteKnowledgeEntry,
   useKnowledgeEntries,
@@ -45,13 +49,18 @@ export default function KnowledgeScreen() {
   const [createOpen, setCreateOpen] = useState(false);
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
 
-  const trimmedSearch = search.trim();
+  // Debounced so typing does not fire one request (and one cache entry) per key.
+  const trimmedSearch = useDebounce(search.trim(), 300);
 
-  const list = useKnowledgeEntries({
+  const listParams = {
     query: trimmedSearch || undefined,
     sortBy: "newest",
     limit: 100,
-  });
+  } as const;
+  const list = useKnowledgeEntries(listParams);
+  const { refreshing, onRefresh } = useScreenRefresh([
+    knowledgeKeys.list(listParams),
+  ]);
   const create = useCreateKnowledgeEntry();
   const update = useUpdateKnowledgeEntry();
   const remove = useDeleteKnowledgeEntry();
@@ -135,7 +144,8 @@ export default function KnowledgeScreen() {
     [editingEntry, update],
   );
 
-  const empty = !list.isLoading && entries.length === 0;
+  const showSkeleton = list.isLoading && entries.length === 0;
+  const empty = !showSkeleton && entries.length === 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
@@ -188,7 +198,7 @@ export default function KnowledgeScreen() {
         />
       </View>
 
-      {list.isLoading ? (
+      {showSkeleton ? (
         <View
           style={{
             flex: 1,
@@ -248,7 +258,18 @@ export default function KnowledgeScreen() {
           </Text>
         </ScrollView>
       ) : (
-        <ScrollView
+        <FlatList
+          data={entries}
+          keyExtractor={(entry) => entry.id}
+          renderItem={({ item }) => (
+            <KnowledgeRow
+              entry={item}
+              onPress={() => handleEdit(item)}
+              onDeleted={handleDeleted}
+              deleting={deletingIds.has(item.id)}
+              onDeleteStart={handleDeleteStart}
+            />
+          )}
           contentContainerStyle={{
             padding: 16,
             paddingBottom: contentBottom + 24,
@@ -256,24 +277,17 @@ export default function KnowledgeScreen() {
           }}
           refreshControl={
             <RefreshControl
-              refreshing={list.isFetching}
-              onRefresh={() => list.refetch()}
+              refreshing={refreshing}
+              onRefresh={onRefresh}
               tintColor={accent}
             />
           }
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={7}
+          removeClippedSubviews
           {...scroll}
-        >
-          {entries.map((entry) => (
-            <KnowledgeRow
-              key={entry.id}
-              entry={entry}
-              onPress={() => handleEdit(entry)}
-              onDeleted={handleDeleted}
-              deleting={deletingIds.has(entry.id)}
-              onDeleteStart={handleDeleteStart}
-            />
-          ))}
-        </ScrollView>
+        />
       )}
 
       <KnowledgeSheet

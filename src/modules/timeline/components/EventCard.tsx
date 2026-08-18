@@ -6,7 +6,7 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, Text, useColorScheme, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 
 import {
   CATEGORY_COLORS,
@@ -19,6 +19,7 @@ import {
   computeNextOccurrence,
   getPrimaryUnit,
 } from "../utils";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type EventCardProps = {
   event: TimelineEventWithDuration;
@@ -68,11 +69,11 @@ export function EventCard({
   const [detailed, setDetailed] = useState(false);
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const borderColor = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const titleColor = isDark ? "#ffffff" : "#111827";
-  const mutedColor = isDark ? "#9ca3af" : "#6b7280";
-  const subtleIcon = isDark ? "#6b7280" : "#9ca3af";
+  const cardBg = P.surface;
+  const borderColor = P.border;
+  const titleColor = P.textPrimary;
+  const mutedColor = P.textMuted;
+  const subtleIcon = P.textMuted;
 
   const effectiveDate = event.nextOccurrence ?? event.eventDate;
   const duration = useLiveDuration(

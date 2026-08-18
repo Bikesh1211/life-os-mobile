@@ -1,4 +1,4 @@
-import { useColorScheme } from "react-native";
+import { useColorScheme } from "@/core/theme/runtime";
 
 export type HubPalette = {
   bg: string;

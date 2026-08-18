@@ -76,7 +76,7 @@ export default function StrategyScreen() {
   }, []);
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: contentTop }}>
+    <View style={{ flex: 1, paddingTop: contentTop }}>
       <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 }}>
         <Text style={{ fontSize: 22, fontWeight: "700", color: t.fg }}>
           Operating Manual

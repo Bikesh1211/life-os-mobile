@@ -1,5 +1,6 @@
 import { type LucideIcon } from "lucide-react-native";
-import { Text, useColorScheme, View } from "react-native";
+import { Text, View } from "react-native";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 type EmptyStateProps = {
   icon: LucideIcon | React.ComponentType<{ size?: number; color?: string }>;
@@ -9,9 +10,8 @@ type EmptyStateProps = {
 };
 
 export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const bg = isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)";
+  useThemePaint();
+  const bg = P.surfaceElevated;
 
   return (
     <View
@@ -32,13 +32,13 @@ export function EmptyState({ icon: Icon, title, description, action }: EmptyStat
           backgroundColor: bg,
         }}
       >
-        <Icon size={28} color={isDark ? "#9ca3af" : "#6b7280"} />
+        <Icon size={28} color={P.textMuted} />
       </View>
       <Text
         style={{
           fontSize: 16,
           fontWeight: "600",
-          color: isDark ? "#ffffff" : "#111827",
+          color: P.textPrimary,
           textAlign: "center",
         }}
       >
@@ -48,7 +48,7 @@ export function EmptyState({ icon: Icon, title, description, action }: EmptyStat
         <Text
           style={{
             fontSize: 13,
-            color: isDark ? "#9ca3af" : "#6b7280",
+            color: P.textMuted,
             textAlign: "center",
             lineHeight: 18,
             maxWidth: 320,

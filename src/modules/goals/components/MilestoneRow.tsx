@@ -1,5 +1,6 @@
 import { Check, X } from "lucide-react-native";
-import { ActivityIndicator, Pressable, Text, useColorScheme, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type MilestoneRowProps = {
   id: string;
@@ -19,9 +20,9 @@ export function MilestoneRow({
 }: MilestoneRowProps) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const subtleIcon = isDark ? "#6b7280" : "#9ca3af";
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const subtleIcon = P.textMuted;
   const completeColor = "#22c55e";
 
   return (

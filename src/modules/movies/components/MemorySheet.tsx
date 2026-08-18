@@ -2,22 +2,13 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import dayjs from "dayjs";
 import { X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { MEMORY_MOOD_COLORS, MEMORY_MOOD_NAMES } from "../constants";
 import { MediaPickerSheet } from "./MediaPickerSheet";
 import { MoviePoster } from "./MoviePoster";
 import type { MemoryMood, MovieMedia, MovieMemory } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 export type MemoryFormValues = {
   title: string;
@@ -88,12 +79,12 @@ export function MemorySheet({
 
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "#ffffff";
-  const fieldBorder = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
-  const accent = isDark ? "#60a5fa" : "#2563eb";
+  const cardBg = P.surface;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const fieldBg = P.surfaceElevated;
+  const fieldBorder = P.border;
+  const accent = P.accent;
   const errorColor = "#ef4444";
 
   const handleSubmit = async () => {
@@ -172,7 +163,7 @@ export function MemorySheet({
                 style={{
                   padding: 6,
                   borderRadius: 999,
-                  backgroundColor: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
+                  backgroundColor: P.surfaceElevated,
                 }}
               >
                 <X size={18} color={muted} />
@@ -317,9 +308,7 @@ export function MemorySheet({
                             ? isDark
                               ? `${color}33`
                               : `${color}22`
-                            : isDark
-                              ? "rgba(255,255,255,0.06)"
-                              : "rgba(0,0,0,0.05)",
+                            : P.surfaceElevated,
                           borderWidth: 1,
                           borderColor: active ? color : "transparent",
                         }}
@@ -508,7 +497,7 @@ export function MemorySheet({
                           style={{
                             fontSize: 11,
                             fontWeight: "700",
-                            color: isDark ? "#60a5fa" : "#2563eb",
+                            color: P.accent,
                           }}
                         >
                           #{t}
@@ -524,7 +513,7 @@ export function MemorySheet({
                           }
                           hitSlop={6}
                         >
-                          <X size={11} color={isDark ? "#60a5fa" : "#2563eb"} />
+                          <X size={11} color={P.accent} />
                         </Pressable>
                       </View>
                     ))}

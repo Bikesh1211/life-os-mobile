@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from "react";
-import { Pressable, StyleSheet, useColorScheme, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
   useAnimatedStyle,
@@ -9,6 +9,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { useAppShellStore } from "@/core/stores/app-shell-store";
+import { useColorScheme } from "@/core/theme/runtime";
 
 const DRAWER_WIDTH = 320;
 const SPRING_OPEN = { stiffness: 300, damping: 30, mass: 0.8 };

@@ -1,7 +1,8 @@
-import { Text, useColorScheme, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { CATEGORY_COLORS, CATEGORY_NAMES } from "../constants";
 import type { HabitCategory } from "../types";
+import { useColorScheme } from "@/core/theme/runtime";
 
 type CategoryChipProps = {
   category: HabitCategory;

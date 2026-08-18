@@ -1,22 +1,13 @@
 import { MoreVertical, Plus, Trash2 } from "lucide-react-native";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Modal,
-  Pressable,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Modal, Pressable, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 import { CATEGORY_COLORS, STATUS_COLORS, TYPE_COLORS } from "../constants";
 import type { Goal, Milestone } from "../types";
 import { formatDeadline } from "../utils";
 import { MilestoneRow } from "./MilestoneRow";
 import { StatusChip } from "./StatusChip";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type GoalCardProps = {
   goal: Goal;
@@ -54,13 +45,13 @@ export function GoalCard({
 
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const subtleIcon = isDark ? "#6b7280" : "#9ca3af";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "#ffffff";
-  const fieldBorder = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
+  const cardBg = P.surface;
+  const border = P.border;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const subtleIcon = P.textMuted;
+  const fieldBg = P.surfaceElevated;
+  const fieldBorder = P.border;
   const accent =
     (goal.category ? CATEGORY_COLORS[goal.category] : null) ??
     STATUS_COLORS[goal.status];
@@ -204,9 +195,7 @@ export function GoalCard({
                 height: 6,
                 borderRadius: 3,
                 overflow: "hidden",
-                backgroundColor: isDark
-                  ? "rgba(255,255,255,0.08)"
-                  : "rgba(0,0,0,0.06)",
+                backgroundColor: P.surfaceElevated,
               }}
             >
               <View
@@ -435,7 +424,7 @@ export function GoalCard({
                 style={{
                   fontSize: 15,
                   fontWeight: "600",
-                  color: isDark ? "#ffffff" : "#111827",
+                  color: P.textPrimary,
                 }}
               >
                 Edit

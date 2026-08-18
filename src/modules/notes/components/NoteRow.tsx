@@ -1,19 +1,11 @@
 import { MoreVertical, Trash2 } from "lucide-react-native";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Modal,
-  Pressable,
-  Text,
-  TouchableOpacity,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
 
 import type { Note } from "../types";
 import { stripMarkdown, timeAgo } from "../utils";
 import { CategoryChip } from "./CategoryChip";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type NoteRowProps = {
   note: Note;
@@ -33,11 +25,11 @@ export function NoteRow({
   const [menuOpen, setMenuOpen] = useState(false);
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const subtleIcon = isDark ? "#6b7280" : "#9ca3af";
+  const cardBg = P.surface;
+  const border = P.border;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const subtleIcon = P.textMuted;
 
   const preview = stripMarkdown(note.excerpt ?? note.content ?? "");
   const truncated = preview.length > 180 ? preview.slice(0, 180) + "…" : preview;

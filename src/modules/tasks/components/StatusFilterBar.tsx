@@ -7,13 +7,7 @@ import {
 } from "lucide-react-native";
 import * as React from "react";
 import { useEffect } from "react";
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -23,6 +17,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { STATUS_COLORS, STATUS_NAMES } from "../constants";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 export type StatusFilter = "all" | "todo" | "in_progress" | "done";
 
@@ -118,9 +113,7 @@ export function StatusFilterBar({
                 ? isDark
                   ? `${accent}33`
                   : `${accent}22`
-                : isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
+                : P.surfaceElevated,
               borderWidth: 1,
               borderColor: active ? accent : "transparent",
               flexDirection: "row",
@@ -132,13 +125,13 @@ export function StatusFilterBar({
             {s === "in_progress" ? (
               <SpinningIcon
                 Icon={Icon}
-                color={active ? accent : isDark ? "#9ca3af" : "#6b7280"}
+                color={active ? accent : P.textMuted}
               />
             ) : (
               <Icon
                 size={16}
                 strokeWidth={2}
-                color={active ? accent : isDark ? "#9ca3af" : "#6b7280"}
+                color={active ? accent : P.textMuted}
               />
             )}
             <Text
@@ -147,7 +140,7 @@ export function StatusFilterBar({
                 fontSize: 12,
                 lineHeight: 14,
                 fontWeight: active ? "700" : "600",
-                color: active ? accent : isDark ? "#9ca3af" : "#6b7280",
+                color: active ? accent : P.textMuted,
                 includeFontPadding: false,
               }}
             >

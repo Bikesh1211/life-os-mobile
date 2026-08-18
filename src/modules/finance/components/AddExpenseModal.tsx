@@ -1,4 +1,5 @@
 import { Modal, Pressable, Text, View } from "react-native";
+import { P } from "@/core/theme/runtime";
 
 type AddExpenseModalProps = {
   visible: boolean;
@@ -30,7 +31,7 @@ export function AddExpenseModal({ visible, onClose, isDark }: AddExpenseModalPro
             width: "100%",
             maxWidth: 360,
             borderRadius: 16,
-            backgroundColor: isDark ? "#14141f" : "#ffffff",
+            backgroundColor: P.surface,
             padding: 24,
             gap: 16,
           }}
@@ -54,7 +55,7 @@ export function AddExpenseModal({ visible, onClose, isDark }: AddExpenseModalPro
               fontSize: 18,
               fontWeight: "700",
               textAlign: "center",
-              color: isDark ? "#ffffff" : "#111827",
+              color: P.textPrimary,
             }}
           >
             Adding expenses is coming soon
@@ -63,7 +64,7 @@ export function AddExpenseModal({ visible, onClose, isDark }: AddExpenseModalPro
             style={{
               fontSize: 14,
               textAlign: "center",
-              color: isDark ? "#9ca3af" : "#6b7280",
+              color: P.textMuted,
               lineHeight: 20,
             }}
           >

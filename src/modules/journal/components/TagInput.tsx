@@ -1,9 +1,10 @@
 import { X } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, Text, TextInput, useColorScheme, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 
 import { ACCENT } from "../constants";
 import { normalizeTag } from "../utils";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type Props = {
   value: string[];
@@ -14,11 +15,11 @@ type Props = {
 export function TagInput({ value, onChange, placeholder = "Add a tag…" }: Props) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
-  const border = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
-  const chipBg = isDark ? "rgba(59,130,246,0.18)" : "#dbeafe";
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const fieldBg = P.surfaceElevated;
+  const border = P.border;
+  const chipBg = P.accentSubtle;
   const chipFg = isDark ? "#93c5fd" : "#1d4ed8";
 
   const [input, setInput] = useState("");

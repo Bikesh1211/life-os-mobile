@@ -43,7 +43,7 @@ export function BookPage({
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: colors.bg }}
+      style={{ flex: 1 }}
       contentContainerStyle={{
         paddingHorizontal: 24,
         paddingTop: 28,

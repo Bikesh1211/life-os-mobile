@@ -5,14 +5,7 @@ import {
   Sparkles,
   Star,
 } from "lucide-react-native";
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
@@ -21,6 +14,7 @@ import { MusicTabStrip } from "@/modules/music/components/MusicTabStrip";
 import { AlbumArt } from "@/modules/music/components/AlbumArt";
 import { useMusicRecap } from "@/modules/music/queries";
 import { formatMinutes } from "@/modules/music/utils";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 export default function MusicRecap() {
   const insets = useSafeAreaInsets();
@@ -30,15 +24,15 @@ export default function MusicRecap() {
   const scroll = useScrollPublish();
   const recap = useMusicRecap();
 
-  const bg = isDark ? "#0a0a15" : "#f9fafb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const accent = isDark ? "#60a5fa" : "#2563eb";
+  const bg = P.background;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const cardBg = P.surface;
+  const border = P.border;
+  const accent = P.accent;
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
+    <View style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
@@ -307,7 +301,7 @@ export default function MusicRecap() {
                           width: 80,
                           height: 6,
                           borderRadius: 3,
-                          backgroundColor: isDark ? "rgba(255,255,255,0.06)" : "#f3f4f6",
+                          backgroundColor: P.surfaceElevated,
                           overflow: "hidden",
                         }}
                       >

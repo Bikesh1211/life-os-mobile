@@ -1,5 +1,6 @@
 import { Search, X } from "lucide-react-native";
-import { Pressable, TextInput, useColorScheme, View } from "react-native";
+import { Pressable, TextInput, View } from "react-native";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 type SearchBarProps = {
   value: string;
@@ -8,11 +9,10 @@ type SearchBarProps = {
 };
 
 export function SearchBar({ value, onChange, placeholder = "Search notes…" }: SearchBarProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const bg = isDark ? "rgba(255,255,255,0.06)" : "#f3f4f6";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  useThemePaint();
+  const bg = P.surfaceElevated;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
 
   return (
     <View

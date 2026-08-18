@@ -1,7 +1,8 @@
 import { Flame, Target, Trophy } from "lucide-react-native";
-import { Text, useColorScheme, View } from "react-native";
+import { Text, View } from "react-native";
 
 import type { LevelInfo, ProfileMetrics } from "../_types";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 const YELLOW = "#f59e0b";
 const YELLOW_DEEP = "#d97706";
@@ -14,12 +15,11 @@ type XPLevelSectionProps = {
 };
 
 export function XPLevelSection({ levelInfo, metrics }: XPLevelSectionProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  useThemePaint();
+  const cardBg = P.surface;
+  const border = P.surfaceElevated;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
 
   return (
     <View
@@ -61,7 +61,7 @@ export function XPLevelSection({ levelInfo, metrics }: XPLevelSectionProps) {
               height: 6,
               borderRadius: 3,
               overflow: "hidden",
-              backgroundColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",
+              backgroundColor: P.surfaceElevated,
             }}
           >
             <View

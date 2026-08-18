@@ -2,16 +2,7 @@ import { usePathname, useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { Bell, Menu, X } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSession } from "@/core/auth/use-session";
@@ -19,6 +10,7 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { APP_NAME_SHORT, ROUTES } from "@/constants/app";
 import { NAVBAR_HEIGHT } from "@/constants/chrome";
 import { useAppShellStore } from "@/core/stores/app-shell-store";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const BELL_DOT_UNREAD = 3;
 
@@ -68,7 +60,7 @@ export function TopNavBar() {
 
   const bg = isDark ? NAV_BG_DARK : NAV_BG_LIGHT;
   const border = isDark ? BORDER_DARK : BORDER_LIGHT;
-  const fg = isDark ? "#ffffff" : "#111827";
+  const fg = P.textPrimary;
   const avatarBg = isDark ? "#1f2937" : "#e5e7eb";
 
   const moduleName = useMemo(() => getModuleName(pathname), [pathname]);
@@ -185,9 +177,7 @@ export function TopNavBar() {
                 borderRadius: 999,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: isDark
-                  ? "rgba(255,255,255,0.05)"
-                  : "rgba(0,0,0,0.04)",
+                backgroundColor: P.surfaceElevated,
               }}
             >
               <Bell size={20} color={fg} />
@@ -313,10 +303,10 @@ function NotificationsSheet({
 }) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const divider = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+  const cardBg = P.surface;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const divider = P.surfaceElevated;
 
   return (
     <Modal
@@ -382,9 +372,7 @@ function NotificationsSheet({
                 style={{
                   padding: 6,
                   borderRadius: 999,
-                  backgroundColor: isDark
-                    ? "rgba(255,255,255,0.05)"
-                    : "rgba(0,0,0,0.04)",
+                  backgroundColor: P.surfaceElevated,
                 }}
               >
                 <X size={18} color={muted} />

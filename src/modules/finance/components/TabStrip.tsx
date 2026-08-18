@@ -9,16 +9,7 @@ import {
 } from "lucide-react-native";
 import * as React from "react";
 import { useCallback, useEffect, useState } from "react";
-import {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Pressable,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-  type LayoutChangeEvent,
-} from "react-native";
+import { NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -26,6 +17,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 export type FinanceTab = {
   value: string;
@@ -54,10 +46,10 @@ const SPRING_CONFIG = { stiffness: 280, damping: 28, mass: 0.7 };
 export function TabStrip({ tabs, active, onChange }: TabStripProps) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const accent = isDark ? "#60a5fa" : "#3b82f6";
+  const accent = P.accent;
   const pillBg = isDark ? "rgba(96,165,250,0.18)" : "rgba(59,130,246,0.14)";
-  const inactiveText = isDark ? "#9ca3af" : "#6b7280";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+  const inactiveText = P.textMuted;
+  const border = P.surfaceElevated;
 
   const [positions, setPositions] = useState<
     Record<string, { x: number; width: number }>
@@ -103,7 +95,7 @@ export function TabStrip({ tabs, active, onChange }: TabStripProps) {
   return (
     <View
       style={{
-        backgroundColor: isDark ? "#0a0a15" : "#ffffff",
+        backgroundColor: P.background,
         borderBottomWidth: 1,
         borderBottomColor: border,
       }}

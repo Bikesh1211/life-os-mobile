@@ -1,9 +1,10 @@
 import { EyeOff, LibraryBig, Pin } from "lucide-react-native";
 import type { ComponentType } from "react";
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { ACCENT } from "../constants";
 import type { JournalFilter } from "../types";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 const FILTERS: {
   id: JournalFilter;
@@ -22,11 +23,10 @@ type Props = {
 };
 
 export function CollectionFilterBar({ value, onChange, counts }: Props) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const idleBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)";
-  const activeBg = isDark ? "rgba(59,130,246,0.18)" : "#dbeafe";
+  useThemePaint();
+  const muted = P.textMuted;
+  const idleBg = P.surfaceElevated;
+  const activeBg = P.accentSubtle;
 
   return (
     <ScrollView
@@ -67,9 +67,7 @@ export function CollectionFilterBar({ value, onChange, counts }: Props) {
                 paddingHorizontal: 4,
                 paddingVertical: 1,
                 borderRadius: 999,
-                backgroundColor: isDark
-                  ? "rgba(255,255,255,0.08)"
-                  : "rgba(0,0,0,0.06)",
+                backgroundColor: P.surfaceElevated,
               }}
             >
               <Text

@@ -1,7 +1,8 @@
-import { Pressable, ScrollView, Text, useColorScheme } from "react-native";
+import { Pressable, ScrollView, Text } from "react-native";
 
 import { CATEGORY_COLORS, CATEGORY_NAMES } from "../constants";
 import type { NoteCategory } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const ALL_LABEL = "All";
 
@@ -53,9 +54,7 @@ export function CategoryFilterBar({ value, onChange }: CategoryFilterBarProps) {
                 ? isDark
                   ? `${accent}33`
                   : `${accent}22`
-                : isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
+                : P.surfaceElevated,
               borderWidth: 1,
               borderColor: active ? accent : "transparent",
               alignItems: "center",
@@ -68,7 +67,7 @@ export function CategoryFilterBar({ value, onChange }: CategoryFilterBarProps) {
                 fontSize: 12,
                 lineHeight: 14,
                 fontWeight: "600",
-                color: active ? accent : isDark ? "#9ca3af" : "#6b7280",
+                color: active ? accent : P.textMuted,
                 includeFontPadding: false,
               }}
             >

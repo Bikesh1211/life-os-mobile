@@ -1,6 +1,7 @@
-import { Pressable, useColorScheme, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { PRESET_COLORS } from "../constants";
+import { useColorScheme } from "@/core/theme/runtime";
 
 const RING_LIGHT = "#111827";
 const RING_DARK = "#ffffff";

@@ -1,10 +1,11 @@
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import {
   CATEGORY_COLORS,
   CATEGORY_NAMES,
 } from "../constants";
 import type { HabitCategory } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const ORDER: HabitCategory[] = [
   "health",
@@ -54,9 +55,7 @@ export function HabitCategoryPicker({
                 ? isDark
                   ? `${accent}33`
                   : `${accent}22`
-                : isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
+                : P.surfaceElevated,
               borderWidth: 1,
               borderColor: selected ? accent : "transparent",
             }}
@@ -67,7 +66,7 @@ export function HabitCategoryPicker({
                 fontSize: 12,
                 lineHeight: 16,
                 fontWeight: selected ? "700" : "500",
-                color: selected ? accent : isDark ? "#ffffff" : "#111827",
+                color: selected ? accent : P.textPrimary,
                 includeFontPadding: false,
               }}
             >

@@ -2,15 +2,7 @@ import { Plus, ListTodo, Zap } from "lucide-react-native";
 import dayjs from "dayjs";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
@@ -29,16 +21,16 @@ import {
   useUpdateTask,
 } from "@/modules/tasks/queries";
 import type { Task, TaskPriority, TaskVisibleStatus } from "@/modules/tasks/types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type StatusFilter = "all" | TaskVisibleStatus;
 
 export default function TasksScreen() {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const bg = isDark ? "#0a0a15" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const fieldBg = P.surfaceElevated;
   const { contentTop, contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
   const params = useLocalSearchParams<{ focus?: string }>();
@@ -211,7 +203,7 @@ export default function TasksScreen() {
   const trimmedSearch2 = trimmedSearch;
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
+    <View style={{ flex: 1, paddingTop: contentTop }}>
       <View
         style={{
           flexDirection: "row",
@@ -240,18 +232,18 @@ export default function TasksScreen() {
             paddingHorizontal: 12,
             paddingVertical: 8,
             borderRadius: 10,
-            backgroundColor: isDark ? "rgba(59,130,246,0.18)" : "#dbeafe",
+            backgroundColor: P.accentSubtle,
             flexDirection: "row",
             alignItems: "center",
             gap: 4,
           }}
         >
-          <Plus size={16} color={isDark ? "#60a5fa" : "#2563eb"} />
+          <Plus size={16} color={P.accent} />
           <Text
             style={{
               fontSize: 13,
               fontWeight: "700",
-              color: isDark ? "#60a5fa" : "#2563eb",
+              color: P.accent,
             }}
           >
             New
@@ -270,9 +262,7 @@ export default function TasksScreen() {
             paddingHorizontal: 12,
             paddingVertical: 10,
             borderRadius: 12,
-            backgroundColor: isDark
-              ? "rgba(59,130,246,0.15)"
-              : "#dbeafe",
+            backgroundColor: P.accentSubtle,
             borderWidth: 1,
             borderColor: isDark
               ? "rgba(96,165,250,0.30)"
@@ -291,7 +281,7 @@ export default function TasksScreen() {
                 : "#bfdbfe",
             }}
           >
-            <Zap size={16} color={isDark ? "#60a5fa" : "#2563eb"} />
+            <Zap size={16} color={P.accent} />
           </View>
           <View style={{ flex: 1 }}>
             <Text
@@ -361,18 +351,12 @@ export default function TasksScreen() {
               borderRadius: 10,
               backgroundColor:
                 priorityFilter === "all"
-                  ? isDark
-                    ? "rgba(59,130,246,0.18)"
-                    : "#dbeafe"
-                  : isDark
-                    ? "rgba(255,255,255,0.06)"
-                    : "rgba(0,0,0,0.05)",
+                  ? P.accentSubtle
+                  : P.surfaceElevated,
               borderWidth: 1,
               borderColor:
                 priorityFilter === "all"
-                  ? isDark
-                    ? "#60a5fa"
-                    : "#3b82f6"
+                  ? P.accent
                   : "transparent",
             }}
           >
@@ -382,12 +366,8 @@ export default function TasksScreen() {
                 fontWeight: priorityFilter === "all" ? "700" : "500",
                 color:
                   priorityFilter === "all"
-                    ? isDark
-                      ? "#60a5fa"
-                      : "#2563eb"
-                    : isDark
-                      ? "#ffffff"
-                      : "#111827",
+                    ? P.accent
+                    : P.textPrimary,
               }}
             >
               All

@@ -8,9 +8,10 @@ import {
   Trash2,
   type LucideIcon,
 } from "lucide-react-native";
-import { Alert, Modal, Pressable, Text, useColorScheme, View } from "react-native";
+import { Alert, Modal, Pressable, Text, View } from "react-native";
 
 import type { CountdownEvent } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type CountdownActionSheetProps = {
   event: CountdownEvent | null;
@@ -33,9 +34,9 @@ export function CountdownActionSheet({
 }: CountdownActionSheetProps) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const cardBg = P.surface;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
 
   const run = (action: (event: CountdownEvent) => void) => () => {
     if (!event) return;
@@ -181,9 +182,7 @@ export function CountdownActionSheet({
                   paddingVertical: 12,
                   borderRadius: 8,
                   backgroundColor: pressed
-                    ? isDark
-                      ? "rgba(255,255,255,0.05)"
-                      : "rgba(0,0,0,0.04)"
+                    ? P.surfaceElevated
                     : "transparent",
                 })}
               >

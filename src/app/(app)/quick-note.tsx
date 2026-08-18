@@ -1,19 +1,7 @@
 import { useRouter } from "expo-router";
 import { Check, X } from "lucide-react-native";
 import { useCallback, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  ToastAndroid,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, ToastAndroid, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
@@ -21,6 +9,7 @@ import { useChromeInsets } from "@/constants/chrome";
 import { CategorySelect } from "@/modules/notes/components/CategorySelect";
 import { useCreateNote } from "@/modules/notes/queries";
 import type { NoteCategory } from "@/modules/notes/types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 export default function QuickNote() {
   const router = useRouter();
@@ -28,12 +17,12 @@ export default function QuickNote() {
   const { contentTop, contentBottom } = useChromeInsets();
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const bg = isDark ? "#0a0a15" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const bg = P.background;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
   const errorColor = "#ef4444";
   const fieldBg = isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)";
-  const fieldBorder = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
+  const fieldBorder = P.border;
   const accent = "#3b82f6";
 
   const [title, setTitle] = useState("");
@@ -121,7 +110,7 @@ export default function QuickNote() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
+    <View style={{ flex: 1 }}>
       <View
         style={{
           paddingTop: insets.top + 8,
@@ -144,9 +133,7 @@ export default function QuickNote() {
             borderRadius: 999,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: isDark
-              ? "rgba(255,255,255,0.06)"
-              : "rgba(0,0,0,0.04)",
+            backgroundColor: P.surfaceElevated,
           }}
         >
           <X size={18} color={fg} />
@@ -227,9 +214,7 @@ export default function QuickNote() {
           <View
             style={{
               height: 1,
-              backgroundColor: isDark
-                ? "rgba(255,255,255,0.08)"
-                : "rgba(0,0,0,0.06)",
+              backgroundColor: P.surfaceElevated,
             }}
           />
 
@@ -271,9 +256,7 @@ export default function QuickNote() {
           paddingBottom: contentBottom + 16,
           backgroundColor: bg,
           borderTopWidth: 1,
-          borderTopColor: isDark
-            ? "rgba(255,255,255,0.06)"
-            : "rgba(0,0,0,0.06)",
+          borderTopColor: P.surfaceElevated,
         }}
       >
         <Pressable
@@ -286,9 +269,7 @@ export default function QuickNote() {
             borderRadius: 14,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: isDark
-              ? "rgba(255,255,255,0.06)"
-              : "rgba(0,0,0,0.04)",
+            backgroundColor: P.surfaceElevated,
             opacity: pressed ? 0.85 : 1,
           })}
         >

@@ -1,11 +1,5 @@
 import { useState } from "react";
-import {
-  Alert,
-  Pressable,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 
 import {
   useCreateTimelineEvent,
@@ -15,6 +9,7 @@ import {
 import type { TimelineEventWithDuration } from "../types";
 import { EventForm } from "./EventForm";
 import { TimelineSheet } from "./TimelineSheet";
+import { useColorScheme } from "@/core/theme/runtime";
 
 type EventCreateSheetProps = {
   visible: boolean;

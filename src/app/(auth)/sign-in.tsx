@@ -1,17 +1,6 @@
 import { Link, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  useColorScheme,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -23,6 +12,7 @@ import Animated, {
 import { APP_TAGLINE } from "@/constants/app";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { getSupabase } from "@/core/supabase/client";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const INDIGO = "#6366f1";
 const INDIGO_BG_15 = "rgba(99, 102, 241, 0.15)";
@@ -93,14 +83,12 @@ export default function SignIn() {
   }
 
   const cardBg = isDark ? "rgba(20, 21, 23, 0.7)" : "rgba(255, 255, 255, 0.85)";
-  const inputBg = isDark ? "rgba(26, 27, 30, 0.8)" : "#f8f9fa";
-  const inputBorder = isDark
-    ? "rgba(255, 255, 255, 0.08)"
-    : "#dee2e6";
-  const inputText = isDark ? "#C1C2C5" : "#1A1B1E";
-  const labelColor = isDark ? "#ffffff" : "#1A1B1E";
+  const inputBg = P.surface;
+  const inputBorder = P.border;
+  const inputText = P.textPrimary;
+  const labelColor = P.textPrimary;
   const mutedColor = isDark ? "#909296" : "#5C5F66";
-  const dimmedColor = isDark ? "#9ca3af" : "#6b7280";
+  const dimmedColor = P.textMuted;
 
   return (
     <KeyboardAvoidingView
@@ -178,9 +166,7 @@ export default function SignIn() {
                 padding: isWide ? 32 : 24,
                 backgroundColor: cardBg,
                 borderWidth: 1,
-                borderColor: isDark
-                  ? "rgba(255, 255, 255, 0.06)"
-                  : "rgba(0, 0, 0, 0.04)",
+                borderColor: P.surfaceElevated,
                 boxShadow: `0px 8px 40px rgba(0, 0, 0, ${isDark ? 0.35 : 0.08})`,
                 elevation: 8,
                 gap: 20,

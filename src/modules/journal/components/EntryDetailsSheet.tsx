@@ -2,15 +2,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import dayjs from "dayjs";
 import { CalendarDays, Clock, Eye, EyeOff, Pin, X } from "lucide-react-native";
 import { useState } from "react";
-import {
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 
 import { ACCENT, SCORE_LABELS } from "../constants";
 import type { JournalFormValues } from "../types";
@@ -18,6 +10,7 @@ import { computeReadingTime, formatDate, wordCount } from "../utils";
 import { MoodPicker } from "./MoodPicker";
 import { ReflectionScorePicker } from "./ReflectionScorePicker";
 import { TagInput } from "./TagInput";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type Props = {
   visible: boolean;
@@ -39,11 +32,11 @@ export function EntryDetailsSheet({
 }: Props) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const cardBg = P.surface;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
   const divider = isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.07)";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
+  const fieldBg = P.surfaceElevated;
 
   const [datePickerOpen, setDatePickerOpen] = useState(false);
 

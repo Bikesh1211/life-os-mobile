@@ -9,16 +9,7 @@ import {
   X,
 } from "lucide-react-native";
 import { useMemo } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
 
 import { useChromeInsets } from "@/constants/chrome";
 
@@ -30,6 +21,7 @@ import { JournalRow } from "./JournalRow";
 import { MoodFilterBar } from "./MoodFilterBar";
 import { StatCard } from "./StatCard";
 import { TagFilterBar } from "./TagFilterBar";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 type Props = {
   entries: JournalEntry[];
@@ -70,11 +62,10 @@ export function BrowseView({
   onDelete,
   busyIds,
 }: Props) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
+  useThemePaint();
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const fieldBg = P.surfaceElevated;
   const { contentBottom } = useChromeInsets();
   const router = useRouter();
 

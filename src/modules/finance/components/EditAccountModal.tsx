@@ -1,15 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Pressable, Text, TextInput, View } from "react-native";
 import { z } from "zod";
 
 import { ACCOUNT_TYPES, formatLabel } from "@/modules/finance/constants";
@@ -20,6 +12,7 @@ import {
 } from "@/modules/finance/queries";
 import { Button, Sheet } from "@/modules/finance/components/Sheet";
 import { Select } from "@/modules/finance/components/Select";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const formSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -76,10 +69,10 @@ export function EditAccountModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [account, visible]);
 
-  const inputBg = isDark ? "rgba(26, 27, 30, 0.8)" : "#f8f9fa";
-  const inputBorder = isDark ? "rgba(255,255,255,0.08)" : "#dee2e6";
-  const textColor = isDark ? "#C1C2C5" : "#1A1B1E";
-  const labelColor = isDark ? "#ffffff" : "#1A1B1E";
+  const inputBg = P.surface;
+  const inputBorder = P.border;
+  const textColor = P.textPrimary;
+  const labelColor = P.textPrimary;
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (!account) return;
@@ -174,7 +167,7 @@ export function EditAccountModal({
               value={value}
               onChangeText={onChange}
               placeholder="e.g. Primary Bank"
-              placeholderTextColor={isDark ? "#6b7280" : "#9ca3af"}
+              placeholderTextColor={P.textMuted}
               style={{
                 paddingHorizontal: 14,
                 paddingVertical: 12,
@@ -252,9 +245,7 @@ export function EditAccountModal({
                     fontSize: 12,
                     fontWeight: "600",
                     color: selected
-                      ? isDark
-                        ? "#60a5fa"
-                        : "#3b82f6"
+                      ? P.accent
                       : textColor,
                   }}
                 >
@@ -285,7 +276,7 @@ export function EditAccountModal({
                   style={{
                     fontSize: 16,
                     fontWeight: "600",
-                    color: isDark ? "#9ca3af" : "#6b7280",
+                    color: P.textMuted,
                     marginRight: 6,
                   }}
                 >
@@ -326,7 +317,7 @@ export function EditAccountModal({
                     style={{
                       fontSize: 16,
                       fontWeight: "600",
-                      color: isDark ? "#9ca3af" : "#6b7280",
+                      color: P.textMuted,
                       marginRight: 6,
                     }}
                   >
@@ -337,7 +328,7 @@ export function EditAccountModal({
                     onChangeText={onChange}
                     keyboardType="numbers-and-punctuation"
                     placeholder="e.g. 5000 or -2000"
-                    placeholderTextColor={isDark ? "#6b7280" : "#9ca3af"}
+                    placeholderTextColor={P.textMuted}
                     style={{
                       flex: 1,
                       paddingVertical: 12,
@@ -349,7 +340,7 @@ export function EditAccountModal({
                 <Text
                   style={{
                     fontSize: 12,
-                    color: isDark ? "#9ca3af" : "#6b7280",
+                    color: P.textMuted,
                   }}
                 >
                   Use positive for income, negative for expense.
@@ -384,7 +375,7 @@ export function EditAccountModal({
           }}
         >
           <ActivityIndicator color="#3b82f6" />
-          <Text style={{ fontSize: 13, color: isDark ? "#9ca3af" : "#6b7280" }}>
+          <Text style={{ fontSize: 13, color: P.textMuted }}>
             Saving…
           </Text>
         </View>

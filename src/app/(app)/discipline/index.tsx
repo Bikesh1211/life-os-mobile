@@ -173,7 +173,7 @@ export default function DisciplineScreen() {
     (tab === "analytics" && analyticsQuery.isLoading);
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: contentTop }}>
+    <View style={{ flex: 1, paddingTop: contentTop }}>
       <View
         style={{
           flexDirection: "row",

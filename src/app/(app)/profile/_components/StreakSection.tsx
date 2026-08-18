@@ -1,7 +1,8 @@
 import { CalendarDays, Flame, TrendingUp } from "lucide-react-native";
-import { Text, useColorScheme, View } from "react-native";
+import { Text, View } from "react-native";
 
 import type { ProfileMetrics } from "../_types";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 const ORANGE = "#f97316";
 const TEAL = "#14b8a6";
@@ -11,13 +12,12 @@ type StreakSectionProps = {
 };
 
 export function StreakSection({ metrics }: StreakSectionProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const tileBg = isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)";
+  useThemePaint();
+  const cardBg = P.surface;
+  const border = P.surfaceElevated;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const tileBg = P.surfaceElevated;
 
   const streakRatio = Math.min(
     100,

@@ -1,7 +1,8 @@
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { CATEGORY_CONFIG, CATEGORY_ORDER } from "../constants";
 import type { CountdownCategory } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type CategoryPickerProps = {
   value: CountdownCategory;
@@ -35,16 +36,14 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
                 ? isDark
                   ? `${accent}33`
                   : `${accent}22`
-                : isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
+                : P.surfaceElevated,
               borderWidth: 1,
               borderColor: selected ? accent : "transparent",
             }}
           >
             <Icon
               size={13}
-              color={selected ? accent : isDark ? "#9ca3af" : "#6b7280"}
+              color={selected ? accent : P.textMuted}
               strokeWidth={2.25}
             />
             <Text
@@ -53,7 +52,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
                 fontSize: 12,
                 lineHeight: 16,
                 fontWeight: selected ? "700" : "500",
-                color: selected ? accent : isDark ? "#ffffff" : "#111827",
+                color: selected ? accent : P.textPrimary,
                 includeFontPadding: false,
               }}
             >

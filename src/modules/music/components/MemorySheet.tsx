@@ -2,19 +2,10 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import dayjs from "dayjs";
 import { Calendar as CalendarIcon, X } from "lucide-react-native";
 import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import type { MusicMemory } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type MemoryFormValues = {
   title: string;
@@ -63,11 +54,11 @@ export function MemorySheet({
 
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "#ffffff";
-  const fieldBorder = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
+  const cardBg = P.surface;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const fieldBg = P.surfaceElevated;
+  const fieldBorder = P.border;
   const errorColor = "#ef4444";
 
   const handleSubmit = async () => {
@@ -139,9 +130,7 @@ export function MemorySheet({
                 style={{
                   padding: 6,
                   borderRadius: 999,
-                  backgroundColor: isDark
-                    ? "rgba(255,255,255,0.05)"
-                    : "rgba(0,0,0,0.04)",
+                  backgroundColor: P.surfaceElevated,
                 }}
               >
                 <X size={18} color={muted} />
@@ -248,9 +237,7 @@ export function MemorySheet({
                         paddingHorizontal: 10,
                         paddingVertical: 10,
                         borderRadius: 10,
-                        backgroundColor: isDark
-                          ? "rgba(255,255,255,0.06)"
-                          : "rgba(0,0,0,0.05)",
+                        backgroundColor: P.surfaceElevated,
                       }}
                     >
                       <X size={16} color={muted} />
@@ -323,9 +310,7 @@ export function MemorySheet({
                     paddingVertical: 12,
                     borderRadius: 10,
                     alignItems: "center",
-                    backgroundColor: isDark
-                      ? "rgba(255,255,255,0.06)"
-                      : "rgba(0,0,0,0.05)",
+                    backgroundColor: P.surfaceElevated,
                   }}
                 >
                   <Text style={{ color: fg, fontSize: 14, fontWeight: "600" }}>

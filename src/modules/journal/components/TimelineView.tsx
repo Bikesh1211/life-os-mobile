@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import { useRouter } from "expo-router";
 import { CalendarDays } from "lucide-react-native";
 import { useMemo } from "react";
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { useChromeInsets } from "@/constants/chrome";
 
@@ -15,6 +15,7 @@ import {
   moodColor,
   stripMarkdown,
 } from "../utils";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type Props = {
   entries: JournalEntry[];
@@ -25,10 +26,10 @@ type MonthGroup = { key: string; label: string; entries: JournalEntry[] };
 export function TimelineView({ entries }: Props) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const border = P.border;
+  const cardBg = P.surface;
   const badgeBg = isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.05)";
   const { contentBottom } = useChromeInsets();
   const router = useRouter();

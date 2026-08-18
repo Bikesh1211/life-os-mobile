@@ -1,14 +1,6 @@
 import { History, Sparkles } from "lucide-react-native";
 import { useMemo } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
@@ -16,11 +8,11 @@ import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { MusicTabStrip } from "@/modules/music/components/MusicTabStrip";
 import { useMusicOnThisDay } from "@/modules/music/queries";
 import { formatRelativeTime } from "@/modules/music/utils";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 export default function MusicTimeline() {
   const insets = useSafeAreaInsets();
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
+  useThemePaint();
   const { contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
 
@@ -28,15 +20,15 @@ export default function MusicTimeline() {
 
   const entries = useMemo(() => query.data?.entries ?? [], [query.data]);
 
-  const bg = isDark ? "#0a0a15" : "#f9fafb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const accent = isDark ? "#60a5fa" : "#2563eb";
+  const bg = P.background;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const cardBg = P.surface;
+  const border = P.border;
+  const accent = P.accent;
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
+    <View style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{

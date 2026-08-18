@@ -1,5 +1,5 @@
 import { SvgXml } from "react-native-svg";
-import { useColorScheme } from "react-native";
+import { useColorScheme } from "@/core/theme/runtime";
 
 const MARK_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="55 45 130 100">
   <defs>

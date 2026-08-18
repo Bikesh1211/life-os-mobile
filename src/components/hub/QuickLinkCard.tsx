@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
+import { useColorScheme } from "@/core/theme/runtime";
 
 type Tone = "blue" | "cyan" | "grape" | "orange" | "teal" | "green";
 

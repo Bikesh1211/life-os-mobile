@@ -1,20 +1,12 @@
 import { MoreVertical, Trash2 } from "lucide-react-native";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Modal,
-  Pressable,
-  Text,
-  TouchableOpacity,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
 
 import { STATUS_COLORS } from "../constants";
 import type { Trip, TripStatus } from "../types";
 import { formatDateRange, stripMarkdown, timeAgo } from "../utils";
 import { StatusChip } from "./StatusChip";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type TripRowProps = {
   trip: Trip;
@@ -34,11 +26,11 @@ export function TripRow({
   const [menuOpen, setMenuOpen] = useState(false);
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const subtleIcon = isDark ? "#6b7280" : "#9ca3af";
+  const cardBg = P.surface;
+  const border = P.border;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const subtleIcon = P.textMuted;
 
   const accent = STATUS_COLORS[trip.status as TripStatus];
   const preview = stripMarkdown(trip.notes);

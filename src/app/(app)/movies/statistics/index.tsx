@@ -10,14 +10,7 @@ import {
   TrendingUp,
 } from "lucide-react-native";
 import { useMemo } from "react";
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
@@ -33,6 +26,7 @@ import {
   useMoviesWatchlist,
 } from "@/modules/movies/queries";
 import { formatRelativeTime } from "@/modules/movies/utils";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 export default function MoviesStatistics() {
   const insets = useSafeAreaInsets();
@@ -86,15 +80,15 @@ export default function MoviesStatistics() {
     return map;
   }, [watchlist.data]);
 
-  const bg = isDark ? "#0a0a15" : "#f9fafb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const accent = isDark ? "#60a5fa" : "#2563eb";
+  const bg = P.background;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const cardBg = P.surface;
+  const border = P.border;
+  const accent = P.accent;
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
+    <View style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
@@ -417,9 +411,9 @@ function StatCard({
         flexGrow: 1,
         padding: 12,
         borderRadius: 12,
-        backgroundColor: isDark ? "#14141f" : "#ffffff",
+        backgroundColor: P.surface,
         borderWidth: 1,
-        borderColor: isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb",
+        borderColor: P.border,
         gap: 6,
       }}
     >
@@ -438,7 +432,7 @@ function StatCard({
       <Text
         style={{
           fontSize: 10,
-          color: isDark ? "#9ca3af" : "#6b7280",
+          color: P.textMuted,
           fontWeight: "700",
           textTransform: "uppercase",
           letterSpacing: 0.5,
@@ -451,7 +445,7 @@ function StatCard({
         style={{
           fontSize: 22,
           fontWeight: "800",
-          color: isDark ? "#ffffff" : "#111827",
+          color: P.textPrimary,
         }}
       >
         {value}

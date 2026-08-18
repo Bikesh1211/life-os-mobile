@@ -1,19 +1,13 @@
 import dayjs from "dayjs";
 import { Repeat } from "lucide-react-native";
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { EmptyState } from "@/modules/finance/components/EmptyState";
 import { useFinanceInsets } from "@/modules/finance/components/useFinanceInsets";
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { formatCurrency } from "@/modules/finance/format";
 import { useFinanceSubscriptions } from "@/modules/finance/queries";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 function nextDate(start: string, recurrence: string): dayjs.Dayjs {
   const base = dayjs(start);
@@ -32,16 +26,15 @@ function nextDate(start: string, recurrence: string): dayjs.Dayjs {
 }
 
 export default function FinanceSubscriptions() {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
+  useThemePaint();
   const { contentTop, contentBottom } = useFinanceInsets();
   const scroll = useScrollPublish();
-  const accent = isDark ? "#60a5fa" : "#3b82f6";
+  const accent = P.accent;
 
   const query = useFinanceSubscriptions();
 
-  const textPrimary = isDark ? "#ffffff" : "#111827";
-  const textMuted = isDark ? "#9ca3af" : "#6b7280";
+  const textPrimary = P.textPrimary;
+  const textMuted = P.textMuted;
 
   if (query.isLoading) {
     return (
@@ -50,7 +43,7 @@ export default function FinanceSubscriptions() {
           flex: 1,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: isDark ? "#0a0a15" : "#ffffff",
+          backgroundColor: P.background,
         }}
       >
         <ActivityIndicator color={accent} />
@@ -72,10 +65,8 @@ export default function FinanceSubscriptions() {
             padding: 16,
             borderRadius: 12,
             borderWidth: 1,
-            borderColor: isDark
-              ? "rgba(255,255,255,0.05)"
-              : "rgba(0,0,0,0.06)",
-            backgroundColor: isDark ? "#14141f" : "#ffffff",
+            borderColor: P.surfaceElevated,
+            backgroundColor: P.surface,
             gap: 8,
           }}
         >
@@ -83,7 +74,7 @@ export default function FinanceSubscriptions() {
             style={{
               fontSize: 16,
               fontWeight: "600",
-              color: isDark ? "#f87171" : "#dc2626",
+              color: P.danger,
             }}
           >
             Failed to load subscriptions
@@ -110,7 +101,7 @@ export default function FinanceSubscriptions() {
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: isDark ? "#0a0a15" : "#ffffff" }}
+      style={{ flex: 1 }}
       contentContainerStyle={{
         paddingTop: contentTop,
         paddingHorizontal: 16,
@@ -162,10 +153,8 @@ export default function FinanceSubscriptions() {
                   padding: 16,
                   borderRadius: 12,
                   borderWidth: 1,
-                  borderColor: isDark
-                    ? "rgba(255,255,255,0.05)"
-                    : "rgba(0,0,0,0.06)",
-                  backgroundColor: isDark ? "#14141f" : "#ffffff",
+                  borderColor: P.surfaceElevated,
+                  backgroundColor: P.surface,
                   gap: 12,
                 }}
               >
@@ -183,9 +172,7 @@ export default function FinanceSubscriptions() {
                       borderRadius: 12,
                       alignItems: "center",
                       justifyContent: "center",
-                      backgroundColor: isDark
-                        ? "rgba(255,255,255,0.05)"
-                        : "rgba(0,0,0,0.04)",
+                      backgroundColor: P.surfaceElevated,
                     }}
                   >
                     <Repeat size={20} color={accent} />
@@ -210,9 +197,7 @@ export default function FinanceSubscriptions() {
                       paddingHorizontal: 8,
                       paddingVertical: 4,
                       borderRadius: 999,
-                      backgroundColor: isDark
-                        ? "rgba(255,255,255,0.06)"
-                        : "rgba(0,0,0,0.04)",
+                      backgroundColor: P.surfaceElevated,
                     }}
                   >
                     <Text

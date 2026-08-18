@@ -1,9 +1,10 @@
-import { Pressable, ScrollView, Text, useColorScheme } from "react-native";
+import { Pressable, ScrollView, Text } from "react-native";
 
 import {
   REFLECTION_SCORE_MAX,
   REFLECTION_SCORE_MIN,
 } from "../constants";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const NUMBERS = Array.from(
   { length: REFLECTION_SCORE_MAX - REFLECTION_SCORE_MIN + 1 },
@@ -56,13 +57,9 @@ export function ReflectionScorePicker({ value, onChange }: ReflectionScorePicker
               justifyContent: "center",
               backgroundColor: selected
                 ? accent
-                : isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
+                : P.surfaceElevated,
               borderWidth: 1.5,
-              borderColor: selected ? accent : isDark
-                ? "rgba(255,255,255,0.08)"
-                : "rgba(0,0,0,0.08)",
+              borderColor: selected ? accent : P.surfaceElevated,
             }}
           >
             <Text

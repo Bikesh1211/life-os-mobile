@@ -8,13 +8,14 @@ import {
   User,
   type LucideIcon,
 } from "lucide-react-native";
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { APP_NAME } from "@/constants/app";
 import { useSession } from "@/core/auth/use-session";
 import { PRIMARY_NAV_ITEMS, type FlatNavItem } from "@/core/navigation/registry";
 import { useAppShellStore } from "@/core/stores/app-shell-store";
+import { P, useColorScheme, useThemePaint } from "@/core/theme/runtime";
 
 type SecondaryLink = {
   key: string;
@@ -48,11 +49,10 @@ export function DrawerContent() {
   const openSpotlight = useAppShellStore((s) => s.openSpotlight);
   const { session, signOut } = useSession();
 
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const divider = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+  useThemePaint();
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const divider = P.surfaceElevated;
 
   const navigate = (route: string) => {
     closeDrawer();
@@ -186,9 +186,7 @@ export function DrawerContent() {
             paddingHorizontal: 12,
             paddingVertical: 10,
             backgroundColor: pressed
-              ? isDark
-                ? "rgba(255,255,255,0.05)"
-                : "rgba(0,0,0,0.04)"
+              ? P.surfaceElevated
               : "transparent",
           })}
         >
@@ -265,11 +263,11 @@ function Row({
 }) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const hoverBg = isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)";
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const hoverBg = P.surfaceElevated;
   const activeBg = isDark ? "rgba(59,130,246,0.1)" : "rgba(59,130,246,0.08)";
-  const activeFg = isDark ? "#60a5fa" : "#2563eb";
+  const activeFg = P.accent;
 
   return (
     <Pressable

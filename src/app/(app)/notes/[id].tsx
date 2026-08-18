@@ -1,11 +1,12 @@
 import dayjs from "dayjs";
 import { ArrowLeft, Calendar, Pin } from "lucide-react-native";
-import { ActivityIndicator, Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { useChromeInsets } from "@/constants/chrome";
 import { CATEGORY_COLORS, CATEGORY_NAMES, NOTE_COLOR_VALUES, NOTE_COLOR_BORDERS } from "@/modules/notes/constants";
 import { useNote } from "@/modules/notes/queries";
+import { P, useColorScheme } from "@/core/theme/runtime";
 export default function NoteDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -15,14 +16,14 @@ export default function NoteDetailScreen() {
 
   const { data: note, isLoading, isError } = useNote(id);
 
-  const bg = isDark ? "#0a0a15" : "#f9fafb";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const bg = P.background;
+  const cardBg = P.surface;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
 
   if (isLoading) {
     return (
-      <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop, alignItems: "center", justifyContent: "center" }}>
+      <View style={{ flex: 1, paddingTop: contentTop, alignItems: "center", justifyContent: "center" }}>
         <ActivityIndicator size="small" color="#3b82f6" />
       </View>
     );

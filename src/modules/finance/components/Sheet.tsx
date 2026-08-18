@@ -1,15 +1,6 @@
 import { X } from "lucide-react-native";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-  type DimensionValue,
-} from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View, type DimensionValue } from "react-native";
+import { P, useColorScheme, useThemePaint } from "@/core/theme/runtime";
 
 type SheetProps = {
   visible: boolean;
@@ -30,7 +21,7 @@ export function Sheet({
 }: SheetProps) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
+  const cardBg = P.surface;
 
   return (
     <Modal
@@ -94,7 +85,7 @@ export function Sheet({
                 style={{
                   fontSize: 18,
                   fontWeight: "700",
-                  color: isDark ? "#ffffff" : "#111827",
+                  color: P.textPrimary,
                 }}
               >
                 {title}
@@ -107,12 +98,10 @@ export function Sheet({
                 style={{
                   padding: 6,
                   borderRadius: 999,
-                  backgroundColor: isDark
-                    ? "rgba(255,255,255,0.05)"
-                    : "rgba(0,0,0,0.04)",
+                  backgroundColor: P.surfaceElevated,
                 }}
               >
-                <X size={18} color={isDark ? "#9ca3af" : "#6b7280"} />
+                <X size={18} color={P.textMuted} />
               </Pressable>
             </View>
             <ScrollView
@@ -132,9 +121,7 @@ export function Sheet({
                   paddingTop: 12,
                   paddingBottom: 24,
                   borderTopWidth: 1,
-                  borderTopColor: isDark
-                    ? "rgba(255,255,255,0.06)"
-                    : "rgba(0,0,0,0.06)",
+                  borderTopColor: P.surfaceElevated,
                   flexDirection: "row",
                   gap: 10,
                   justifyContent: "flex-end",
@@ -165,8 +152,7 @@ export function Button({
   loading,
   disabled,
 }: ButtonProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
+  useThemePaint();
 
   const colors =
     variant === "primary"
@@ -174,8 +160,8 @@ export function Button({
       : variant === "danger"
         ? { bg: "#ef4444", fg: "#ffffff" }
         : {
-            bg: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
-            fg: isDark ? "#ffffff" : "#111827",
+            bg: P.surfaceElevated,
+            fg: P.textPrimary,
           };
 
   return (

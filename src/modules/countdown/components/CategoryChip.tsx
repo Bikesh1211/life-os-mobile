@@ -1,6 +1,7 @@
-import { Text, useColorScheme, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { categoryConfig } from "../constants";
+import { useColorScheme } from "@/core/theme/runtime";
 
 type CategoryChipProps = {
   category: string;

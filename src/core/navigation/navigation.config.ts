@@ -232,7 +232,7 @@ export const navigation: NavGroup[] = [
       {
         label: "Library",
         route: "/library",
-        description: "Your digital library",
+        description: "The reading room — everything you have written",
         icon: BookOpen,
         featureId: "library",
       },
@@ -376,6 +376,15 @@ export const navigation: NavGroup[] = [
         description: "Plan, track & remember your travels",
         icon: Plane,
         featureId: "travel",
+        children: [
+          {
+            label: "Explore",
+            route: "/travel/explore",
+            description: "The Adventure Archive — map, expeditions, stories",
+            icon: Compass,
+            featureId: "travel-explore",
+          },
+        ],
       },
     ],
   },

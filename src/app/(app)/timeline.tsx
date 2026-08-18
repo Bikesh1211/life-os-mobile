@@ -1,14 +1,7 @@
 import { Plus } from "lucide-react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, Text, View } from "react-native";
 
 import {
   TIMELINE_DEFAULT_TAB,
@@ -41,6 +34,7 @@ import {
 } from "@/modules/timeline/queries";
 import { useChromeInsets } from "@/constants/chrome";
 import dayjs from "dayjs";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 const DATE_RANGE_DAYS: Record<string, number | null> = {
   "7": 7,
@@ -65,10 +59,8 @@ export default function Timeline() {
     [router],
   );
 
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const bg = isDark ? "#0a0a15" : "#ffffff";
-  const titleColor = isDark ? "#ffffff" : "#111827";
+  useThemePaint();
+  const titleColor = P.textPrimary;
   const { contentTop } = useChromeInsets();
 
   const eventsQuery = useTimelineEvents();
@@ -141,7 +133,7 @@ export default function Timeline() {
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
+      <View style={{ flex: 1, paddingTop: contentTop }}>
         <View
           style={{
             flexDirection: "row",
@@ -165,18 +157,18 @@ export default function Timeline() {
               paddingHorizontal: 10,
               paddingVertical: 6,
               borderRadius: 8,
-              backgroundColor: isDark ? "rgba(59,130,246,0.18)" : "#dbeafe",
+              backgroundColor: P.accentSubtle,
               flexDirection: "row",
               alignItems: "center",
               gap: 4,
             }}
           >
-            <Plus size={14} color={isDark ? "#60a5fa" : "#2563eb"} />
+            <Plus size={14} color={P.accent} />
             <Text
               style={{
                 fontSize: 12,
                 fontWeight: "700",
-                color: isDark ? "#60a5fa" : "#2563eb",
+                color: P.accent,
               }}
             >
               New

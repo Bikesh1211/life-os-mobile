@@ -1,9 +1,10 @@
 import { Clock } from "lucide-react-native";
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { AlbumArt } from "./AlbumArt";
 import { formatDuration } from "../utils";
 import type { MusicTrack } from "../types";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 type TrackRowProps = {
   track: MusicTrack;
@@ -22,12 +23,11 @@ export function TrackRow({
   onPress,
   rightAction,
 }: TrackRowProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  useThemePaint();
+  const cardBg = P.surface;
+  const border = P.border;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
 
   return (
     <Pressable

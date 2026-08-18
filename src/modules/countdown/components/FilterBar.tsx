@@ -1,7 +1,8 @@
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { ACCENT, FILTER_CONFIG, FILTER_ORDER } from "../constants";
 import type { CountdownFilter } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type FilterBarProps = {
   value: CountdownFilter;
@@ -43,9 +44,7 @@ export function FilterBar({ value, onChange, counts }: FilterBarProps) {
                 ? isDark
                   ? `${ACCENT}33`
                   : `${ACCENT}22`
-                : isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
+                : P.surfaceElevated,
               borderWidth: 1,
               borderColor: active ? ACCENT : "transparent",
               flexDirection: "row",
@@ -55,7 +54,7 @@ export function FilterBar({ value, onChange, counts }: FilterBarProps) {
           >
             <Icon
               size={13}
-              color={active ? ACCENT : isDark ? "#9ca3af" : "#6b7280"}
+              color={active ? ACCENT : P.textMuted}
               strokeWidth={2.25}
             />
             <Text
@@ -64,7 +63,7 @@ export function FilterBar({ value, onChange, counts }: FilterBarProps) {
                 fontSize: 12,
                 lineHeight: 14,
                 fontWeight: "600",
-                color: active ? ACCENT : isDark ? "#9ca3af" : "#6b7280",
+                color: active ? ACCENT : P.textMuted,
                 includeFontPadding: false,
               }}
             >
@@ -80,9 +79,7 @@ export function FilterBar({ value, onChange, counts }: FilterBarProps) {
                   alignItems: "center",
                   backgroundColor: active
                     ? `${ACCENT}33`
-                    : isDark
-                      ? "rgba(255,255,255,0.08)"
-                      : "rgba(0,0,0,0.06)",
+                    : P.surfaceElevated,
                 }}
               >
                 <Text
@@ -90,7 +87,7 @@ export function FilterBar({ value, onChange, counts }: FilterBarProps) {
                     fontSize: 10,
                     lineHeight: 14,
                     fontWeight: "700",
-                    color: active ? ACCENT : isDark ? "#9ca3af" : "#6b7280",
+                    color: active ? ACCENT : P.textMuted,
                     includeFontPadding: false,
                   }}
                 >

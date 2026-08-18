@@ -6,14 +6,7 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 
 import {
   CATEGORY_COLORS,
@@ -22,6 +15,7 @@ import {
 } from "../constants";
 import type { TimelineEventWithDuration } from "../types";
 import { formatDuration } from "../utils";
+import { P, useColorScheme, useThemePaint } from "@/core/theme/runtime";
 
 type ActivityCardProps = {
   event: TimelineEventWithDuration;
@@ -46,13 +40,12 @@ export function ActivityCard({
   onDeleteStart,
 }: ActivityCardProps) {
   const [expanded, setExpanded] = useState(false);
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const borderColor = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const titleColor = isDark ? "#ffffff" : "#111827";
-  const mutedColor = isDark ? "#9ca3af" : "#6b7280";
-  const subtleIcon = isDark ? "#6b7280" : "#9ca3af";
+  useThemePaint();
+  const cardBg = P.surface;
+  const borderColor = P.border;
+  const titleColor = P.textPrimary;
+  const mutedColor = P.textMuted;
+  const subtleIcon = P.textMuted;
 
   const accentColor = CATEGORY_COLORS[event.category];
   const time = event.startTime ?? dayjs(event.eventDate).format("HH:mm");
@@ -238,7 +231,7 @@ function Badge({
           paddingHorizontal: 6,
           paddingVertical: 2,
           borderRadius: 4,
-          backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb",
+          backgroundColor: P.border,
           justifyContent: "center",
         }}
       >
@@ -246,7 +239,7 @@ function Badge({
           numberOfLines={1}
           style={[
             sharedTextStyle,
-            { color: muted ? (isDark ? "#d1d5db" : "#374151") : "#ffffff" },
+            { color: muted ? (P.textSecondary) : "#ffffff" },
           ]}
         >
           {label}
@@ -270,7 +263,7 @@ function Badge({
           numberOfLines={1}
           style={[
             sharedTextStyle,
-            { color: muted ? (isDark ? "#9ca3af" : "#6b7280") : fg },
+            { color: muted ? (P.textMuted) : fg },
           ]}
         >
           {label}

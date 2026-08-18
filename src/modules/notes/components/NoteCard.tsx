@@ -7,19 +7,13 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { useState } from "react";
-import {
-  Modal,
-  Pressable,
-  Text,
-  TouchableOpacity,
-  useColorScheme,
-  View,
-} from "react-native";
+import { Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
 
 import { NOTE_COLOR_BORDERS, NOTE_COLOR_VALUES } from "../constants";
 import type { Note } from "../types";
 import { stripMarkdown, timeAgo } from "../utils";
 import { CategoryChip } from "./CategoryChip";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type NoteCardProps = {
   note: Note;
@@ -49,8 +43,8 @@ export function NoteCard({
   const borderColor = isDark
     ? "rgba(255,255,255,0.06)"
     : (NOTE_COLOR_BORDERS[colorKey] ?? "#e5e7eb");
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
 
   const preview = stripMarkdown(note.excerpt ?? note.content ?? "");
   const truncated = preview.length > 120 ? preview.slice(0, 120) + "…" : preview;

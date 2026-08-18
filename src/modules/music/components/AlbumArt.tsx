@@ -1,6 +1,7 @@
 import { Music } from "lucide-react-native";
 import { Image } from "expo-image";
-import { Text, useColorScheme, View } from "react-native";
+import { Text, View } from "react-native";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 type AlbumArtProps = {
   url: string | null | undefined;
@@ -22,11 +23,10 @@ export function AlbumArt({
   size = "md",
   rounded = true,
 }: AlbumArtProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
+  useThemePaint();
   const dims = SIZE_MAP[size];
-  const fallbackBg = isDark ? "rgba(255,255,255,0.06)" : "#f3f4f6";
-  const fallbackIcon = isDark ? "#9ca3af" : "#6b7280";
+  const fallbackBg = P.surfaceElevated;
+  const fallbackIcon = P.textMuted;
 
   return (
     <View

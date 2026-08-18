@@ -1,12 +1,13 @@
 import { useRouter } from "expo-router";
 import { Pin } from "lucide-react-native";
-import { ScrollView, Text, useColorScheme, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 
 import { useChromeInsets } from "@/constants/chrome";
 
 import { ACCENT } from "../constants";
 import type { JournalEntry } from "../types";
 import { JournalRow } from "./JournalRow";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type Props = {
   entries: JournalEntry[];
@@ -25,8 +26,8 @@ export function PinnedView({
 }: Props) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
   const { contentBottom } = useChromeInsets();
   const router = useRouter();
 

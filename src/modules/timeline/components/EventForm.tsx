@@ -2,15 +2,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import dayjs from "dayjs";
 import { Calendar as CalendarIcon } from "lucide-react-native";
 import { useState } from "react";
-import {
-  Platform,
-  Pressable,
-  Switch,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { Platform, Pressable, Switch, Text, TextInput, View } from "react-native";
 
 import {
   IMPORTANCE_NAMES,
@@ -29,6 +21,7 @@ import { ColorPicker } from "./ColorPicker";
 import { IconPicker } from "./IconPicker";
 import { ImportanceSegmented } from "./ImportanceSegmented";
 import { RecurrenceSelect } from "./RecurrenceSelect";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const LABEL_LIGHT = "#111827";
 const LABEL_DARK = "#ffffff";
@@ -120,7 +113,7 @@ export function EventForm({
   const mutedColor = isDark ? MUTED_DARK : MUTED_LIGHT;
   const fieldBg = isDark ? FIELD_BG_DARK : FIELD_BG_LIGHT;
   const inputBg = isDark ? FIELD_BG_DARK : "#ffffff";
-  const inputBorder = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
+  const inputBorder = P.border;
 
   const handleSubmit = async () => {
     if (!values.title.trim()) {

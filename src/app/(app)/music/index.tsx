@@ -13,15 +13,7 @@ import {
 } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
@@ -30,6 +22,7 @@ import { useMusicDashboard } from "@/modules/music/queries";
 import { SECTION_TABS } from "@/modules/music/constants";
 import { AlbumArt } from "@/modules/music/components/AlbumArt";
 import { formatRelativeTime } from "@/modules/music/utils";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const QUICK_LINKS = [
   { label: "Memories", route: "/music/memories", icon: BookHeart, color: "#a855f7" },
@@ -52,19 +45,19 @@ export default function MusicIndex() {
   const dashboard = useMusicDashboard();
   const [tab, setTab] = useState("index");
 
-  const bg = isDark ? "#0a0a15" : "#f9fafb";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const accent = isDark ? "#60a5fa" : "#2563eb";
+  const bg = P.background;
+  const cardBg = P.surface;
+  const border = P.border;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const accent = P.accent;
 
   const stats = dashboard.data?.stats;
   const recent = dashboard.data?.recentMemories ?? [];
   const topArtists = dashboard.data?.topArtists ?? [];
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
+    <View style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
@@ -124,9 +117,7 @@ export default function MusicIndex() {
                     ? isDark
                       ? "rgba(96,165,250,0.18)"
                       : "rgba(37,99,235,0.10)"
-                    : isDark
-                      ? "rgba(255,255,255,0.06)"
-                      : "rgba(0,0,0,0.05)",
+                    : P.surfaceElevated,
                   borderWidth: 1,
                   borderColor: active ? accent : "transparent",
                 }}
@@ -182,7 +173,7 @@ export default function MusicIndex() {
                   paddingHorizontal: 12,
                   paddingVertical: 6,
                   borderRadius: 8,
-                  backgroundColor: isDark ? "rgba(96,165,250,0.15)" : "rgba(37,99,235,0.10)",
+                  backgroundColor: P.accentSubtle,
                 }}
               >
                 <Text style={{ fontSize: 12, color: accent, fontWeight: "700" }}>
@@ -400,9 +391,9 @@ function StatChip({
         flexGrow: 1,
         padding: 12,
         borderRadius: 12,
-        backgroundColor: isDark ? "#14141f" : "#ffffff",
+        backgroundColor: P.surface,
         borderWidth: 1,
-        borderColor: isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb",
+        borderColor: P.border,
       }}
     >
       <Text
@@ -421,7 +412,7 @@ function StatChip({
         style={{
           fontSize: 22,
           fontWeight: "800",
-          color: isDark ? "#ffffff" : "#111827",
+          color: P.textPrimary,
           marginTop: 4,
         }}
       >

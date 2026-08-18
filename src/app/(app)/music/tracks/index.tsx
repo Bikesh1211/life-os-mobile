@@ -1,15 +1,6 @@
 import { Music2, Search } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
@@ -23,6 +14,7 @@ import {
   useMusicTracks,
 } from "@/modules/music/queries";
 import { AlbumArt } from "@/modules/music/components/AlbumArt";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 export default function MusicTracks() {
   const insets = useSafeAreaInsets();
@@ -54,17 +46,17 @@ export default function MusicTracks() {
     return list.filter((t) => t.title.toLowerCase().includes(q));
   }, [tracks.data, search]);
 
-  const bg = isDark ? "#0a0a15" : "#f9fafb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const accent = isDark ? "#60a5fa" : "#2563eb";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "#ffffff";
-  const fieldBorder = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
+  const bg = P.background;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const cardBg = P.surface;
+  const border = P.border;
+  const accent = P.accent;
+  const fieldBg = P.surfaceElevated;
+  const fieldBorder = P.border;
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
+    <View style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{

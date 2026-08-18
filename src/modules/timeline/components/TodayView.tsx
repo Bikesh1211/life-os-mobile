@@ -1,12 +1,13 @@
 import dayjs from "dayjs";
 import { useMemo } from "react";
-import { ScrollView, Text, useColorScheme, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 
 import type { TimelineEventWithDuration } from "../types";
 import { formatDuration } from "../utils";
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
 import { ActivityCard } from "./ActivityCard";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type TodayViewProps = {
   events: TimelineEventWithDuration[];
@@ -28,12 +29,12 @@ export function TodayView({
   const { contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
   const summaryBg = isDark ? "rgba(255,255,255,0.04)" : "#f9fafb";
-  const summaryValue = isDark ? "#ffffff" : "#111827";
-  const summaryMuted = isDark ? "#9ca3af" : "#6b7280";
-  const titleColor = isDark ? "#ffffff" : "#111827";
-  const mutedColor = isDark ? "#9ca3af" : "#6b7280";
-  const emptyBg = isDark ? "#14141f" : "#ffffff";
-  const emptyBorder = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
+  const summaryValue = P.textPrimary;
+  const summaryMuted = P.textMuted;
+  const titleColor = P.textPrimary;
+  const mutedColor = P.textMuted;
+  const emptyBg = P.surface;
+  const emptyBorder = P.border;
 
   const todayStr = dayjs().format("YYYY-MM-DD");
 

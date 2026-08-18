@@ -1,14 +1,7 @@
-import { Plus, Plane } from "lucide-react-native";
+import { ChevronRight, Compass, Plus, Plane } from "lucide-react-native";
+import { Link } from "expo-router";
 import { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
@@ -25,16 +18,16 @@ import {
   useUpdateTrip,
 } from "@/modules/travel/queries";
 import type { Trip, TripVisibleStatus } from "@/modules/travel/types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type StatusFilter = "all" | TripVisibleStatus;
 
 export default function TravelScreen() {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const bg = isDark ? "#0a0a15" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const fieldBg = P.surfaceElevated;
   const accent = "#f97316";
   const { contentTop, contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
@@ -140,7 +133,7 @@ export default function TravelScreen() {
   const empty = !list.isLoading && trips.length === 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
+    <View style={{ flex: 1, paddingTop: contentTop }}>
       <View
         style={{
           flexDirection: "row",
@@ -180,6 +173,38 @@ export default function TravelScreen() {
             New
           </Text>
         </Pressable>
+      </View>
+
+      {/* The door into the archive. Trips are the record; Explore is the room
+          you read that record in — the map, the expeditions, the stories. */}
+      <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
+        <Link href="/travel/explore" asChild>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="Open the Adventure Archive"
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+              padding: 14,
+              borderRadius: 14,
+              borderWidth: 1,
+              borderColor: P.border,
+              backgroundColor: P.surface,
+            }}
+          >
+            <Compass size={20} color={accent} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 14.5, fontWeight: "700", color: fg }}>
+                The Adventure Archive
+              </Text>
+              <Text style={{ fontSize: 11.5, color: muted }}>
+                Map, expeditions, photographs and stories
+              </Text>
+            </View>
+            <ChevronRight size={18} color={muted} />
+          </Pressable>
+        </Link>
       </View>
 
       <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>

@@ -1,7 +1,8 @@
 import { usePathname, useRouter } from "expo-router";
-import { Pressable, ScrollView, Text, useColorScheme } from "react-native";
+import { Pressable, ScrollView, Text } from "react-native";
 
 import { SECTION_TABS } from "../constants";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type MoviesTabStripProps = {
   activeId?: string;
@@ -22,7 +23,7 @@ export function MoviesTabStrip(_props: MoviesTabStripProps) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const activeId = getActiveId(pathname);
-  const accent = isDark ? "#60a5fa" : "#2563eb";
+  const accent = P.accent;
 
   return (
     <ScrollView
@@ -51,9 +52,7 @@ export function MoviesTabStrip(_props: MoviesTabStripProps) {
                 ? isDark
                   ? "rgba(96,165,250,0.18)"
                   : "rgba(37,99,235,0.12)"
-                : isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
+                : P.surfaceElevated,
               borderWidth: 1,
               borderColor: active ? accent : "transparent",
             }}
@@ -64,7 +63,7 @@ export function MoviesTabStrip(_props: MoviesTabStripProps) {
                 fontSize: 12,
                 lineHeight: 16,
                 fontWeight: "600",
-                color: active ? accent : isDark ? "#9ca3af" : "#6b7280",
+                color: active ? accent : P.textMuted,
                 includeFontPadding: false,
               }}
             >

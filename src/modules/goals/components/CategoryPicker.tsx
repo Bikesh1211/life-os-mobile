@@ -1,7 +1,8 @@
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { CATEGORY_COLORS, CATEGORY_NAMES } from "../constants";
 import type { GoalCategory } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const ORDER: GoalCategory[] = [
   "personal",
@@ -43,9 +44,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
                 ? isDark
                   ? `${accent}33`
                   : `${accent}22`
-                : isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
+                : P.surfaceElevated,
               borderWidth: 1,
               borderColor: selected ? accent : "transparent",
             }}
@@ -56,7 +55,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
                 fontSize: 12,
                 lineHeight: 16,
                 fontWeight: selected ? "700" : "500",
-                color: selected ? accent : isDark ? "#ffffff" : "#111827",
+                color: selected ? accent : P.textPrimary,
                 includeFontPadding: false,
               }}
             >

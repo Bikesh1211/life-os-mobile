@@ -10,6 +10,7 @@ import { CommandPalette } from "@/components/chrome/CommandPalette";
 import { DrawerContent } from "@/components/chrome/DrawerContent";
 import { MobileDrawer } from "@/components/chrome/MobileDrawer";
 import { TopNavBar } from "@/components/chrome/TopNavBar";
+import { CinematicBand } from "@/core/theme/CinematicBand";
 
 export default function AppLayout() {
   const { session, status } = useSession();
@@ -64,8 +65,14 @@ export default function AppLayout() {
   return (
     <>
       {showChrome && <TopNavBar />}
+      {showChrome && <CinematicBand />}
       <View style={{ flex: 1 }}>
-        <Stack screenOptions={{ headerShown: false }}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: "transparent" },
+          }}
+        >
           <Stack.Screen name="index" />
           <Stack.Screen name="finance" />
           <Stack.Screen name="goals/index" />
@@ -118,6 +125,18 @@ export default function AppLayout() {
           <Stack.Screen name="notes/[id]" />
           <Stack.Screen name="tasks/index" />
           <Stack.Screen name="travel/index" />
+          <Stack.Screen name="travel/explore/index" />
+          <Stack.Screen name="travel/explore/[category]" />
+          <Stack.Screen name="travel/explore/expeditions/[slug]" />
+          <Stack.Screen name="travel/explore/places/[slug]" />
+          <Stack.Screen name="travel/explore/stories/[slug]" />
+          <Stack.Screen name="travel/explore/gallery" />
+          <Stack.Screen name="travel/explore/timeline" />
+          <Stack.Screen name="travel/explore/bucket-list" />
+          <Stack.Screen name="library/index" />
+          <Stack.Screen name="library/[shelf]/index" />
+          <Stack.Screen name="library/[shelf]/[slug]/index" />
+          <Stack.Screen name="library/[shelf]/[slug]/read" />
           <Stack.Screen name="quick-note" />
           <Stack.Screen name="timeline" />
           <Stack.Screen name="profile" />

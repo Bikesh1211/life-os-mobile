@@ -1,21 +1,11 @@
 import { Search, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { useMoviesSearch } from "../queries";
 import type { MovieMedia } from "../types";
 import { MoviePoster } from "./MoviePoster";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type MediaPickerSheetProps = {
   visible: boolean;
@@ -41,11 +31,11 @@ export function MediaPickerSheet({
     if (visible) setQuery(initialQuery);
   }, [visible, initialQuery]);
 
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "#ffffff";
-  const fieldBorder = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const cardBg = P.surface;
+  const fieldBg = P.surfaceElevated;
+  const fieldBorder = P.border;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
 
   return (
     <Modal
@@ -116,9 +106,7 @@ export function MediaPickerSheet({
                 style={{
                   padding: 6,
                   borderRadius: 999,
-                  backgroundColor: isDark
-                    ? "rgba(255,255,255,0.05)"
-                    : "rgba(0,0,0,0.04)",
+                  backgroundColor: P.surfaceElevated,
                 }}
               >
                 <X size={18} color={muted} />
@@ -149,9 +137,7 @@ export function MediaPickerSheet({
                         ? isDark
                           ? "rgba(96,165,250,0.18)"
                           : "rgba(37,99,235,0.10)"
-                        : isDark
-                          ? "rgba(255,255,255,0.06)"
-                          : "rgba(0,0,0,0.05)",
+                        : P.surfaceElevated,
                     }}
                   >
                     <Text
@@ -159,9 +145,7 @@ export function MediaPickerSheet({
                         fontSize: 12,
                         fontWeight: "600",
                         color: active
-                          ? isDark
-                            ? "#60a5fa"
-                            : "#2563eb"
+                          ? P.accent
                           : muted,
                       }}
                     >

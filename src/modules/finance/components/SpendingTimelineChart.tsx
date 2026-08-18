@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { LineChart } from "react-native-gifted-charts";
+import { P } from "@/core/theme/runtime";
 
 type DataPoint = { date: string; total: number | string; count: number | string };
 
@@ -37,7 +38,7 @@ export function SpendingTimelineChart({ data, isDark }: SpendingTimelineChartPro
     });
   }, [filtered]);
 
-  const accent = isDark ? "#60a5fa" : "#3b82f6";
+  const accent = P.accent;
 
   if (chartData.length === 0) {
     return (
@@ -45,15 +46,15 @@ export function SpendingTimelineChart({ data, isDark }: SpendingTimelineChartPro
         style={{
           borderRadius: 12,
           borderWidth: 1,
-          borderColor: isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.06)",
-          backgroundColor: isDark ? "#14141f" : "#ffffff",
+          borderColor: P.surfaceElevated,
+          backgroundColor: P.surface,
           padding: 16,
           alignItems: "center",
           justifyContent: "center",
           minHeight: 220,
         }}
       >
-        <Text style={{ color: isDark ? "#9ca3af" : "#6b7280" }}>
+        <Text style={{ color: P.textMuted }}>
           No spending in this period
         </Text>
       </View>
@@ -65,8 +66,8 @@ export function SpendingTimelineChart({ data, isDark }: SpendingTimelineChartPro
       style={{
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.06)",
-        backgroundColor: isDark ? "#14141f" : "#ffffff",
+        borderColor: P.surfaceElevated,
+        backgroundColor: P.surface,
         padding: 16,
         gap: 12,
       }}
@@ -82,7 +83,7 @@ export function SpendingTimelineChart({ data, isDark }: SpendingTimelineChartPro
           style={{
             fontSize: 16,
             fontWeight: "600",
-            color: isDark ? "#ffffff" : "#111827",
+            color: P.textPrimary,
           }}
         >
           Spending Timeline
@@ -91,9 +92,7 @@ export function SpendingTimelineChart({ data, isDark }: SpendingTimelineChartPro
           style={{
             flexDirection: "row",
             borderRadius: 8,
-            backgroundColor: isDark
-              ? "rgba(255, 255, 255, 0.05)"
-              : "rgba(0, 0, 0, 0.04)",
+            backgroundColor: P.surfaceElevated,
             padding: 2,
           }}
         >
@@ -116,9 +115,7 @@ export function SpendingTimelineChart({ data, isDark }: SpendingTimelineChartPro
                     fontWeight: "600",
                     color: active
                       ? "#ffffff"
-                      : isDark
-                        ? "#9ca3af"
-                        : "#6b7280",
+                      : P.textMuted,
                   }}
                 >
                   {r.label}
@@ -142,7 +139,7 @@ export function SpendingTimelineChart({ data, isDark }: SpendingTimelineChartPro
         endOpacity={0.05}
         hideRules
         hideYAxisText
-        xAxisColor={isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)"}
+        xAxisColor={P.surfaceElevated}
         xAxisLength={undefined}
         yAxisColor="transparent"
         yAxisLabelWidth={0}

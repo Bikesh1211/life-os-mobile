@@ -1,19 +1,12 @@
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { LineChart, PieChart } from "react-native-gifted-charts";
 
 import { useFinanceInsets } from "@/modules/finance/components/useFinanceInsets";
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { formatCurrency } from "@/modules/finance/format";
 import { useFinanceAnalytics } from "@/modules/finance/queries";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const RANGES = [
   { value: "30", label: "30 Days" },
@@ -29,14 +22,14 @@ export default function FinanceAnalytics() {
   const [range, setRange] = useState<RangeValue>("90");
   const { contentTop, contentBottom } = useFinanceInsets();
   const scroll = useScrollPublish();
-  const accent = isDark ? "#60a5fa" : "#3b82f6";
+  const accent = P.accent;
 
   const query = useFinanceAnalytics();
 
-  const textPrimary = isDark ? "#ffffff" : "#111827";
-  const textMuted = isDark ? "#9ca3af" : "#6b7280";
-  const cardBorder = isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.06)";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
+  const textPrimary = P.textPrimary;
+  const textMuted = P.textMuted;
+  const cardBorder = P.surfaceElevated;
+  const cardBg = P.surface;
 
   if (query.isLoading) {
     return (
@@ -45,7 +38,7 @@ export default function FinanceAnalytics() {
           flex: 1,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: isDark ? "#0a0a15" : "#ffffff",
+          backgroundColor: P.background,
         }}
       >
         <ActivityIndicator color={accent} />
@@ -77,7 +70,7 @@ export default function FinanceAnalytics() {
             style={{
               fontSize: 16,
               fontWeight: "600",
-              color: isDark ? "#f87171" : "#dc2626",
+              color: P.danger,
             }}
           >
             Failed to load analytics
@@ -124,7 +117,7 @@ export default function FinanceAnalytics() {
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: isDark ? "#0a0a15" : "#ffffff" }}
+      style={{ flex: 1 }}
       contentContainerStyle={{
         paddingTop: contentTop,
         paddingHorizontal: 16,
@@ -260,9 +253,7 @@ export default function FinanceAnalytics() {
           style={{
             flexDirection: "row",
             alignSelf: "flex-end",
-            backgroundColor: isDark
-              ? "rgba(255,255,255,0.05)"
-              : "rgba(0,0,0,0.04)",
+            backgroundColor: P.surfaceElevated,
             borderRadius: 8,
             padding: 2,
             marginBottom: 8,
@@ -290,9 +281,7 @@ export default function FinanceAnalytics() {
                   fontWeight: "600",
                   color:
                     r.value === range
-                      ? isDark
-                        ? "#60a5fa"
-                        : "#3b82f6"
+                      ? P.accent
                       : textMuted,
                 }}
               >
@@ -363,9 +352,7 @@ export default function FinanceAnalytics() {
                     style={{
                       height: 6,
                       borderRadius: 3,
-                      backgroundColor: isDark
-                        ? "rgba(255,255,255,0.05)"
-                        : "rgba(0,0,0,0.05)",
+                      backgroundColor: P.surfaceElevated,
                       overflow: "hidden",
                     }}
                   >
@@ -410,8 +397,8 @@ function Card({
         padding: 16,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.06)",
-        backgroundColor: isDark ? "#14141f" : "#ffffff",
+        borderColor: P.surfaceElevated,
+        backgroundColor: P.surface,
         gap: 12,
       }}
     >
@@ -419,7 +406,7 @@ function Card({
         style={{
           fontSize: 15,
           fontWeight: "700",
-          color: isDark ? "#ffffff" : "#111827",
+          color: P.textPrimary,
         }}
       >
         {title}
@@ -448,15 +435,15 @@ function StatBox({
         padding: 14,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.06)",
-        backgroundColor: isDark ? "#14141f" : "#ffffff",
+        borderColor: P.surfaceElevated,
+        backgroundColor: P.surface,
         gap: 4,
       }}
     >
       <Text
         style={{
           fontSize: 11,
-          color: isDark ? "#9ca3af" : "#6b7280",
+          color: P.textMuted,
           textTransform: "uppercase",
           fontWeight: "600",
           letterSpacing: 0.6,
@@ -468,7 +455,7 @@ function StatBox({
         style={{
           fontSize: 22,
           fontWeight: "700",
-          color: accent ?? (isDark ? "#ffffff" : "#111827"),
+          color: accent ?? (P.textPrimary),
         }}
       >
         {value}

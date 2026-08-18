@@ -8,6 +8,7 @@ import { Text, View } from "react-native";
 
 import type { FinanceTransaction } from "../api";
 import { formatCurrency } from "../format";
+import { P } from "@/core/theme/runtime";
 
 type TransactionRowProps = {
   transaction: FinanceTransaction;
@@ -28,16 +29,12 @@ export function TransactionRow({ transaction, isDark }: TransactionRowProps) {
   const isIncome = transaction.type === "income";
   const sign = isExpense ? "-" : isIncome ? "+" : "";
   const amountColor = isExpense
-    ? isDark
-      ? "#f87171"
-      : "#dc2626"
+    ? P.danger
     : isIncome
       ? isDark
         ? "#34d399"
         : "#059669"
-      : isDark
-        ? "#ffffff"
-        : "#111827";
+      : P.textPrimary;
 
   const Icon: LucideIcon = isIncome ? ArrowDownLeft : isExpense ? ArrowUpRight : MoreHorizontal;
   const iconColor = isIncome
@@ -74,7 +71,7 @@ export function TransactionRow({ transaction, isDark }: TransactionRowProps) {
           style={{
             fontSize: 14,
             fontWeight: "600",
-            color: isDark ? "#ffffff" : "#111827",
+            color: P.textPrimary,
           }}
         >
           {transaction.merchant ?? transaction.description ?? "Transaction"}
@@ -83,7 +80,7 @@ export function TransactionRow({ transaction, isDark }: TransactionRowProps) {
           numberOfLines={1}
           style={{
             fontSize: 12,
-            color: isDark ? "#9ca3af" : "#6b7280",
+            color: P.textMuted,
             marginTop: 2,
           }}
         >

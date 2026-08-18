@@ -2,17 +2,7 @@ import dayjs from "dayjs";
 import { ListTodo } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
 
 import { EditTransactionModal } from "@/modules/finance/components/EditTransactionModal";
 import { EmptyState } from "@/modules/finance/components/EmptyState";
@@ -28,6 +18,7 @@ import {
 } from "@/modules/finance/queries";
 import type { FinanceTransaction } from "@/modules/finance/api";
 import { useDebounce } from "@/core/hooks/use-debounce";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 function groupByDate(transactions: FinanceTransaction[]): {
   label: string;
@@ -76,7 +67,7 @@ export default function FinanceTransactions() {
   );
   const { contentTop, contentBottom } = useFinanceInsets();
   const scroll = useScrollPublish();
-  const accent = isDark ? "#60a5fa" : "#3b82f6";
+  const accent = P.accent;
   const router = useRouter();
   const deleteTransaction = useDeleteTransaction();
 
@@ -100,11 +91,11 @@ export default function FinanceTransactions() {
     [transactionsQuery.data],
   );
 
-  const textPrimary = isDark ? "#ffffff" : "#111827";
-  const textMuted = isDark ? "#9ca3af" : "#6b7280";
-  const divider = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
-  const inputBg = isDark ? "rgba(26, 27, 30, 0.8)" : "#f8f9fa";
-  const inputBorder = isDark ? "rgba(255,255,255,0.08)" : "#dee2e6";
+  const textPrimary = P.textPrimary;
+  const textMuted = P.textMuted;
+  const divider = P.surfaceElevated;
+  const inputBg = P.surface;
+  const inputBorder = P.border;
 
   if (transactionsQuery.isLoading) {
     return (
@@ -113,7 +104,7 @@ export default function FinanceTransactions() {
           flex: 1,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: isDark ? "#0a0a15" : "#ffffff",
+          backgroundColor: P.background,
         }}
       >
         <ActivityIndicator color={accent} />
@@ -136,10 +127,8 @@ export default function FinanceTransactions() {
             padding: 16,
             borderRadius: 12,
             borderWidth: 1,
-            borderColor: isDark
-              ? "rgba(255,255,255,0.05)"
-              : "rgba(0,0,0,0.06)",
-            backgroundColor: isDark ? "#14141f" : "#ffffff",
+            borderColor: P.surfaceElevated,
+            backgroundColor: P.surface,
             gap: 8,
           }}
         >
@@ -147,7 +136,7 @@ export default function FinanceTransactions() {
             style={{
               fontSize: 16,
               fontWeight: "600",
-              color: isDark ? "#f87171" : "#dc2626",
+              color: P.danger,
             }}
           >
             Failed to load transactions
@@ -178,7 +167,7 @@ export default function FinanceTransactions() {
   return (
     <>
       <ScrollView
-        style={{ flex: 1, backgroundColor: isDark ? "#0a0a15" : "#ffffff" }}
+        style={{ flex: 1 }}
         contentContainerStyle={{
           paddingTop: contentTop,
           paddingHorizontal: 16,
@@ -267,10 +256,8 @@ export default function FinanceTransactions() {
             style={{
               borderRadius: 12,
               borderWidth: 1,
-              borderColor: isDark
-                ? "rgba(255,255,255,0.05)"
-                : "rgba(0,0,0,0.06)",
-              backgroundColor: isDark ? "#14141f" : "#ffffff",
+              borderColor: P.surfaceElevated,
+              backgroundColor: P.surface,
               overflow: "hidden",
             }}
           >

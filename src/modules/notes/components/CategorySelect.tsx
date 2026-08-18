@@ -1,16 +1,10 @@
 import { ChevronDown } from "lucide-react-native";
 import { useState } from "react";
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 
 import { CATEGORY_COLORS, CATEGORY_NAMES } from "../constants";
 import type { NoteCategory } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const FIELD_BG_LIGHT = "#f3f4f6";
 const FIELD_BG_DARK = "rgba(255,255,255,0.06)";
@@ -33,8 +27,8 @@ export function CategorySelect({ value, onChange }: CategorySelectProps) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const fieldBg = isDark ? FIELD_BG_DARK : FIELD_BG_LIGHT;
-  const labelColor = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const labelColor = P.textPrimary;
+  const muted = P.textMuted;
   const accent = CATEGORY_COLORS[value];
 
   return (
@@ -86,7 +80,7 @@ export function CategorySelect({ value, onChange }: CategorySelectProps) {
           <Pressable
             onPress={(e) => e.stopPropagation()}
             style={{
-              backgroundColor: isDark ? "#14141f" : "#ffffff",
+              backgroundColor: P.surface,
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
               paddingHorizontal: 16,

@@ -1,5 +1,5 @@
 import { ListChecks, Repeat, Star, Target } from "lucide-react-native";
-import { Text, useColorScheme, View } from "react-native";
+import { Text, View } from "react-native";
 
 import type {
   GoalStats,
@@ -7,6 +7,7 @@ import type {
   RoutineStats,
   TaskStats,
 } from "../_types";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 const GREEN = "#22c55e";
 const BLUE = "#3b82f6";
@@ -21,12 +22,11 @@ type StatisticsGridProps = {
 };
 
 export function StatisticsGrid({ habits, routines, tasks, goals }: StatisticsGridProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  useThemePaint();
+  const cardBg = P.surface;
+  const border = P.surfaceElevated;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
 
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>

@@ -1,15 +1,6 @@
 import { Plus, Pin, StickyNote } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
@@ -30,15 +21,14 @@ import {
   useUpdateNote,
 } from "@/modules/notes/queries";
 import type { Note, NoteCategory } from "@/modules/notes/types";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 export default function NotesScreen() {
-  const scheme = useColorScheme();
+  useThemePaint();
   const router = useRouter();
-  const isDark = scheme === "dark";
-  const bg = isDark ? "#0a0a15" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const fieldBg = P.surfaceElevated;
   const { contentTop, contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
 
@@ -116,7 +106,7 @@ export default function NotesScreen() {
   const empty = !list.isLoading && notes.length === 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
+    <View style={{ flex: 1, paddingTop: contentTop }}>
       <View
         style={{
           flexDirection: "row",
@@ -145,18 +135,18 @@ export default function NotesScreen() {
             paddingHorizontal: 12,
             paddingVertical: 8,
             borderRadius: 10,
-            backgroundColor: isDark ? "rgba(59,130,246,0.18)" : "#dbeafe",
+            backgroundColor: P.accentSubtle,
             flexDirection: "row",
             alignItems: "center",
             gap: 4,
           }}
         >
-          <Plus size={16} color={isDark ? "#60a5fa" : "#2563eb"} />
+          <Plus size={16} color={P.accent} />
           <Text
             style={{
               fontSize: 13,
               fontWeight: "700",
-              color: isDark ? "#60a5fa" : "#2563eb",
+              color: P.accent,
             }}
           >
             New

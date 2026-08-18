@@ -1,11 +1,12 @@
 import dayjs from "dayjs";
 import { Clock, Heart, MapPin, MoreVertical, Repeat } from "lucide-react-native";
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { categoryConfig } from "../constants";
 import type { CountdownEvent } from "../types";
 import { elapsedPercent, pad, remainingUntil } from "../utils";
 import { CategoryChip } from "./CategoryChip";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type CountdownCardProps = {
   event: CountdownEvent;
@@ -27,12 +28,12 @@ export function CountdownCard({
 }: CountdownCardProps) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const subtleIcon = isDark ? "#6b7280" : "#9ca3af";
-  const trackBg = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
+  const cardBg = P.surface;
+  const border = P.border;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const subtleIcon = P.textMuted;
+  const trackBg = P.surfaceElevated;
 
   const accent = event.color || categoryConfig(event.category).color;
   const remaining = remainingUntil(event.targetDate, now);

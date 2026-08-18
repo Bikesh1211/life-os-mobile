@@ -9,14 +9,7 @@ import {
   X,
 } from "lucide-react-native";
 import { useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
 
 import { useCreateTimelineEvent } from "../queries";
 import {
@@ -25,6 +18,7 @@ import {
   ENERGY_EMOJIS,
   MOOD_EMOJIS,
 } from "./quick-add-helpers";
+import { useColorScheme } from "@/core/theme/runtime";
 
 const COLLAPSED_BG_LIGHT = "#f3f4f6";
 const COLLAPSED_BORDER_LIGHT = "#d1d5db";

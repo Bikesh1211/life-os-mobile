@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import { useMemo } from "react";
-import { ScrollView, Text, useColorScheme, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 
 import { Star } from "lucide-react-native";
 
@@ -15,6 +15,7 @@ import {
   computeDuration,
   getPrimaryUnit,
 } from "../utils";
+import { P, useColorScheme, useThemePaint } from "@/core/theme/runtime";
 
 type TimelineViewProps = {
   events: TimelineEventWithDuration[];
@@ -29,10 +30,10 @@ function TimelineEntry({
 }) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const borderColor = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const titleColor = isDark ? "#ffffff" : "#111827";
-  const mutedColor = isDark ? "#9ca3af" : "#6b7280";
+  const cardBg = P.surface;
+  const borderColor = P.border;
+  const titleColor = P.textPrimary;
+  const mutedColor = P.textMuted;
 
   const effectiveDate = event.nextOccurrence ?? event.eventDate;
   const duration = computeDuration(effectiveDate);
@@ -119,9 +120,8 @@ function TimelineEntry({
 }
 
 export function TimelineView({ events }: TimelineViewProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const mutedColor = isDark ? "#9ca3af" : "#6b7280";
+  useThemePaint();
+  const mutedColor = P.textMuted;
   const { contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
   const now = dayjs();
@@ -181,9 +181,7 @@ export function TimelineView({ events }: TimelineViewProps) {
           bottom: 0,
           left: "50%",
           width: 1,
-          backgroundColor: isDark
-            ? "rgba(255,255,255,0.08)"
-            : "rgba(0,0,0,0.08)",
+          backgroundColor: P.surfaceElevated,
         }}
       />
 
@@ -230,9 +228,7 @@ export function TimelineView({ events }: TimelineViewProps) {
             style={{
               width: "40%",
               height: 1,
-              backgroundColor: isDark
-                ? "rgba(255,255,255,0.06)"
-                : "rgba(0,0,0,0.06)",
+              backgroundColor: P.surfaceElevated,
             }}
           />
         </View>

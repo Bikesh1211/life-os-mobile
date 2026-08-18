@@ -6,15 +6,7 @@ import {
   Settings as SettingsIcon,
 } from "lucide-react-native";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
@@ -28,13 +20,13 @@ import { ProfileHero } from "./_components/ProfileHero";
 import { StatisticsGrid } from "./_components/StatisticsGrid";
 import { StreakSection } from "./_components/StreakSection";
 import { XPLevelSection } from "./_components/XPLevelSection";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 export default function ProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { data, isLoading } = useProfileData();
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
+  useThemePaint();
   const { contentBottom } = useChromeInsets();
   const [signedOut, setSignedOut] = useState(false);
 
@@ -62,12 +54,12 @@ export default function ProfileScreen() {
     ]);
   };
 
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const fieldBg = P.surfaceElevated;
 
   return (
-    <View style={{ flex: 1, backgroundColor: isDark ? "#0a0a15" : "#ffffff" }}>
+    <View style={{ flex: 1 }}>
       <View
         style={{
           paddingTop: insets.top + 8,
@@ -171,10 +163,10 @@ export default function ProfileScreen() {
               accessibilityLabel="Open settings"
               onPress={() => router.navigate("/settings" as never)}
               style={{
-                backgroundColor: isDark ? "#14141f" : "#ffffff",
+                backgroundColor: P.surface,
                 borderRadius: 16,
                 borderWidth: 1,
-                borderColor: isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb",
+                borderColor: P.border,
                 padding: 14,
                 flexDirection: "row",
                 alignItems: "center",
@@ -188,10 +180,10 @@ export default function ProfileScreen() {
                   borderRadius: 10,
                   alignItems: "center",
                   justifyContent: "center",
-                  backgroundColor: isDark ? "rgba(59,130,246,0.18)" : "#dbeafe",
+                  backgroundColor: P.accentSubtle,
                 }}
               >
-                <SettingsIcon size={18} color={isDark ? "#60a5fa" : "#2563eb"} />
+                <SettingsIcon size={18} color={P.accent} />
               </View>
               <Text style={{ flex: 1, fontSize: 15, fontWeight: "600", color: fg }}>
                 Settings

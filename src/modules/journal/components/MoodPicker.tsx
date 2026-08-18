@@ -1,7 +1,8 @@
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { MOOD_COLORS, MOOD_EMOJIS, MOOD_NAMES, MOOD_ORDER } from "../constants";
 import type { Mood } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type MoodPickerProps = {
   value: Mood | null | undefined;
@@ -35,9 +36,7 @@ export function MoodPicker({ value, onChange }: MoodPickerProps) {
                 ? isDark
                   ? `${accent}33`
                   : `${accent}22`
-                : isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
+                : P.surfaceElevated,
               borderWidth: 1.5,
               borderColor: selected ? accent : "transparent",
             }}
@@ -57,7 +56,7 @@ export function MoodPicker({ value, onChange }: MoodPickerProps) {
                 fontSize: 12,
                 lineHeight: 16,
                 fontWeight: selected ? "700" : "500",
-                color: isDark ? "#ffffff" : "#111827",
+                color: P.textPrimary,
                 includeFontPadding: false,
               }}
             >

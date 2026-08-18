@@ -1,7 +1,8 @@
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { PRIORITY_COLORS, PRIORITY_NAMES, PRIORITY_ORDER } from "../constants";
 import type { TaskPriority } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type PriorityPickerProps = {
   value: TaskPriority;
@@ -39,9 +40,7 @@ export function PriorityPicker({ value, onChange }: PriorityPickerProps) {
                 ? isDark
                   ? `${accent}33`
                   : `${accent}22`
-                : isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
+                : P.surfaceElevated,
               borderWidth: 1,
               borderColor: active ? accent : "transparent",
             }}
@@ -60,7 +59,7 @@ export function PriorityPicker({ value, onChange }: PriorityPickerProps) {
                 fontSize: 13,
                 lineHeight: 17,
                 fontWeight: active ? "700" : "500",
-                color: isDark ? "#ffffff" : "#111827",
+                color: P.textPrimary,
                 includeFontPadding: false,
               }}
             >

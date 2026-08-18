@@ -1,13 +1,7 @@
 import dayjs from "dayjs";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
@@ -16,6 +10,7 @@ import {
   CATEGORY_ICONS,
 } from "../constants";
 import type { TimelineEventWithDuration } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -26,13 +21,13 @@ type CalendarViewProps = {
 export function CalendarView({ events }: CalendarViewProps) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const borderColor = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const titleColor = isDark ? "#ffffff" : "#111827";
-  const mutedColor = isDark ? "#9ca3af" : "#6b7280";
-  const subtleIcon = isDark ? "#6b7280" : "#9ca3af";
-  const todayBlue = isDark ? "#60a5fa" : "#2563eb";
-  const todayBg = isDark ? "rgba(59,130,246,0.18)" : "#dbeafe";
+  const cardBg = P.surface;
+  const borderColor = P.border;
+  const titleColor = P.textPrimary;
+  const mutedColor = P.textMuted;
+  const subtleIcon = P.textMuted;
+  const todayBlue = P.accent;
+  const todayBg = P.accentSubtle;
   const { contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
 

@@ -1,15 +1,6 @@
 import { Search, Sparkles } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
@@ -22,6 +13,7 @@ import {
   useMoviesSearch,
 } from "@/modules/movies/queries";
 import type { MovieMedia } from "@/modules/movies/types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type SearchType = "all" | "movie" | "tv";
 
@@ -41,17 +33,17 @@ export default function MoviesDiscover() {
   const trending = explore.data?.results ?? [];
   const todayEntries = onThisDay.data?.entries ?? [];
 
-  const bg = isDark ? "#0a0a15" : "#f9fafb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const accent = isDark ? "#60a5fa" : "#2563eb";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "#ffffff";
-  const fieldBorder = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
+  const bg = P.background;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const cardBg = P.surface;
+  const border = P.border;
+  const accent = P.accent;
+  const fieldBg = P.surfaceElevated;
+  const fieldBorder = P.border;
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
+    <View style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
@@ -138,14 +130,10 @@ export default function MoviesDiscover() {
                         ? isDark
                           ? "rgba(96,165,250,0.18)"
                           : "rgba(37,99,235,0.10)"
-                        : isDark
-                          ? "rgba(255,255,255,0.06)"
-                          : "rgba(0,0,0,0.05)",
+                        : P.surfaceElevated,
                       borderWidth: 1,
                       borderColor: active
-                        ? isDark
-                          ? "#60a5fa"
-                          : "#2563eb"
+                        ? P.accent
                         : "transparent",
                     }}
                   >
@@ -153,7 +141,7 @@ export default function MoviesDiscover() {
                       style={{
                         fontSize: 12,
                         fontWeight: "600",
-                        color: active ? isDark ? "#60a5fa" : "#2563eb" : muted,
+                        color: active ? P.accent : muted,
                       }}
                     >
                       {t === "all" ? "All" : t === "movie" ? "Movies" : "TV Shows"}

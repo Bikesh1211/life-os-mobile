@@ -7,13 +7,14 @@ import {
   Smile,
   Tag,
 } from "lucide-react-native";
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { useChromeInsets } from "@/constants/chrome";
 
 import { ACCENT, MOOD_COLORS, MOOD_EMOJIS, MOOD_NAMES } from "../constants";
 import type { JournalStats } from "../types";
 import { StatCard } from "./StatCard";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type Props = {
   stats: JournalStats;
@@ -23,11 +24,11 @@ type Props = {
 export function InsightsPanel({ stats, onCreatePress }: Props) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const trackBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const cardBg = P.surface;
+  const border = P.border;
+  const trackBg = P.surfaceElevated;
   const { contentBottom } = useChromeInsets();
 
   if (stats.totalEntries === 0) {

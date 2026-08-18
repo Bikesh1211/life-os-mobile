@@ -28,6 +28,7 @@ export const IMPLEMENTED_ROUTES = new Set<string>([
   "/integrity",
   "/journal",
   "/knowledge",
+  "/library",
   "/movies",
   "/music",
   "/notes",
@@ -38,6 +39,7 @@ export const IMPLEMENTED_ROUTES = new Set<string>([
   "/tasks",
   "/timeline",
   "/travel",
+  "/travel/explore",
 ]);
 
 export function isRouteAvailable(route: string): boolean {

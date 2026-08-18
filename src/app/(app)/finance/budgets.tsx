@@ -1,15 +1,7 @@
 import dayjs from "dayjs";
 import { Plus, PiggyBank } from "lucide-react-native";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { CreateBudgetModal } from "@/modules/finance/components/CreateBudgetModal";
 import { EmptyState } from "@/modules/finance/components/EmptyState";
@@ -21,6 +13,7 @@ import {
   useFinanceBudgets,
   useFinanceOverview,
 } from "@/modules/finance/queries";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 export default function FinanceBudgets() {
   const scheme = useColorScheme();
@@ -28,13 +21,13 @@ export default function FinanceBudgets() {
   const [createOpen, setCreateOpen] = useState(false);
   const { contentTop, contentBottom } = useFinanceInsets();
   const scroll = useScrollPublish();
-  const accent = isDark ? "#60a5fa" : "#3b82f6";
+  const accent = P.accent;
 
   const budgetsQuery = useFinanceBudgets();
   const overviewQuery = useFinanceOverview();
 
-  const textPrimary = isDark ? "#ffffff" : "#111827";
-  const textMuted = isDark ? "#9ca3af" : "#6b7280";
+  const textPrimary = P.textPrimary;
+  const textMuted = P.textMuted;
 
   if (budgetsQuery.isLoading) {
     return (
@@ -43,7 +36,7 @@ export default function FinanceBudgets() {
           flex: 1,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: isDark ? "#0a0a15" : "#ffffff",
+          backgroundColor: P.background,
         }}
       >
         <ActivityIndicator color={accent} />
@@ -66,10 +59,8 @@ export default function FinanceBudgets() {
             padding: 16,
             borderRadius: 12,
             borderWidth: 1,
-            borderColor: isDark
-              ? "rgba(255,255,255,0.05)"
-              : "rgba(0,0,0,0.06)",
-            backgroundColor: isDark ? "#14141f" : "#ffffff",
+            borderColor: P.surfaceElevated,
+            backgroundColor: P.surface,
             gap: 8,
           }}
         >
@@ -77,7 +68,7 @@ export default function FinanceBudgets() {
             style={{
               fontSize: 16,
               fontWeight: "600",
-              color: isDark ? "#f87171" : "#dc2626",
+              color: P.danger,
             }}
           >
             Failed to load budgets
@@ -95,7 +86,7 @@ export default function FinanceBudgets() {
   return (
     <>
       <ScrollView
-        style={{ flex: 1, backgroundColor: isDark ? "#0a0a15" : "#ffffff" }}
+        style={{ flex: 1 }}
         contentContainerStyle={{
           paddingTop: contentTop,
           paddingHorizontal: 16,
@@ -200,10 +191,8 @@ export default function FinanceBudgets() {
                     padding: 16,
                     borderRadius: 12,
                     borderWidth: 1,
-                    borderColor: isDark
-                      ? "rgba(255,255,255,0.05)"
-                      : "rgba(0,0,0,0.06)",
-                    backgroundColor: isDark ? "#14141f" : "#ffffff",
+                    borderColor: P.surfaceElevated,
+                    backgroundColor: P.surface,
                     gap: 12,
                   }}
                 >
@@ -280,9 +269,7 @@ export default function FinanceBudgets() {
                     style={{
                       height: 8,
                       borderRadius: 4,
-                      backgroundColor: isDark
-                        ? "rgba(255,255,255,0.05)"
-                        : "rgba(0,0,0,0.05)",
+                      backgroundColor: P.surfaceElevated,
                       overflow: "hidden",
                     }}
                   >

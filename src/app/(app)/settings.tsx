@@ -1,21 +1,19 @@
 import { useRouter } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { P } from "@/core/theme/runtime";
+import { AppearanceSection } from "@/modules/settings/components/AppearanceSection";
+import { CinematicSection } from "@/modules/settings/components/CinematicSection";
+import { SettingsCard } from "@/modules/settings/components/SettingsCard";
 
 export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
 
   return (
-    <View style={{ flex: 1, backgroundColor: isDark ? "#0a0a15" : "#ffffff" }}>
+    <View style={{ flex: 1 }}>
       <View
         style={{
           paddingTop: insets.top + 8,
@@ -37,55 +35,33 @@ export default function SettingsScreen() {
             borderRadius: 999,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: fieldBg,
+            backgroundColor: P.surfaceElevated,
           }}
         >
-          <ChevronLeft size={20} color={fg} />
+          <ChevronLeft size={20} color={P.textPrimary} />
         </Pressable>
-        <Text style={{ fontSize: 20, fontWeight: "700", color: fg }}>
-          Settings
-        </Text>
+        <Text style={{ fontSize: 20, fontWeight: "700", color: P.textPrimary }}>Settings</Text>
       </View>
 
-      <View
-        style={{
-          margin: 16,
-          backgroundColor: cardBg,
-          borderRadius: 16,
-          borderWidth: 1,
-          borderColor: border,
-          padding: 24,
-          alignItems: "center",
-          gap: 8,
+      <ScrollView
+        contentContainerStyle={{
+          padding: 16,
+          paddingBottom: insets.bottom + 96,
+          gap: 16,
         }}
+        showsVerticalScrollIndicator={false}
       >
-        <Text
-          style={{
-            fontSize: 12,
-            color: muted,
-            letterSpacing: 1,
-            textTransform: "uppercase",
-            fontWeight: "700",
-          }}
-        >
-          Coming soon
-        </Text>
-        <Text style={{ fontSize: 16, fontWeight: "700", color: fg, textAlign: "center" }}>
-          Settings are on the way
-        </Text>
-        <Text
-          style={{
-            fontSize: 13,
-            color: muted,
-            textAlign: "center",
-            lineHeight: 18,
-          }}
-        >
-          Theme override, notification preferences, and per-module toggles will
-          live here. The web version has more options — they will arrive on
-          mobile as the underlying modules land.
-        </Text>
-      </View>
+        <AppearanceSection />
+        <CinematicSection />
+
+        <SettingsCard title="More settings">
+          <Text style={{ fontSize: 13, lineHeight: 18, color: P.textMuted }}>
+            Notification preferences and per-module toggles will arrive on mobile as the underlying
+            modules land. Appearance is the part that is here now — and it is the part that changes
+            everything else.
+          </Text>
+        </SettingsCard>
+      </ScrollView>
     </View>
   );
 }

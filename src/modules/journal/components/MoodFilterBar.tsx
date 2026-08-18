@@ -1,7 +1,8 @@
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { MOOD_COLORS, MOOD_EMOJIS, MOOD_NAMES, MOOD_ORDER } from "../constants";
 import type { Mood } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type MoodFilter = "all" | Mood;
 
@@ -52,9 +53,7 @@ export function MoodFilterBar({ value, onChange }: MoodFilterBarProps) {
                 ? isDark
                   ? `${accent}33`
                   : `${accent}22`
-                : isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
+                : P.surfaceElevated,
               borderWidth: 1,
               borderColor: active ? accent : "transparent",
             }}
@@ -68,7 +67,7 @@ export function MoodFilterBar({ value, onChange }: MoodFilterBarProps) {
                 fontSize: 12,
                 lineHeight: 14,
                 fontWeight: "600",
-                color: active ? accent : isDark ? "#9ca3af" : "#6b7280",
+                color: active ? accent : P.textMuted,
                 includeFontPadding: false,
               }}
             >

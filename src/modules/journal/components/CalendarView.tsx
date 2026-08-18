@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { ScrollView, Text, useColorScheme, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { Calendar, type DateData } from "react-native-calendars";
 
 import { useChromeInsets } from "@/constants/chrome";
@@ -9,6 +9,7 @@ import { ACCENT } from "../constants";
 import type { JournalEntry } from "../types";
 import { entryDateKey, formatLongDate, moodColor } from "../utils";
 import { JournalRow } from "./JournalRow";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type Props = {
   entries: JournalEntry[];
@@ -33,10 +34,10 @@ export function CalendarView({
 }: Props) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const bg = isDark ? "#0a0a15" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const bg = P.background;
+  const border = P.border;
   const { contentBottom } = useChromeInsets();
   const router = useRouter();
 

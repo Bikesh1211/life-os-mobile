@@ -1,16 +1,7 @@
 import { Clock, Eye, EyeOff, MoreVertical, Pin, PinOff, Trash2 } from "lucide-react-native";
 import type { ComponentType } from "react";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Modal,
-  Pressable,
-  Text,
-  TouchableOpacity,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
 
 import type { JournalEntry } from "../types";
 import {
@@ -23,6 +14,7 @@ import {
   stripMarkdown,
 } from "../utils";
 import { MoodChip } from "./MoodChip";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type Props = {
   entry: JournalEntry;
@@ -44,11 +36,11 @@ export function JournalRow({
   const [menuOpen, setMenuOpen] = useState(false);
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const subtleIcon = isDark ? "#6b7280" : "#9ca3af";
+  const cardBg = P.surface;
+  const border = P.border;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const subtleIcon = P.textMuted;
   const tagBg = isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.05)";
 
   const accent = moodColor(entry.mood);
@@ -100,7 +92,7 @@ export function JournalRow({
                 paddingHorizontal: 6,
                 paddingVertical: 2,
                 borderRadius: 4,
-                backgroundColor: isDark ? "rgba(59,130,246,0.18)" : "#dbeafe",
+                backgroundColor: P.accentSubtle,
                 justifyContent: "center",
               }}
             >
@@ -110,7 +102,7 @@ export function JournalRow({
                   fontSize: 10,
                   lineHeight: 14,
                   fontWeight: "700",
-                  color: isDark ? "#60a5fa" : "#2563eb",
+                  color: P.accent,
                   letterSpacing: 0.4,
                 }}
               >

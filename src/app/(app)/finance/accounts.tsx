@@ -1,14 +1,6 @@
 import { Plus, Wallet } from "lucide-react-native";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { CreateAccountModal } from "@/modules/finance/components/CreateAccountModal";
 import { EditAccountModal } from "@/modules/finance/components/EditAccountModal";
@@ -22,6 +14,7 @@ import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { formatCurrency } from "@/modules/finance/format";
 import { useFinanceAccounts } from "@/modules/finance/queries";
 import type { FinanceAccount } from "@/modules/finance/api";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 export default function FinanceAccounts() {
   const scheme = useColorScheme();
@@ -30,12 +23,12 @@ export default function FinanceAccounts() {
   const [editAccount, setEditAccount] = useState<FinanceAccount | null>(null);
   const { contentTop, contentBottom } = useFinanceInsets();
   const scroll = useScrollPublish();
-  const accent = isDark ? "#60a5fa" : "#3b82f6";
+  const accent = P.accent;
 
   const accountsQuery = useFinanceAccounts();
 
-  const textPrimary = isDark ? "#ffffff" : "#111827";
-  const textMuted = isDark ? "#9ca3af" : "#6b7280";
+  const textPrimary = P.textPrimary;
+  const textMuted = P.textMuted;
 
   if (accountsQuery.isLoading) {
     return (
@@ -44,7 +37,7 @@ export default function FinanceAccounts() {
           flex: 1,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: isDark ? "#0a0a15" : "#ffffff",
+          backgroundColor: P.background,
         }}
       >
         <ActivityIndicator color={accent} />
@@ -67,10 +60,8 @@ export default function FinanceAccounts() {
             padding: 16,
             borderRadius: 12,
             borderWidth: 1,
-            borderColor: isDark
-              ? "rgba(255,255,255,0.05)"
-              : "rgba(0,0,0,0.06)",
-            backgroundColor: isDark ? "#14141f" : "#ffffff",
+            borderColor: P.surfaceElevated,
+            backgroundColor: P.surface,
             gap: 8,
           }}
         >
@@ -78,7 +69,7 @@ export default function FinanceAccounts() {
             style={{
               fontSize: 16,
               fontWeight: "600",
-              color: isDark ? "#f87171" : "#dc2626",
+              color: P.danger,
             }}
           >
             Failed to load accounts
@@ -100,7 +91,7 @@ export default function FinanceAccounts() {
   return (
     <>
       <ScrollView
-        style={{ flex: 1, backgroundColor: isDark ? "#0a0a15" : "#ffffff" }}
+        style={{ flex: 1 }}
         contentContainerStyle={{
           paddingTop: contentTop,
           paddingHorizontal: 16,
@@ -201,16 +192,12 @@ export default function FinanceAccounts() {
                     padding: 16,
                     borderRadius: 12,
                     borderWidth: 1,
-                    borderColor: isDark
-                      ? "rgba(255,255,255,0.05)"
-                      : "rgba(0,0,0,0.06)",
+                    borderColor: P.surfaceElevated,
                     backgroundColor: pressed
                       ? isDark
                         ? "rgba(255,255,255,0.04)"
                         : "rgba(0,0,0,0.03)"
-                      : isDark
-                        ? "#14141f"
-                        : "#ffffff",
+                      : P.surface,
                   })}
                 >
                   <View

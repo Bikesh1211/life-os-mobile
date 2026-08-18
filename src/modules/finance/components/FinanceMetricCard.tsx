@@ -1,5 +1,6 @@
 import { type LucideIcon } from "lucide-react-native";
 import { Text, View } from "react-native";
+import { P } from "@/core/theme/runtime";
 
 type Tone = "red" | "green" | "blue" | "violet";
 
@@ -54,8 +55,8 @@ export function FinanceMetricCard({
         minWidth: 0,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.06)",
-        backgroundColor: isDark ? "#14141f" : "#ffffff",
+        borderColor: P.surfaceElevated,
+        backgroundColor: P.surface,
         padding: 16,
         gap: 12,
       }}
@@ -74,7 +75,7 @@ export function FinanceMetricCard({
               fontWeight: "600",
               letterSpacing: 0.8,
               textTransform: "uppercase",
-              color: isDark ? "#9ca3af" : "#6b7280",
+              color: P.textMuted,
             }}
           >
             {label}
@@ -83,7 +84,7 @@ export function FinanceMetricCard({
             style={{
               fontSize: 24,
               fontWeight: "700",
-              color: isDark ? "#ffffff" : "#111827",
+              color: P.textPrimary,
             }}
             numberOfLines={1}
             adjustsFontSizeToFit
@@ -105,7 +106,7 @@ export function FinanceMetricCard({
         </View>
       </View>
       {subtitle ? (
-        <Text style={{ fontSize: 12, color: isDark ? "#9ca3af" : "#6b7280" }}>
+        <Text style={{ fontSize: 12, color: P.textMuted }}>
           {subtitle}
         </Text>
       ) : null}
@@ -118,9 +119,7 @@ export function FinanceMetricCard({
               ? isDark
                 ? "#34d399"
                 : "#059669"
-              : isDark
-                ? "#f87171"
-                : "#dc2626",
+              : P.danger,
           }}
         >
           {trend.positive ? "↑" : "↓"} {trend.value}

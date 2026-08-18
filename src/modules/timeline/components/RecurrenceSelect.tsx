@@ -1,16 +1,10 @@
 import { ChevronDown } from "lucide-react-native";
 import { useState } from "react";
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 
 import { RECURRENCE_NAMES } from "../constants";
 import type { TimelineRecurrence } from "../types";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const ORDER: TimelineRecurrence[] = [
   "none",
@@ -33,7 +27,7 @@ export function RecurrenceSelect({ value, onChange }: RecurrenceSelectProps) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const fieldBg = isDark ? FIELD_BG_DARK : FIELD_BG_LIGHT;
-  const labelColor = isDark ? "#ffffff" : "#111827";
+  const labelColor = P.textPrimary;
 
   return (
     <>
@@ -54,7 +48,7 @@ export function RecurrenceSelect({ value, onChange }: RecurrenceSelectProps) {
         <Text style={{ color: labelColor, fontSize: 14, fontWeight: "500" }}>
           {RECURRENCE_NAMES[value]}
         </Text>
-        <ChevronDown size={18} color={isDark ? "#9ca3af" : "#6b7280"} />
+        <ChevronDown size={18} color={P.textMuted} />
       </Pressable>
 
       <Modal
@@ -74,7 +68,7 @@ export function RecurrenceSelect({ value, onChange }: RecurrenceSelectProps) {
           <Pressable
             onPress={(e) => e.stopPropagation()}
             style={{
-              backgroundColor: isDark ? "#14141f" : "#ffffff",
+              backgroundColor: P.surface,
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
               paddingHorizontal: 16,

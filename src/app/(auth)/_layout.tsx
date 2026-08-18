@@ -1,10 +1,11 @@
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { useColorScheme, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AuthBackground } from "@/components/auth/AuthBackground";
+import { useColorScheme } from "@/core/theme/runtime";
 
 export default function AuthLayout() {
   const scheme = useColorScheme();

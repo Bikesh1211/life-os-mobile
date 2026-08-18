@@ -1,20 +1,20 @@
 import { Award, Star } from "lucide-react-native";
-import { Text, useColorScheme, View } from "react-native";
+import { Text, View } from "react-native";
 
 import type { AchievementItem } from "../_types";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 type AchievementGalleryProps = {
   achievements: AchievementItem[];
 };
 
 export function AchievementGallery({ achievements }: AchievementGalleryProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const tileBg = isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)";
+  useThemePaint();
+  const cardBg = P.surface;
+  const border = P.surfaceElevated;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const tileBg = P.surfaceElevated;
 
   const unlocked = achievements.filter((a) => a.unlocked).length;
   const total = achievements.length;

@@ -2,7 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { usePathname, useRouter } from "expo-router";
 import { Coins, Home, Plus, Search, Timeline } from "lucide-react-native";
 import { useCallback, useMemo } from "react";
-import { Pressable, useColorScheme, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
   useAnimatedStyle,
@@ -11,6 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { useAppShellStore } from "@/core/stores/app-shell-store";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type Tab = {
   id: string;
@@ -240,7 +241,7 @@ export function BottomNav() {
             ? "rgba(255, 255, 255, 0.06)"
             : "rgba(0, 0, 0, 0.08)",
           paddingBottom: Math.max(insets.bottom, 0),
-          backgroundColor: isDark ? "#0a0a15" : "#ffffff",
+          backgroundColor: P.background,
         }}
       >
         <View

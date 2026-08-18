@@ -126,8 +126,7 @@ export default function GamificationScreen() {
       <View
         style={{
           flex: 1,
-          backgroundColor: t.bg,
-          paddingTop: contentTop,
+                    paddingTop: contentTop,
           alignItems: "center",
           justifyContent: "center",
         }}

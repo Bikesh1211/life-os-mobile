@@ -1,15 +1,7 @@
 import { useRouter } from "expo-router";
 import { Hourglass, Plus } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
@@ -33,6 +25,7 @@ import type {
   UpdateCountdownInput,
 } from "@/modules/countdown/types";
 import { toCountdownPayload } from "@/modules/countdown/utils";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 /** Cards show days/hours/minutes/seconds, so tick every second. */
 const TICK_MS = 1000;
@@ -71,12 +64,10 @@ function matchesFilter(
 }
 
 export default function CountdownScreen() {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const bg = isDark ? "#0a0a15" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
+  useThemePaint();
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const fieldBg = P.surfaceElevated;
   const { contentTop, contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
   const router = useRouter();
@@ -199,7 +190,7 @@ export default function CountdownScreen() {
   const empty = !list.isLoading && events.length === 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
+    <View style={{ flex: 1, paddingTop: contentTop }}>
       <View
         style={{
           flexDirection: "row",
@@ -228,7 +219,7 @@ export default function CountdownScreen() {
             paddingHorizontal: 12,
             paddingVertical: 8,
             borderRadius: 10,
-            backgroundColor: isDark ? "rgba(59,130,246,0.18)" : "#dbeafe",
+            backgroundColor: P.accentSubtle,
             flexDirection: "row",
             alignItems: "center",
             gap: 4,

@@ -1,14 +1,6 @@
 import { Plus } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
@@ -30,6 +22,7 @@ import {
   useUpdateMilestone,
 } from "@/modules/goals/queries";
 import type { Goal, GoalStatus, Milestone } from "@/modules/goals/types";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 type StatusFilter = "all" | GoalStatus;
 
@@ -41,12 +34,10 @@ export default function GoalsIndex() {
   const [editing, setEditing] = useState<Goal | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const bg = isDark ? "#0a0a15" : "#f3f4f6";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  useThemePaint();
+  const cardBg = P.surface;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
 
   const params = filter === "all" ? {} : { status: filter };
   const list = useGoals(params);
@@ -87,7 +78,7 @@ export default function GoalsIndex() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
+    <View style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
@@ -279,7 +270,7 @@ export default function GoalsIndex() {
           left: 0,
           right: 0,
           height: insets.top,
-          backgroundColor: isDark ? "#0a0a15" : "#ffffff",
+          backgroundColor: P.background,
         }}
       />
     </View>

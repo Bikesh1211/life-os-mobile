@@ -11,15 +11,7 @@ import {
 } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
@@ -29,6 +21,7 @@ import { formatRelativeTime } from "@/modules/movies/utils";
 import { posterUrl } from "@/modules/movies/utils";
 import { SECTION_TABS } from "@/modules/movies/constants";
 import { Image } from "expo-image";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const QUICK_LINKS = [
   { label: "Memories", route: "/movies/memories", icon: MessageCircle, color: "#a855f7" },
@@ -51,17 +44,17 @@ export default function MoviesIndex() {
   const dashboard = useMoviesDashboard();
   const [tab, setTab] = useState("index");
 
-  const bg = isDark ? "#0a0a15" : "#f9fafb";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const bg = P.background;
+  const cardBg = P.surface;
+  const border = P.border;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
 
   const stats = dashboard.data?.stats;
   const recent = dashboard.data?.recentMemories ?? [];
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
+    <View style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
@@ -121,14 +114,10 @@ export default function MoviesIndex() {
                     ? isDark
                       ? "rgba(96,165,250,0.18)"
                       : "rgba(37,99,235,0.10)"
-                    : isDark
-                      ? "rgba(255,255,255,0.06)"
-                      : "rgba(0,0,0,0.05)",
+                    : P.surfaceElevated,
                   borderWidth: 1,
                   borderColor: active
-                    ? isDark
-                      ? "#60a5fa"
-                      : "#2563eb"
+                    ? P.accent
                     : "transparent",
                 }}
               >
@@ -137,7 +126,7 @@ export default function MoviesIndex() {
                     fontSize: 12,
                     lineHeight: 16,
                     fontWeight: "600",
-                    color: active ? (isDark ? "#60a5fa" : "#2563eb") : muted,
+                    color: active ? (P.accent) : muted,
                     includeFontPadding: false,
                   }}
                 >
@@ -187,10 +176,10 @@ export default function MoviesIndex() {
                   paddingHorizontal: 12,
                   paddingVertical: 6,
                   borderRadius: 8,
-                  backgroundColor: isDark ? "rgba(96,165,250,0.15)" : "rgba(37,99,235,0.10)",
+                  backgroundColor: P.accentSubtle,
                 }}
               >
-                <Text style={{ fontSize: 12, color: isDark ? "#60a5fa" : "#2563eb", fontWeight: "700" }}>
+                <Text style={{ fontSize: 12, color: P.accent, fontWeight: "700" }}>
                   Retry
                 </Text>
               </Pressable>
@@ -299,7 +288,7 @@ export default function MoviesIndex() {
                               width: 36,
                               height: 54,
                               borderRadius: 4,
-                              backgroundColor: isDark ? "rgba(255,255,255,0.06)" : "#f3f4f6",
+                              backgroundColor: P.surfaceElevated,
                               alignItems: "center",
                               justifyContent: "center",
                             }}
@@ -445,9 +434,9 @@ function StatChip({
         flexGrow: 1,
         padding: 12,
         borderRadius: 12,
-        backgroundColor: isDark ? "#14141f" : "#ffffff",
+        backgroundColor: P.surface,
         borderWidth: 1,
-        borderColor: isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb",
+        borderColor: P.border,
       }}
     >
       <Text
@@ -466,7 +455,7 @@ function StatChip({
         style={{
           fontSize: 22,
           fontWeight: "800",
-          color: isDark ? "#ffffff" : "#111827",
+          color: P.textPrimary,
           marginTop: 4,
         }}
       >

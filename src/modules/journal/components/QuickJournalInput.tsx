@@ -1,9 +1,10 @@
 import { Pencil } from "lucide-react-native";
 import { useCallback, useRef, useState } from "react";
-import { Pressable, Text, TextInput, useColorScheme, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 
 import { ACCENT } from "../constants";
 import { useCreateJournalEntry } from "../queries";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 type Props = {
   onCreated?: () => void;
@@ -11,12 +12,11 @@ type Props = {
 
 /** Title-first capture, so a thought can be parked without opening the editor. */
 export function QuickJournalInput({ onCreated }: Props) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
-  const border = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
+  useThemePaint();
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const fieldBg = P.surfaceElevated;
+  const border = P.border;
 
   const [expanded, setExpanded] = useState(false);
   const [title, setTitle] = useState("");

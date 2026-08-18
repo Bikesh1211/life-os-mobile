@@ -1,7 +1,8 @@
-import { Text, useColorScheme, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { DIFFICULTY_COLORS, DIFFICULTY_NAMES } from "../constants";
 import type { Difficulty } from "../types";
+import { useColorScheme } from "@/core/theme/runtime";
 
 type DifficultyBadgeProps = {
   difficulty: Difficulty;

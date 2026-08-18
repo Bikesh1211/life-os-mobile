@@ -8,17 +8,7 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ACCENT } from "../constants";
@@ -32,7 +22,7 @@ import {
 import type { CreateJournalInput, JournalFormValues } from "../types";
 import { EntryDetailsSheet } from "./EntryDetailsSheet";
 import { MarkdownComposer } from "./MarkdownComposer";
-
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 function emptyValues(): JournalFormValues {
   return {
@@ -65,11 +55,10 @@ type Props = {
 };
 
 export function JournalEditor({ entryId }: Props) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const bg = isDark ? "#0a0a15" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  useThemePaint();
+  const bg = P.background;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
@@ -178,8 +167,7 @@ export function JournalEditor({ entryId }: Props) {
       <View
         style={{
           flex: 1,
-          backgroundColor: bg,
-          alignItems: "center",
+                    alignItems: "center",
           justifyContent: "center",
         }}
       >

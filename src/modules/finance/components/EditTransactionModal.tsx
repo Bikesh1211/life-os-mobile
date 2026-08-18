@@ -5,15 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { z } from "zod";
 
 import { PAYMENT_METHODS, formatLabel } from "@/modules/finance/constants";
@@ -21,6 +13,7 @@ import type { FinanceAccount, FinanceOverview, FinanceTransaction } from "@/modu
 import { useDeleteTransaction, useUpdateTransaction } from "@/modules/finance/queries";
 import { Button, Sheet } from "@/modules/finance/components/Sheet";
 import { Select } from "@/modules/finance/components/Select";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 const formSchema = z.object({
   amount: z.string().min(1, "Amount is required"),
@@ -93,10 +86,10 @@ export function EditTransactionModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transaction, visible]);
 
-  const inputBg = isDark ? "rgba(26, 27, 30, 0.8)" : "#f8f9fa";
-  const inputBorder = isDark ? "rgba(255,255,255,0.08)" : "#dee2e6";
-  const textColor = isDark ? "#C1C2C5" : "#1A1B1E";
-  const labelColor = isDark ? "#ffffff" : "#1A1B1E";
+  const inputBg = P.surface;
+  const inputBorder = P.border;
+  const textColor = P.textPrimary;
+  const labelColor = P.textPrimary;
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (!transaction) return;
@@ -222,9 +215,7 @@ export function EditTransactionModal({
                         fontSize: 13,
                         fontWeight: "600",
                         color: selected
-                          ? isDark
-                            ? "#60a5fa"
-                            : "#3b82f6"
+                          ? P.accent
                           : textColor,
                       }}
                     >
@@ -261,7 +252,7 @@ export function EditTransactionModal({
                 style={{
                   fontSize: 18,
                   fontWeight: "600",
-                  color: isDark ? "#9ca3af" : "#6b7280",
+                  color: P.textMuted,
                   marginRight: 6,
                 }}
               >
@@ -295,7 +286,7 @@ export function EditTransactionModal({
               value={value}
               onChangeText={onChange}
               placeholder="Merchant name"
-              placeholderTextColor={isDark ? "#6b7280" : "#9ca3af"}
+              placeholderTextColor={P.textMuted}
               style={{
                 paddingHorizontal: 14,
                 paddingVertical: 12,
@@ -361,7 +352,7 @@ export function EditTransactionModal({
               >
                 <Text
                   style={{
-                    color: isDark ? "#60a5fa" : "#3b82f6",
+                    color: P.accent,
                     fontSize: 13,
                     fontWeight: "600",
                   }}
@@ -433,7 +424,7 @@ export function EditTransactionModal({
               value={value}
               onChangeText={onChange}
               placeholder="Optional description"
-              placeholderTextColor={isDark ? "#6b7280" : "#9ca3af"}
+              placeholderTextColor={P.textMuted}
               multiline
               style={{
                 paddingHorizontal: 14,
@@ -476,7 +467,7 @@ export function EditTransactionModal({
           }}
         >
           <ActivityIndicator color="#3b82f6" />
-          <Text style={{ fontSize: 13, color: isDark ? "#9ca3af" : "#6b7280" }}>
+          <Text style={{ fontSize: 13, color: P.textMuted }}>
             Saving…
           </Text>
         </View>

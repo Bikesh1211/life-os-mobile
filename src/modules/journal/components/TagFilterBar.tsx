@@ -1,6 +1,7 @@
-import { Pressable, ScrollView, Text, useColorScheme } from "react-native";
+import { Pressable, ScrollView, Text } from "react-native";
 
 import { ACCENT } from "../constants";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 type Props = {
   tags: { tag: string; count: number }[];
@@ -10,11 +11,10 @@ type Props = {
 
 /** The web sidebar's tag cloud, flattened into a scrolling row. */
 export function TagFilterBar({ tags, selected, onSelect }: Props) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const idleBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)";
-  const activeBg = isDark ? "rgba(59,130,246,0.18)" : "#dbeafe";
+  useThemePaint();
+  const muted = P.textMuted;
+  const idleBg = P.surfaceElevated;
+  const activeBg = P.accentSubtle;
 
   if (tags.length === 0) return null;
 

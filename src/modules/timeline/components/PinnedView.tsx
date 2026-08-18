@@ -1,10 +1,11 @@
 import { Pin } from "lucide-react-native";
-import { ScrollView, Text, useColorScheme, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
 import type { TimelineEventWithDuration } from "../types";
 import { EventCard } from "./EventCard";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 type PinnedViewProps = {
   events: TimelineEventWithDuration[];
@@ -31,9 +32,8 @@ export function PinnedView({
   deletingIds,
   onDeleteStart,
 }: PinnedViewProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const mutedColor = isDark ? "#9ca3af" : "#6b7280";
+  useThemePaint();
+  const mutedColor = P.textMuted;
   const { contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
 

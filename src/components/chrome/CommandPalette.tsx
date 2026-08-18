@@ -1,17 +1,7 @@
 import { useRouter } from "expo-router";
 import { Clock, CornerDownLeft, Search, X } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  FlatList,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View } from "react-native";
 
 import {
   AVAILABLE_NAV_ITEMS,
@@ -20,6 +10,7 @@ import {
 import { searchNavItems } from "@/core/navigation/search";
 import { useRecentRoutes } from "@/core/navigation/useRecentRoutes";
 import { useAppShellStore } from "@/core/stores/app-shell-store";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type Row =
   | { kind: "header"; key: string; label: string }
@@ -42,11 +33,11 @@ export function CommandPalette() {
     return () => clearTimeout(timer);
   }, [spotlightOpen]);
 
-  const bg = isDark ? "#14141f" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const hoverBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
-  const divider = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+  const bg = P.surface;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const hoverBg = P.surfaceElevated;
+  const divider = P.surfaceElevated;
   const accent = "#3b82f6";
   const highlight = isDark ? "rgba(59,130,246,0.28)" : "rgba(59,130,246,0.18)";
 
@@ -188,9 +179,7 @@ export function CommandPalette() {
                   paddingHorizontal: 8,
                   paddingVertical: 4,
                   borderRadius: 6,
-                  backgroundColor: isDark
-                    ? "rgba(255,255,255,0.06)"
-                    : "rgba(0,0,0,0.05)",
+                  backgroundColor: P.surfaceElevated,
                 }}
               >
                 <Text style={{ fontSize: 11, fontWeight: "600", color: muted }}>
@@ -311,9 +300,7 @@ function ResultRow({
           width: 32,
           height: 32,
           borderRadius: 8,
-          backgroundColor: isDark
-            ? "rgba(255,255,255,0.05)"
-            : "rgba(0,0,0,0.04)",
+          backgroundColor: P.surfaceElevated,
           alignItems: "center",
           justifyContent: "center",
         }}

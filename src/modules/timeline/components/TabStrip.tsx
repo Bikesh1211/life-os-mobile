@@ -1,6 +1,7 @@
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import type { TimelineTab as Tab, TimelineTabId } from "../types";
+import { useColorScheme } from "@/core/theme/runtime";
 
 const ACTIVE_LIGHT = "#3b82f6";
 const ACTIVE_DARK = "#60a5fa";

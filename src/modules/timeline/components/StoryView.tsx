@@ -7,20 +7,13 @@ import {
   X,
 } from "lucide-react-native";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
 import type { StoryCard, StoryCardSource, StoryDay } from "../types";
 import { formatDayHeader } from "../utils";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type StoryViewProps = {
   days: StoryDay[];
@@ -73,13 +66,13 @@ export function StoryView(props: StoryViewProps) {
 
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const borderColor = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const titleColor = isDark ? "#ffffff" : "#111827";
-  const mutedColor = isDark ? "#9ca3af" : "#6b7280";
-  const subtleIcon = isDark ? "#6b7280" : "#9ca3af";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "#f3f4f6";
-  const fieldFg = isDark ? "#ffffff" : "#111827";
+  const cardBg = P.surface;
+  const borderColor = P.border;
+  const titleColor = P.textPrimary;
+  const mutedColor = P.textMuted;
+  const subtleIcon = P.textMuted;
+  const fieldBg = P.surfaceElevated;
+  const fieldFg = P.textPrimary;
   const { contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
 
@@ -369,7 +362,7 @@ function StoryDaySection({
             paddingHorizontal: 6,
             paddingVertical: 1,
             borderRadius: 8,
-            backgroundColor: isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb",
+            backgroundColor: P.border,
           }}
         >
           <Text style={{ fontSize: 11, color: mutedColor, fontWeight: "600" }}>
@@ -383,7 +376,7 @@ function StoryDaySection({
           marginLeft: 12,
           paddingLeft: 12,
           borderLeftWidth: 2,
-          borderLeftColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)",
+          borderLeftColor: P.surfaceElevated,
           gap: 8,
         }}
       >

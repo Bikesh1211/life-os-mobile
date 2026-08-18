@@ -1,19 +1,6 @@
 import { useState } from "react";
 import { Plus, Quote, Search, Trash2, X } from "lucide-react-native";
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
@@ -27,6 +14,7 @@ import {
 } from "@/modules/movies/queries";
 import type { MovieQuote } from "@/modules/movies/types";
 import { formatRelativeTime } from "@/modules/movies/utils";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 type QuoteFormValues = {
   quote: string;
@@ -49,8 +37,7 @@ function defaultValues(initial: MovieQuote | null): QuoteFormValues {
 
 export default function MoviesQuotes() {
   const insets = useSafeAreaInsets();
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
+  useThemePaint();
   const { contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
   const [search, setSearch] = useState("");
@@ -76,14 +63,14 @@ export default function MoviesQuotes() {
     );
   });
 
-  const bg = isDark ? "#0a0a15" : "#f9fafb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const accent = isDark ? "#60a5fa" : "#2563eb";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "#ffffff";
-  const fieldBorder = isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb";
+  const bg = P.background;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const cardBg = P.surface;
+  const border = P.border;
+  const accent = P.accent;
+  const fieldBg = P.surfaceElevated;
+  const fieldBorder = P.border;
 
   const openCreate = () => {
     setQuote("");
@@ -141,7 +128,7 @@ export default function MoviesQuotes() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
+    <View style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
@@ -392,7 +379,7 @@ export default function MoviesQuotes() {
                   style={{
                     padding: 6,
                     borderRadius: 999,
-                    backgroundColor: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
+                    backgroundColor: P.surfaceElevated,
                   }}
                 >
                   <X size={18} color={muted} />

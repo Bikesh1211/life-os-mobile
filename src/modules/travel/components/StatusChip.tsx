@@ -1,7 +1,8 @@
-import { Text, useColorScheme, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { STATUS_COLORS, STATUS_NAMES } from "../constants";
 import type { TripStatus, TripVisibleStatus } from "../types";
+import { useColorScheme } from "@/core/theme/runtime";
 
 type StatusChipProps = {
   status: TripStatus;

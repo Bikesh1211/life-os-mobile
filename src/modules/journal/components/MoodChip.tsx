@@ -1,7 +1,8 @@
-import { Text, useColorScheme, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { MOOD_COLORS, MOOD_EMOJIS, MOOD_NAMES } from "../constants";
 import type { Mood } from "../types";
+import { useColorScheme } from "@/core/theme/runtime";
 
 type MoodChipProps = {
   mood: Mood;

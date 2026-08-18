@@ -1,15 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { Star } from "lucide-react-native";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
@@ -22,11 +14,11 @@ import {
   useMoviesMedia,
 } from "@/modules/movies/queries";
 import { formatReleaseDate, formatRuntime, posterUrl } from "@/modules/movies/utils";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 export default function MoviesMediaDetail() {
   const insets = useSafeAreaInsets();
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
+  useThemePaint();
   const { contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
   const params = useLocalSearchParams<{ id: string }>();
@@ -37,12 +29,12 @@ export default function MoviesMediaDetail() {
   const [favLoading, setFavLoading] = useState(false);
   const [watchLoading, setWatchLoading] = useState(false);
 
-  const bg = isDark ? "#0a0a15" : "#f9fafb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const accent = isDark ? "#60a5fa" : "#2563eb";
+  const bg = P.background;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const cardBg = P.surface;
+  const border = P.border;
+  const accent = P.accent;
 
   const media = query.data;
   const poster = media?.posterPath ? posterUrl(media.posterPath) : null;
@@ -51,7 +43,7 @@ export default function MoviesMediaDetail() {
     : null;
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
+    <View style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
@@ -162,7 +154,7 @@ export default function MoviesMediaDetail() {
                     height: 160,
                     borderRadius: 8,
                     overflow: "hidden",
-                    backgroundColor: isDark ? "rgba(255,255,255,0.04)" : "#f3f4f6",
+                    backgroundColor: P.surfaceElevated,
                   }}
                 >
                   <View style={{ flex: 1, backgroundColor: "#000" }} />

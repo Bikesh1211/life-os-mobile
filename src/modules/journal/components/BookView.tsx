@@ -189,8 +189,7 @@ export function BookView({ visible, onClose }: Props) {
       <View
         style={{
           flex: 1,
-          backgroundColor: colors.bg,
-          paddingTop: insets.top,
+                    paddingTop: insets.top,
         }}
       >
         {loading ? (

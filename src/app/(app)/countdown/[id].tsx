@@ -14,14 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
 import { useChromeInsets } from "@/constants/chrome";
 
@@ -51,6 +44,7 @@ import {
   remainingUntil,
   toCountdownPayload,
 } from "@/modules/countdown/utils";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 export default function CountdownDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -60,12 +54,12 @@ export default function CountdownDetailScreen() {
   const { contentTop, contentBottom } = useChromeInsets();
   const now = useCountdownTick(1000);
 
-  const bg = isDark ? "#0a0a15" : "#f9fafb";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const border = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const trackBg = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
+  const bg = P.background;
+  const cardBg = P.surface;
+  const border = P.border;
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const trackBg = P.surfaceElevated;
 
   const { data: event, isLoading, isError } = useCountdownEvent(id ?? null);
   const update = useUpdateCountdownEvent();
@@ -108,8 +102,7 @@ export default function CountdownDetailScreen() {
       <View
         style={{
           flex: 1,
-          backgroundColor: bg,
-          paddingTop: contentTop,
+                    paddingTop: contentTop,
           alignItems: "center",
           justifyContent: "center",
         }}

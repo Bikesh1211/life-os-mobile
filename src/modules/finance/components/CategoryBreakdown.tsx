@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { Text, View } from "react-native";
+import { P } from "@/core/theme/runtime";
 
 type CategoryItem = {
   categoryId: string | null;
@@ -70,8 +71,8 @@ export function CategoryBreakdown({
       style={{
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.06)",
-        backgroundColor: isDark ? "#14141f" : "#ffffff",
+        borderColor: P.surfaceElevated,
+        backgroundColor: P.surface,
         padding: 16,
         gap: 12,
       }}
@@ -80,7 +81,7 @@ export function CategoryBreakdown({
         style={{
           fontSize: 16,
           fontWeight: "600",
-          color: isDark ? "#ffffff" : "#111827",
+          color: P.textPrimary,
         }}
       >
         Spending by Category
@@ -123,7 +124,7 @@ export function CategoryBreakdown({
                     style={{
                       fontSize: 14,
                       fontWeight: "500",
-                      color: isDark ? "#ffffff" : "#111827",
+                      color: P.textPrimary,
                     }}
                     numberOfLines={1}
                   >
@@ -133,7 +134,7 @@ export function CategoryBreakdown({
                     style={{
                       fontSize: 14,
                       fontWeight: "600",
-                      color: isDark ? "#ffffff" : "#111827",
+                      color: P.textPrimary,
                     }}
                   >
                     ₹{itemTotal.toLocaleString("en-IN")}
@@ -143,9 +144,7 @@ export function CategoryBreakdown({
                   style={{
                     height: 6,
                     borderRadius: 3,
-                    backgroundColor: isDark
-                      ? "rgba(255, 255, 255, 0.05)"
-                      : "rgba(0, 0, 0, 0.06)",
+                    backgroundColor: P.surfaceElevated,
                     overflow: "hidden",
                   }}
                 >
@@ -161,7 +160,7 @@ export function CategoryBreakdown({
                 <Text
                   style={{
                     fontSize: 11,
-                    color: isDark ? "#9ca3af" : "#6b7280",
+                    color: P.textMuted,
                   }}
                 >
                   {percentage.toFixed(1)}% · {item.count} transactions

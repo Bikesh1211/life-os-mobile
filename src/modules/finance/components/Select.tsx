@@ -1,13 +1,7 @@
 import { ChevronDown } from "lucide-react-native";
 import { useState } from "react";
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 export type SelectOption = {
   label: string;
@@ -34,15 +28,14 @@ export function Select({
   emptyLabel = "Nothing to choose from yet",
   required,
 }: SelectProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
+  useThemePaint();
   const [open, setOpen] = useState(false);
 
   const selected = options.find((opt) => opt.value === value);
-  const inputBg = isDark ? "rgba(26, 27, 30, 0.8)" : "#f8f9fa";
-  const inputBorder = isDark ? "rgba(255,255,255,0.08)" : "#dee2e6";
-  const textColor = isDark ? "#C1C2C5" : "#1A1B1E";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const inputBg = P.surface;
+  const inputBorder = P.border;
+  const textColor = P.textPrimary;
+  const muted = P.textMuted;
 
   return (
     <View style={{ gap: 6 }}>
@@ -51,7 +44,7 @@ export function Select({
           style={{
             fontSize: 13,
             fontWeight: "500",
-            color: isDark ? "#ffffff" : "#1A1B1E",
+            color: P.textPrimary,
           }}
         >
           {label}
@@ -105,7 +98,7 @@ export function Select({
           />
           <View
             style={{
-              backgroundColor: isDark ? "#14141f" : "#ffffff",
+              backgroundColor: P.surface,
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
               paddingBottom: 24,
@@ -118,16 +111,14 @@ export function Select({
                 paddingHorizontal: 16,
                 paddingVertical: 12,
                 borderBottomWidth: 1,
-                borderBottomColor: isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.06)",
+                borderBottomColor: P.surfaceElevated,
               }}
             >
               <Text
                 style={{
                   fontSize: 16,
                   fontWeight: "600",
-                  color: isDark ? "#ffffff" : "#111827",
+                  color: P.textPrimary,
                 }}
               >
                 {label ?? placeholder}
@@ -139,7 +130,7 @@ export function Select({
                   style={{
                     padding: 16,
                     fontSize: 14,
-                    color: isDark ? "#9ca3af" : "#6b7280",
+                    color: P.textMuted,
                     textAlign: "center",
                   }}
                 >
@@ -157,16 +148,14 @@ export function Select({
                       paddingHorizontal: 16,
                       paddingVertical: 14,
                       backgroundColor: pressed
-                        ? isDark
-                          ? "rgba(255,255,255,0.05)"
-                          : "rgba(0,0,0,0.04)"
+                        ? P.surfaceElevated
                         : "transparent",
                     })}
                   >
                     <Text
                       style={{
                         fontSize: 15,
-                        color: isDark ? "#ffffff" : "#111827",
+                        color: P.textPrimary,
                       }}
                     >
                       {opt.label}

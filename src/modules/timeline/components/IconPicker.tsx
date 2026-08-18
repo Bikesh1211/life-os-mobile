@@ -1,6 +1,7 @@
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { ICON_OPTIONS } from "../constants";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 const ROW_GAP = 8;
 
@@ -10,12 +11,11 @@ type IconPickerProps = {
 };
 
 export function IconPicker({ value, onChange }: IconPickerProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const selectedBg = isDark ? "rgba(59,130,246,0.18)" : "#dbeafe";
-  const selectedBorder = isDark ? "#60a5fa" : "#3b82f6";
-  const idleBg = isDark ? "rgba(255,255,255,0.04)" : "#f3f4f6";
-  const idleFg = isDark ? "#9ca3af" : "#6b7280";
+  useThemePaint();
+  const selectedBg = P.accentSubtle;
+  const selectedBorder = P.accent;
+  const idleBg = P.surfaceElevated;
+  const idleFg = P.textMuted;
 
   return (
     <View

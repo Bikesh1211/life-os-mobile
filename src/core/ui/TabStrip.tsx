@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { useTheme } from "./theme";
+import { P } from "@/core/theme/runtime";
 
 export type TabDef<T extends string> = {
   id: T;
@@ -74,9 +75,7 @@ export function TabStrip<T extends string>({ tabs, value, onChange }: Props<T>) 
                   paddingHorizontal: 4,
                   paddingVertical: 1,
                   borderRadius: 999,
-                  backgroundColor: t.isDark
-                    ? "rgba(255,255,255,0.08)"
-                    : "rgba(0,0,0,0.06)",
+                  backgroundColor: P.surfaceElevated,
                 }}
               >
                 <Text

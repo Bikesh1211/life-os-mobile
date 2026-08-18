@@ -1,4 +1,5 @@
-import { Text, useColorScheme, View } from "react-native";
+import { Text, View } from "react-native";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type ProgressSliderProps = {
   value: number;
@@ -12,8 +13,8 @@ export function ProgressSlider({ value, onChange }: ProgressSliderProps) {
   const isDark = scheme === "dark";
   const trackBg = isDark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.06)";
   const active = "#3b82f6";
-  const labelColor = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
+  const labelColor = P.textPrimary;
+  const muted = P.textMuted;
 
   return (
     <View style={{ gap: 8 }}>
@@ -83,9 +84,7 @@ export function ProgressSlider({ value, onChange }: ProgressSliderProps) {
                   lineHeight: 12,
                   fontWeight: active ? "700" : "500",
                   color: active
-                    ? isDark
-                      ? "#60a5fa"
-                      : "#2563eb"
+                    ? P.accent
                     : muted,
                   includeFontPadding: false,
                 }}

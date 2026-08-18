@@ -12,7 +12,7 @@ import {
 } from "lucide-react-native";
 import type { ComponentType } from "react";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { useChromeInsets } from "@/constants/chrome";
 import { StoryView } from "@/modules/timeline/components/StoryView";
@@ -39,6 +39,7 @@ import { InsightsPanel } from "./InsightsPanel";
 import { PinnedView } from "./PinnedView";
 import { QuickJournalInput } from "./QuickJournalInput";
 import { TimelineView } from "./TimelineView";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type TabId =
   | "story"
@@ -72,10 +73,9 @@ const DATE_RANGE_DAYS: Record<string, number | null> = {
 export function JournalContent() {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const bg = isDark ? "#0a0a15" : "#ffffff";
-  const tabBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const tabBg = P.surfaceElevated;
   const activeTabBg = isDark ? "rgba(59,130,246,0.15)" : "rgba(59,130,246,0.1)";
   const { contentTop } = useChromeInsets();
   const router = useRouter();
@@ -169,7 +169,7 @@ export function JournalContent() {
   const openNewEntry = useCallback(() => router.push("/journal/new"), [router]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg }}>
+    <View style={{ flex: 1 }}>
       <View style={{ paddingTop: contentTop }}>
         <View
           style={{
@@ -217,7 +217,7 @@ export function JournalContent() {
                 paddingHorizontal: 12,
                 paddingVertical: 8,
                 borderRadius: 10,
-                backgroundColor: isDark ? "rgba(59,130,246,0.18)" : "#dbeafe",
+                backgroundColor: P.accentSubtle,
               }}
             >
               <Plus size={16} color={ACCENT} />

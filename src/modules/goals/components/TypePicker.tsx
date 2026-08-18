@@ -1,7 +1,8 @@
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { TYPE_COLORS, TYPE_NAMES } from "../constants";
 import type { GoalType } from "../types";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 type TypePickerProps = {
   value: GoalType;
@@ -9,12 +10,11 @@ type TypePickerProps = {
 };
 
 export function TypePicker({ value, onChange }: TypePickerProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const trackBg = isDark ? "rgba(255,255,255,0.06)" : "#f3f4f6";
-  const activeBg = isDark ? "#1f2937" : "#ffffff";
-  const idleText = isDark ? "#9ca3af" : "#6b7280";
-  const activeText = isDark ? "#ffffff" : "#111827";
+  useThemePaint();
+  const trackBg = P.surfaceElevated;
+  const activeBg = P.surfaceElevated;
+  const idleText = P.textMuted;
+  const activeText = P.textPrimary;
 
   return (
     <View

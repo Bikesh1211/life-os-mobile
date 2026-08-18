@@ -1,5 +1,6 @@
-import { Text, useColorScheme, View } from "react-native";
+import { Text, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
+import { useColorScheme } from "@/core/theme/runtime";
 
 type Tone = "blue" | "green" | "violet" | "orange";
 

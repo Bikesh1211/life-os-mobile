@@ -6,16 +6,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 export type EditorTheme = {
   isDark: boolean;
@@ -45,14 +37,14 @@ function useDefaultEditorTheme(): EditorTheme {
   return useMemo(
     () => ({
       isDark,
-      cardBg: isDark ? "#14141f" : "#ffffff",
-      fg: isDark ? "#ffffff" : "#111827",
-      muted: isDark ? "#9ca3af" : "#6b7280",
-      fieldBg: isDark ? "rgba(255,255,255,0.06)" : "#ffffff",
-      fieldBorder: isDark ? "rgba(255,255,255,0.08)" : "#e5e7eb",
+      cardBg: P.surface,
+      fg: P.textPrimary,
+      muted: P.textMuted,
+      fieldBg: P.surfaceElevated,
+      fieldBorder: P.border,
       errorColor: "#ef4444",
-      divider: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",
-      cancelBg: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
+      divider: P.surfaceElevated,
+      cancelBg: P.surfaceElevated,
       primary: "#3b82f6",
       onPrimary: "#ffffff",
     }),

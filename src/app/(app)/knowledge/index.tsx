@@ -1,14 +1,6 @@
 import { Plus, BookOpen } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
@@ -28,14 +20,13 @@ import {
   useUpdateKnowledgeEntry,
 } from "@/modules/knowledge/queries";
 import type { Difficulty, KnowledgeEntry } from "@/modules/knowledge/types";
+import { P, useThemePaint } from "@/core/theme/runtime";
 
 export default function KnowledgeScreen() {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
-  const bg = isDark ? "#0a0a15" : "#ffffff";
-  const fg = isDark ? "#ffffff" : "#111827";
-  const muted = isDark ? "#9ca3af" : "#6b7280";
-  const fieldBg = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)";
+  useThemePaint();
+  const fg = P.textPrimary;
+  const muted = P.textMuted;
+  const fieldBg = P.surfaceElevated;
   const accent = "#3b82f6";
   const { contentTop, contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
@@ -138,7 +129,7 @@ export default function KnowledgeScreen() {
   const empty = !list.isLoading && entries.length === 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: bg, paddingTop: contentTop }}>
+    <View style={{ flex: 1, paddingTop: contentTop }}>
       <View
         style={{
           flexDirection: "row",
@@ -167,7 +158,7 @@ export default function KnowledgeScreen() {
             paddingHorizontal: 12,
             paddingVertical: 8,
             borderRadius: 10,
-            backgroundColor: isDark ? "rgba(59,130,246,0.18)" : "#dbeafe",
+            backgroundColor: P.accentSubtle,
             flexDirection: "row",
             alignItems: "center",
             gap: 4,

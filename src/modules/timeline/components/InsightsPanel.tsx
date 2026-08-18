@@ -10,7 +10,7 @@ import {
 } from "lucide-react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { useMemo } from "react";
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { useScrollPublish } from "@/components/chrome/use-scroll-publish";
 import { useChromeInsets } from "@/constants/chrome";
@@ -19,6 +19,7 @@ import {
   computeDuration,
   getPrimaryUnit,
 } from "../utils";
+import { P, useColorScheme } from "@/core/theme/runtime";
 
 type InsightsPanelProps = {
   events: TimelineEventWithDuration[];
@@ -44,11 +45,11 @@ const STAT_COLOR: Record<string, string> = {
 export function InsightsPanel({ events, onCreateClick }: InsightsPanelProps) {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
-  const cardBg = isDark ? "#14141f" : "#ffffff";
-  const borderColor = isDark ? "rgba(255,255,255,0.06)" : "#e5e7eb";
-  const titleColor = isDark ? "#ffffff" : "#111827";
-  const mutedColor = isDark ? "#9ca3af" : "#6b7280";
-  const iconBg = isDark ? "rgba(255,255,255,0.04)" : "#f3f4f6";
+  const cardBg = P.surface;
+  const borderColor = P.border;
+  const titleColor = P.textPrimary;
+  const mutedColor = P.textMuted;
+  const iconBg = P.surfaceElevated;
   const { contentBottom } = useChromeInsets();
   const scroll = useScrollPublish();
 

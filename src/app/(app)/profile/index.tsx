@@ -18,6 +18,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
+import { useSession } from "@/core/auth/use-session";
 
 import { useProfileData } from "./_data";
 import { AchievementGallery } from "./_components/AchievementGallery";
@@ -33,6 +34,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { data, isLoading } = useProfileData();
+  const { signOut } = useSession();
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
   const { contentBottom } = useChromeInsets();
@@ -47,8 +49,7 @@ export default function ProfileScreen() {
         onPress: async () => {
           setSignedOut(true);
           try {
-            const { getSupabase } = await import("@/core/supabase/client");
-            await getSupabase().auth.signOut();
+            await signOut();
             router.replace("/sign-in" as never);
           } catch (e) {
             setSignedOut(false);

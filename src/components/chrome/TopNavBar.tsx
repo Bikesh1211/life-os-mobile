@@ -73,12 +73,9 @@ export function TopNavBar() {
 
   const moduleName = useMemo(() => getModuleName(pathname), [pathname]);
 
-  const avatarUrl =
-    (session?.user?.user_metadata?.avatar_url as string | undefined) ?? null;
+  const avatarUrl = session?.user?.avatarUrl ?? null;
   const displayName =
-    (session?.user?.user_metadata?.full_name as string | undefined) ??
-    session?.user?.email ??
-    "You";
+    session?.user?.fullName ?? session?.user?.email ?? "You";
   const initial = (displayName.trim().charAt(0) || "L").toUpperCase();
 
   return (

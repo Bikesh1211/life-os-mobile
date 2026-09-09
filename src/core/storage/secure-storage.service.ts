@@ -7,7 +7,7 @@ import { Platform } from "react-native";
  *
  * SecureStore has a hard ~2KB per-value limit on iOS, so values are
  * transparently chunked. On web SecureStore does not exist at all and we fall
- * back to localStorage, which is what the Supabase client already does.
+ * back to localStorage on web.
  */
 
 const CHUNK_SIZE = 1800;

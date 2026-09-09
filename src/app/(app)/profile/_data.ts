@@ -5,25 +5,18 @@ import { useSession } from "@/core/auth/use-session";
 import type { ProfileData } from "./_types";
 
 function buildStubProfile(session: ReturnType<typeof useSession>["session"]): ProfileData {
-  const meta = (session?.user?.user_metadata ?? {}) as Record<string, unknown>;
   const fullName =
-    typeof meta.full_name === "string" && meta.full_name.length > 0
-      ? meta.full_name
-      : typeof meta.name === "string" && meta.name.length > 0
-        ? meta.name
-        : null;
-  const imageUrl =
-    typeof meta.avatar_url === "string" ? meta.avatar_url : null;
-  const createdAt = session?.user?.created_at
-    ? new Date(session.user.created_at)
-    : null;
+    session?.user?.fullName && session.user.fullName.length > 0
+      ? session.user.fullName
+      : null;
+  const imageUrl = session?.user?.avatarUrl ?? null;
 
   return {
     user: {
       fullName,
       email: session?.user?.email ?? null,
       imageUrl,
-      createdAt,
+      createdAt: null,
     },
     gamification: {
       levelInfo: {

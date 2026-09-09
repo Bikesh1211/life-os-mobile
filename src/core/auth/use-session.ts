@@ -1,47 +1,77 @@
 import { useCallback, useEffect, useState } from "react";
-import type { Session } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { fetchSessionUser, signOutRemote } from "@/core/auth/auth-api";
 import { clearAuthCookieCache } from "@/core/auth/cookie";
+import { getStoredUser, type AuthUser } from "@/core/auth/session-store";
 import { clearPersistedCache } from "@/core/query/persister";
 import { storage } from "@/core/storage/storage.service";
-import { getSupabase } from "@/core/supabase/client";
 
 export type AuthStatus = "loading" | "authed" | "unauthed";
 
+export type Session = {
+  user: AuthUser;
+};
+
 export type UseSessionResult = {
   session: Session | null;
+  user: AuthUser | null;
   status: AuthStatus;
   signOut: () => Promise<void>;
+  refresh: () => Promise<void>;
 };
 
 export function useSession(): UseSessionResult {
-  const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [status, setStatus] = useState<AuthStatus>("loading");
   const queryClient = useQueryClient();
 
-  useEffect(() => {
-    const { data } = getSupabase().auth.onAuthStateChange((_event, next) => {
-      setSession(next);
-      setStatus(next ? "authed" : "unauthed");
+  const refresh = useCallback(async () => {
+    const stored = await getStoredUser();
+    if (stored) {
+      setUser(stored);
+      setStatus("authed");
+    }
+    const fresh = await fetchSessionUser().catch(() => null);
+    if (fresh) {
+      setUser(fresh);
+      setStatus("authed");
       clearAuthCookieCache();
-    });
-    return () => {
-      data.subscription.unsubscribe();
-    };
+    } else if (!stored) {
+      setUser(null);
+      setStatus("unauthed");
+    } else if (!fresh) {
+      setUser(null);
+      setStatus("unauthed");
+    }
   }, []);
 
-  const signOut = useCallback(async () => {
-    await getSupabase().auth.signOut();
-    clearAuthCookieCache();
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      await refresh();
+      if (cancelled) return;
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [refresh]);
 
-    // Cached data outlives the session on disk, so it has to be destroyed
-    // explicitly — otherwise the next account to sign in on this device would
-    // see the previous user's tasks and notes hydrate before its own load.
+  const signOut = useCallback(async () => {
+    await signOutRemote();
+    clearAuthCookieCache();
     queryClient.clear();
     await clearPersistedCache();
     await storage.clearNamespace();
+    setUser(null);
+    setStatus("unauthed");
   }, [queryClient]);
 
-  return { session, status, signOut };
+  return {
+    session: user ? { user } : null,
+    user,
+    status,
+    signOut,
+    refresh,
+  };
 }

@@ -31,12 +31,8 @@ type GreetingCardProps = {
 function deriveName(
   session: ReturnType<typeof useSession>["session"],
 ): string | null {
-  const meta = (session?.user?.user_metadata ?? {}) as Record<string, unknown>;
-  if (typeof meta.full_name === "string" && meta.full_name.trim().length > 0) {
-    return meta.full_name.split(/\s+/)[0];
-  }
-  if (typeof meta.name === "string" && meta.name.trim().length > 0) {
-    return meta.name.split(/\s+/)[0];
+  if (session?.user?.fullName?.trim()) {
+    return session.user.fullName.split(/\s+/)[0];
   }
   if (session?.user?.email) {
     const local = session.user.email.split("@")[0];

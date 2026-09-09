@@ -4,8 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
  * The single place the app is allowed to touch AsyncStorage.
  *
  * Everything is namespaced under `lifeos:` so a `clearNamespace()` during
- * sign-out cannot wipe unrelated keys (Supabase's own web fallback storage,
- * for instance), and every read is failure-tolerant: a corrupt or
+ * sign-out cannot wipe unrelated keys, and every read is failure-tolerant: a corrupt or
  * half-written value degrades to `null` rather than throwing into a render.
  */
 

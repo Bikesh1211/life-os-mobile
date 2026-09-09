@@ -135,13 +135,11 @@ function withTimeout(
  * The mobile app has no local database — every module is a typed client over
  * the web app's Next.js API routes, authenticated with the session cookie.
  *
- * Beyond transport, this client is responsible for the things that make the
- * app survive a bad network: it refuses to fire while offline (so React Query
- * pauses rather than burning a retry budget), enforces a timeout, and retries
- * exactly once after a 401 with a freshly minted cookie — the session cookie
- * is derived from the Supabase token, which Supabase refreshes in the
- * background, so a stale cached cookie is recoverable without bouncing the
- * user to the sign-in screen.
+ * Auth is JWT (Mongoose/MongoDB on the web side): POST /api/auth/sign-in
+ * returns { user, token }, the token is stored in SecureStore, and every
+ * request sends it as `Cookie: session_token=<jwt>` — the same cookie the
+ * web app reads in getSessionFromCookies(). A 401 clears the cached header
+ * and retries once before surfacing the error.
  */
 export function createApiClient(module: string) {
   return async function request<T>(
@@ -185,9 +183,9 @@ export function createApiClient(module: string) {
       res = await send(await getAuthCookieHeader());
 
       if (res.status === 401) {
-        // Cached cookie may have outlived the access token it was built from.
+        // Cached cookie may be stale; rebuild it once from SecureStore.
         clearAuthCookieCache();
-        res = await send(await getAuthCookieHeader());
+        res = await send(await getAuthCookieHeader().catch(() => ""));
       }
     } catch (err) {
       trackRequest({

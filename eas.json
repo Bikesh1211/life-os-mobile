@@ -12,8 +12,6 @@
       },
       "env": {
         "EXPO_PUBLIC_API_BASE_URL": "https://lifeos.linq.com.np",
-        "EXPO_PUBLIC_SUPABASE_URL": "https://dthdwvhjdfleikgspguj.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR0aGR3dmhqZGZsZWlrZ3NwZ3VqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4MTAxNDQsImV4cCI6MjA5NjM4NjE0NH0.om713yoFXQQsILVsKUujmF23GtgQDPTfLh4WTMA88UA",
         "EXPO_PUBLIC_DEV_EMAIL": "bikeshchaudhary@yopmail.com",
         "EXPO_PUBLIC_DEV_PASSWORD": "bikesh#123"
       }
@@ -23,9 +21,7 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://lifeos.linq.com.np",
-        "EXPO_PUBLIC_SUPABASE_URL": "https://dthdwvhjdfleikgspguj.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR0aGR3dmhqZGZsZWlrZ3NwZ3VqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4MTAxNDQsImV4cCI6MjA5NjM4NjE0NH0.om713yoFXQQsILVsKUujmF23GtgQDPTfLh4WTMA88UA"
+        "EXPO_PUBLIC_API_BASE_URL": "https://lifeos.linq.com.np"
       }
     }
   },

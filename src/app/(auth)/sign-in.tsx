@@ -22,7 +22,7 @@ import Animated, {
 
 import { APP_TAGLINE } from "@/constants/app";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { getSupabase } from "@/core/supabase/client";
+import { signInWithPassword } from "@/core/auth/auth-api";
 
 const INDIGO = "#6366f1";
 const INDIGO_BG_15 = "rgba(99, 102, 241, 0.15)";
@@ -78,18 +78,13 @@ export default function SignIn() {
     setError(null);
     setLoading(true);
 
-    const { error: signInError } = await getSupabase().auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-
-    if (signInError) {
-      setError(signInError.message);
+    try {
+      await signInWithPassword(email, password);
+      router.replace("/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sign in failed");
       setLoading(false);
-      return;
     }
-
-    router.replace("/");
   }
 
   const cardBg = isDark ? "rgba(20, 21, 23, 0.7)" : "rgba(255, 255, 255, 0.85)";

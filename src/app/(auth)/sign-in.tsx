@@ -78,13 +78,21 @@ export default function SignIn() {
     setError(null);
     setLoading(true);
 
-    const { error: signInError } = await getSupabase().auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    try {
+      const { error: signInError } = await getSupabase().auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    if (signInError) {
-      setError(signInError.message);
+      if (signInError) {
+        setError(signInError.message);
+        setLoading(false);
+        return;
+      }
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "Sign in is unavailable right now.",
+      );
       setLoading(false);
       return;
     }

@@ -19,15 +19,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useChromeInsets } from "@/constants/chrome";
 
-import { useProfileData } from "./_data";
-import { AchievementGallery } from "./_components/AchievementGallery";
-import { ActivityTimeline } from "./_components/ActivityTimeline";
-import { BadgeCollection } from "./_components/BadgeCollection";
-import { InsightCards } from "./_components/InsightCards";
-import { ProfileHero } from "./_components/ProfileHero";
-import { StatisticsGrid } from "./_components/StatisticsGrid";
-import { StreakSection } from "./_components/StreakSection";
-import { XPLevelSection } from "./_components/XPLevelSection";
+import { useProfileData } from "@/features/profile/use-profile-data";
+import { AchievementGallery } from "@/features/profile/components/AchievementGallery";
+import { ActivityTimeline } from "@/features/profile/components/ActivityTimeline";
+import { BadgeCollection } from "@/features/profile/components/BadgeCollection";
+import { InsightCards } from "@/features/profile/components/InsightCards";
+import { ProfileHero } from "@/features/profile/components/ProfileHero";
+import { StatisticsGrid } from "@/features/profile/components/StatisticsGrid";
+import { StreakSection } from "@/features/profile/components/StreakSection";
+import { XPLevelSection } from "@/features/profile/components/XPLevelSection";
 
 export default function ProfileScreen() {
   const router = useRouter();

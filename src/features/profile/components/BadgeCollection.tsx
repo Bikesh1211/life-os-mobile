@@ -1,7 +1,7 @@
 import { Award } from "lucide-react-native";
 import { Text, useColorScheme, View } from "react-native";
 
-import type { BadgeItem } from "../_types";
+import type { BadgeItem } from "../types";
 
 const CATEGORIES = ["streaks", "habits", "tasks", "routines", "general"] as const;
 

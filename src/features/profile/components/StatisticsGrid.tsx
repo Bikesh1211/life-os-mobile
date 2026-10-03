@@ -6,7 +6,7 @@ import type {
   HabitStats,
   RoutineStats,
   TaskStats,
-} from "../_types";
+} from "../types";
 
 const GREEN = "#22c55e";
 const BLUE = "#3b82f6";

@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { Calendar, Mail, Trophy } from "lucide-react-native";
 import { Text, View } from "react-native";
 
-import type { LevelInfo } from "../_types";
+import type { LevelInfo } from "../types";
 
 const RING_YELLOW = "#f59e0b";
 const PROGRESS_YELLOW = "#d97706";

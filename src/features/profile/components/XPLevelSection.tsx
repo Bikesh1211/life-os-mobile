@@ -1,7 +1,7 @@
 import { Flame, Target, Trophy } from "lucide-react-native";
 import { Text, useColorScheme, View } from "react-native";
 
-import type { LevelInfo, ProfileMetrics } from "../_types";
+import type { LevelInfo, ProfileMetrics } from "../types";
 
 const YELLOW = "#f59e0b";
 const YELLOW_DEEP = "#d97706";

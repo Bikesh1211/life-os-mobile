@@ -102,7 +102,17 @@ const platformAwareStorage = {
       : secureStoreAdapter.removeItem(key),
 };
 
+export function isSupabaseConfigured(): boolean {
+  return Env.isSupabaseConfigured;
+}
+
 export function getSupabase(): SupabaseClient {
+  if (!Env.isSupabaseConfigured) {
+    throw new Error(
+      "Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and " +
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY in .env, then restart with `npx expo start -c`.",
+    );
+  }
   if (!cached) {
     cached = createClient(Env.supabaseUrl, Env.supabaseAnonKey, {
       auth: {

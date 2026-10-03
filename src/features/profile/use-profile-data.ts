@@ -2,7 +2,7 @@ import { useMemo } from "react";
 
 import { useSession } from "@/core/auth/use-session";
 
-import type { ProfileData } from "./_types";
+import type { ProfileData } from "./types";
 
 function buildStubProfile(session: ReturnType<typeof useSession>["session"]): ProfileData {
   const meta = (session?.user?.user_metadata ?? {}) as Record<string, unknown>;

@@ -15,12 +15,15 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { QueryProvider } from "@/core/query/QueryProvider";
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-// Fade the splash out rather than cutting to the first frame — the hydrated
-// cache usually renders content immediately, and a hard cut makes that look
-// like a flash rather than a fast load.
-SplashScreen.setOptions({ duration: 250, fade: true });
+// setOptions is only supported in development builds — calling it in Expo Go
+// logs a warning, so guard it.
+try {
+  SplashScreen.setOptions({ duration: 250, fade: true });
+} catch {
+  // Expo Go: ignore, splash options come from app.json plugin config.
+}
 
 export default function RootLayout() {
   const scheme = useColorScheme();

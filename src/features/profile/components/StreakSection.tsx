@@ -1,7 +1,7 @@
 import { CalendarDays, Flame, TrendingUp } from "lucide-react-native";
 import { Text, useColorScheme, View } from "react-native";
 
-import type { ProfileMetrics } from "../_types";
+import type { ProfileMetrics } from "../types";
 
 const ORANGE = "#f97316";
 const TEAL = "#14b8a6";

@@ -1,7 +1,7 @@
 import { Award, Star } from "lucide-react-native";
 import { Text, useColorScheme, View } from "react-native";
 
-import type { AchievementItem } from "../_types";
+import type { AchievementItem } from "../types";
 
 type AchievementGalleryProps = {
   achievements: AchievementItem[];

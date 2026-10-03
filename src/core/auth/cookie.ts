@@ -1,5 +1,5 @@
 import { Env } from "@/core/config/env";
-import { getSupabase } from "@/core/supabase/client";
+import { getSupabase, isSupabaseConfigured } from "@/core/supabase/client";
 
 const MAX_CHUNK_SIZE = 3180;
 
@@ -55,6 +55,9 @@ function chunkCookieHeader(cookieKey: string, value: string): string {
 }
 
 export async function getAuthCookieHeader(): Promise<string> {
+  if (!isSupabaseConfigured()) {
+    throw new Error("Not signed in. Please sign in to continue.");
+  }
   if (cachedCookie && Date.now() - cachedAt < CACHE_TTL_MS) {
     return cachedCookie;
   }
